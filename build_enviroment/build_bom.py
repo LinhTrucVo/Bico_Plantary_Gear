@@ -1,4 +1,5 @@
-"""Builds BOM.pdf: a bill-of-materials page followed by ONE PAGE PER PART (2D drawing + image of the 3D body).
+"""Builds BOM.pdf: a bill-of-materials page, an overview page (both variants, assembled + exploded), then ONE PAGE PER PART
+(2D drawing + image of the 3D body).
 
     python build_enviroment\\build_bom.py            # uses the current .FCStd files
     python build_enviroment\\build_bom.py --rebuild  # runs build_all.py first
@@ -42,6 +43,8 @@ PARTS = [
     ("B4", BEARING_2D, "GB_B4_Pin3", "plantary_bearing_reducer/pin_3x15.1.FCStd", "Chốt thép Ø3x15", 3, BUY, "Bearing"),
     ("B5", BEARING_2D, "GB_B5_PinSleeve", "plantary_bearing_reducer/pin_sleeve_3x6x4.5.FCStd", "Ống lót chốt 3/6x4.5", 3, PRINT, "Bearing"),
 ]
+OVERVIEW = [("oilite", "plantary_oilite_reducer/exploded_3d.FCStd"), ("bearing", "plantary_bearing_reducer/exploded_3d.FCStd")]
+OVERVIEW_TITLES = [("oilite", "Oilite (ống lót đồng)"), ("bearing", "Bearing (vòng bi)")]
 EXTRA_BOM = [("—", "Vít M3 x32 (tự ren)", 4, BUY, "Chung")]
 
 try:
@@ -58,6 +61,17 @@ def _open(path):
         if os.path.normpath(d.FileName) == path:
             return d, False
     return App.openDocument(path), True
+
+
+def _view(gdoc):
+    import FreeCADGui as Gui
+    for _ in range(40):
+        v = gdoc.ActiveView
+        if v is not None:
+            return v
+        Gui.updateGui()
+        time.sleep(0.25)
+    raise RuntimeError("no 3D view for " + gdoc.Document.Name)
 
 
 def _shot(doc, png):
@@ -78,7 +92,7 @@ def _shot(doc, png):
                 vo.Visibility = False
     old_col = body.ViewObject.ShapeColor
     body.ViewObject.ShapeColor = (0.62, 0.72, 0.86)
-    view = gdoc.ActiveView
+    view = _view(gdoc)
     view.viewIsometric()
     view.fitAll()
     Gui.updateGui()
@@ -193,13 +207,60 @@ def _page_2d(ax, data, box, W, H):
             ax.text(pos[0], pos[1] - i * 1.25 * f, l, fontsize=f * k, ha="left", va="baseline", color="#000000")
 
 
+def _overview_shots(tmp):
+    """{variant: (assembled.png, exploded.png)} from exploded_3d.FCStd (Control.Factor 0 = assembled, 1 = exploded)."""
+    import FreeCADGui as Gui
+    out = {}
+    for var, rel in OVERVIEW:
+        doc, opened = _open(os.path.join(ROOT, rel))
+        ctl = doc.getObject("Control")
+        old = ctl.Factor
+        App.setActiveDocument(doc.Name)
+        gdoc = Gui.getDocument(doc.Name)
+        Gui.ActiveDocument = gdoc
+        view = _view(gdoc)
+        for o in doc.Objects:                    # labels and the dashed axis line are not wanted in the overview
+            if (o.Name == "Line" or o.Name.startswith("Text")) and o.ViewObject:
+                o.ViewObject.Visibility = False
+        files = []
+        for tag, factor in (("asm", 0.0), ("exp", 1.0)):
+            ctl.Factor = factor
+            doc.recompute()
+            view.viewIsometric()
+            view.fitAll()
+            Gui.updateGui()
+            png = os.path.join(tmp, "ov_%s_%s.png" % (var, tag))
+            view.saveImage(png, 1600, 1600 if tag == "exp" else 1200, "White")
+            time.sleep(1.5)
+            files.append(png)
+        ctl.Factor = old
+        doc.recompute()
+        out[var] = files
+        if opened:
+            App.closeDocument(doc.Name)
+    return out
+
+
+def _overview_page(fig, shots, page, total):
+    fig.text(0.03, 0.965, "Hình tổng thể – 2 biến thể", fontsize=22, weight="bold", va="center")
+    fig.text(0.97, 0.965, "Trang %d/%d" % (page, total), fontsize=10, ha="right", va="center", color="#444")
+    fig.add_artist(__import__("matplotlib.lines", fromlist=["Line2D"]).Line2D([0.03, 0.97], [0.94, 0.94], color="k", lw=1.2))
+    for r, (var, title) in enumerate(OVERVIEW_TITLES):
+        for c, (tag, png) in enumerate(zip(("Đã ráp", "Bung"), shots[var])):
+            ax = fig.add_axes([0.03 + c * 0.485, 0.50 - r * 0.46, 0.46, 0.40])
+            ax.imshow(_crop(png))
+            ax.axis("off")
+            ax.set_title("%s – %s" % (title, tag), fontsize=13, weight="bold")
+
+
 def _bom_page(fig):
     ax = fig.add_axes([0.04, 0.04, 0.92, 0.9])
     ax.axis("off")
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.text(0, 100, "BOM – Hộp số hành tinh NEMA17 (i = 1 + 56/16 = 4.5 : 1)", fontsize=20, weight="bold", va="top")
-    ax.text(0, 95.5, "Đơn vị SI: mm, độ.  Máy in Sparkx i7, vòi 0.4 mm, lớp 0.2 mm.  Mỗi chi tiết có 1 trang riêng phía sau.",
+    ax.text(0, 95.5, "Đơn vị SI: mm, độ.  Máy in Sparkx i7, vòi 0.4 mm, lớp 0.2 mm.  "
+            "Trang 2: hình tổng thể; mỗi chi tiết có 1 trang riêng phía sau.",
             fontsize=10, va="top", color="#444")
     cols = [0, 5, 14, 52, 60, 78]
     heads = ["Mã", "Trang", "Tên chi tiết", "SL", "Loại", "Biến thể / file 3D"]
@@ -209,7 +270,7 @@ def _bom_page(fig):
     ax.plot([0, 100], [y - 1.8, y - 1.8], color="k", lw=1)
     y -= 4.5
     for i, p in enumerate(PARTS):
-        row = [p[0], str(i + 2), p[4], str(p[5]), p[6], "%s – %s" % (p[7], os.path.basename(p[3]))]
+        row = [p[0], str(i + 3), p[4], str(p[5]), p[6], "%s – %s" % (p[7], os.path.basename(p[3]))]
         for c, t in zip(cols, row):
             ax.text(c, y, t, fontsize=9.5, va="center")
         y -= 3.8
@@ -229,6 +290,13 @@ def build():
     from matplotlib.backends.backend_pdf import PdfPages
     import tempfile
 
+    # documents loaded earlier only as assembly links have no 3D view; reopen them fresh (unsaved ones are kept)
+    for d in list(App.listDocuments().values()):
+        if d.FileName and not d.Restoring and not any('Touched' in o.State for o in d.Objects):
+            try:
+                App.closeDocument(d.Name)
+            except Exception:
+                pass
     tmp = tempfile.mkdtemp(prefix="bom_")
     A3 = (16.54, 11.69)
     t0 = time.time()
@@ -236,6 +304,9 @@ def build():
     with PdfPages(OUT_PDF) as pdf:
         fig = Figure(figsize=A3[::-1])
         _bom_page(fig)
+        pdf.savefig(fig)
+        fig = Figure(figsize=A3[::-1])
+        _overview_page(fig, _overview_shots(tmp), 2, n + 2)
         pdf.savefig(fig)
         for i, (pid, f2d, grp, f3d, name, qty, kind, variant) in enumerate(PARTS):
             d2, o2 = _open(os.path.join(ROOT, f2d))
@@ -265,7 +336,7 @@ def build():
             PW, PH = A3 if land else A3[::-1]
             fig = Figure(figsize=(PW, PH))
             fig.text(0.03, 0.965, "[%s]  %s" % (pid, name), fontsize=22, weight="bold", va="center")
-            fig.text(0.97, 0.965, "Trang %d/%d" % (i + 2, n + 1), fontsize=10, ha="right", va="center", color="#444")
+            fig.text(0.97, 0.965, "Trang %d/%d" % (i + 3, n + 2), fontsize=10, ha="right", va="center", color="#444")
             fig.add_artist(__import__("matplotlib.lines", fromlist=["Line2D"]).Line2D([0.03, 0.97], [0.94, 0.94], color="k", lw=1.2))
             w, h = (0.67, 0.89) if land else (0.68, 0.90)
             ax2 = fig.add_axes([0.03, 0.04 if land else 0.03, w, h])
@@ -295,7 +366,7 @@ def build():
                 App.closeDocument(d3.Name)
             if o2:
                 App.closeDocument(d2.Name)
-            print("page %d/%d [%s] %.0fs img=%s" % (i + 2, n + 1, pid, time.time() - t0, img.shape))
+            print("page %d/%d [%s] %.0fs img=%s" % (i + 3, n + 2, pid, time.time() - t0, img.shape))
     for fn in os.listdir(tmp):
         os.remove(os.path.join(tmp, fn))
     os.rmdir(tmp)
@@ -325,7 +396,7 @@ def _run():
         exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}"}})
     finally:
         FreeCADGui.getMainWindow().close()
-QtCore.QTimer.singleShot(3000, _run)
+QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s crashed FreeCAD)
 """
 
 
@@ -335,7 +406,7 @@ def launch():
     rpc = os.environ.get("FREECAD_RPC", "http://localhost:9875")
     script = os.path.join(HERE, "build_bom.py")
     if "--rebuild" in sys.argv:
-        if subprocess.run([sys.executable, os.path.join(ROOT, "build_all.py")]).returncode != 0:
+        if subprocess.run([sys.executable, os.path.join(HERE, "build_all.py")]).returncode != 0:
             sys.exit("build_all.py failed")
     if os.path.exists(LOG):
         os.remove(LOG)

@@ -1,19 +1,19 @@
-"""Runs INSIDE the FreeCAD GUI: rebuilds every 3D body, both exploded views and all three 2D sketch files.
+"""Runs INSIDE the FreeCAD GUI: rebuilds every 3D body, both exploded views, both native Assemblies and all three 2D sketch files.
 Use build_all.py instead of calling this directly.  Colours / line styles are only saved when built in the GUI."""
 import os
 import sys
 import traceback
 import FreeCAD as App
 
-ROOT = os.path.dirname(os.path.abspath(globals().get("__file__", "D:/learn/freeCAD/plantary_reducer/build_gui.py")))
-ROOT = ROOT.replace("\\", "/")
+HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "D:/learn/freeCAD/plantary_reducer/build_enviroment/build_gui.py")))
+ROOT = os.path.dirname(HERE).replace("\\", "/")
 COMMON, OIL, BRG = ROOT + "/common", ROOT + "/plantary_oilite_reducer", ROOT + "/plantary_bearing_reducer"
 for p in (COMMON, OIL, BRG):
     if p not in sys.path:
         sys.path.append(p)
 
-CACHED = ("sketch_lib", "exploded_lib", "gear_profile", "common_calib", "oilite_calib", "bearing_calib")
-LOG = ROOT + "/build.log"
+CACHED = ("sketch_lib", "exploded_lib", "assembly_lib", "gear_profile", "common_calib", "oilite_calib", "bearing_calib")
+LOG = HERE.replace("\\", "/") + "/build.log"
 
 
 def log(msg):
@@ -61,6 +61,16 @@ def step_explode(variant):
     run(COMMON + "/explode_body.py", {"__name__": "__main__", "VARIANT": variant})
 
 
+def step_assembly(variant):
+    fresh()
+    import FreeCADGui as Gui
+    if Gui.Control.activeDialog():
+        Gui.Control.closeDialog()
+    close_docs(lambda n: n == "assembly_" + variant)
+    import assembly_lib
+    assembly_lib.build(variant)
+
+
 def step_2d(name, rel):
     fresh()
     close_docs(lambda n: n == name)
@@ -72,6 +82,8 @@ STEPS = [
     ("3D bodies", step_bodies),
     ("exploded 3D oilite", lambda: step_explode("oilite")),
     ("exploded 3D bearing", lambda: step_explode("bearing")),
+    ("assembly oilite", lambda: step_assembly("oilite")),
+    ("assembly bearing", lambda: step_assembly("bearing")),
     ("2D common", lambda: step_2d("common_2d_sketch", "common/common_2d_sketch.py")),
     ("2D oilite", lambda: step_2d("oilite_2d_sketch", "plantary_oilite_reducer/oilite_2d_sketch.py")),
     ("2D bearing", lambda: step_2d("bearing_2d_sketch", "plantary_bearing_reducer/bearing_2d_sketch.py")),

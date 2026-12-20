@@ -1,6 +1,6 @@
-﻿"""ONE command rebuilds every 3D part, both exploded views and all 2D sketch files:
+"""ONE command rebuilds every 3D part, both exploded views and all 2D sketch files:
 
-    python build_all.py
+    python build_enviroment\build_all.py
 
 If FreeCAD is already running with the FreeCADMCP RPC server (port 9875) the build runs inside that window, so the
 open documents refresh live.  Otherwise FreeCAD is started, builds everything and closes by itself.
@@ -12,9 +12,10 @@ import sys
 import time
 import xmlrpc.client
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = os.path.join(ROOT, "build_gui.py")
-LOG = os.path.join(ROOT, "build.log")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPT = os.path.join(HERE, "build_gui.py")
+LOG = os.path.join(HERE, "build.log")
 FREECAD_EXE = os.environ.get("FREECAD_EXE", r"C:\Program Files\FreeCAD 1.1\bin\FreeCAD.exe")
 RPC = os.environ.get("FREECAD_RPC", "http://localhost:9875")
 
@@ -26,7 +27,7 @@ def _run():
         exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}"}})
     finally:
         FreeCADGui.getMainWindow().close()
-QtCore.QTimer.singleShot(3000, _run)
+QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s crashed FreeCAD)
 """
 
 

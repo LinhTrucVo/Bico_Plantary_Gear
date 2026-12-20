@@ -15,14 +15,14 @@ Mọi số nằm trong `common\common_calib.py` (nhóm `Clearances / fits`). Kí
 ## 1. Build lại tất cả bằng 1 lệnh
 
 ```
-python D:\learn\freeCAD\plantary_reducer\build_all.py
+python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 ```
 
 * Sửa bất kỳ file `.py` nào (calib, 2D, 3D) rồi chạy lệnh trên là xong.
 * Nếu FreeCAD đang mở (có FreeCADMCP RPC cổng 9875) thì build ngay trong cửa sổ đó, các file mở sẵn được cập nhật.
   Nếu không, script tự mở FreeCAD, build, rồi tự đóng (~2 phút).
 * FreeCAD không ở đường dẫn mặc định: đặt `FREECAD_EXE` (vd. `$env:FREECAD_EXE="D:\FreeCAD\bin\FreeCAD.exe"`).
-* Kết quả: `build.log` (dòng cuối `BUILD_RESULT OK`), lỗi sẽ in traceback và lệnh trả exit code 1.
+* Kết quả: `build_enviroment\build.log` (dòng cuối `BUILD_RESULT OK`), lỗi sẽ in traceback và lệnh trả exit code 1.
 * Build ra: `common\*.FCStd`, 2 thư mục variant (thân 3D từng chi tiết, `exploded_3d.FCStd`),
   và 3 file bản vẽ `common_2d_sketch`, `oilite_2d_sketch`, `bearing_2d_sketch`.
   Màu / kiểu nét chỉ lưu khi build trong GUI nên lệnh này luôn dùng GUI.
@@ -37,7 +37,7 @@ python D:\learn\freeCAD\plantary_reducer\build_all.py
 | `common\parts_bodies.py` | Dựng thân 3D mọi chi tiết |
 | `common\explode_body.py` | Exploded 3D (có màu) |
 | `common\sketch_lib.py`, `exploded_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
-| `build_gui.py`, `build_all.py` | Build 1 lệnh |
+| `build_enviroment\build_gui.py`, `build_all.py`, `requirements.txt`, setup_*.ps1 | Build 1 lệnh |
 
 ## 3. Bảng delta
 
@@ -70,7 +70,7 @@ Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
 | `DELTA_CAP_HEAD_D` | N?p (l? ch?m ??u v?t) | +0.2 | Lỗ chìm đầu vít nắp Ø5.2 | – |
 | `DELTA_MOTOR_CSK` | T?m ?? (l? ch?m v?t motor) | 0 | Lỗ chìm vít motor Ø5.6×3.1 là mức tối đa theo yêu cầu | – |
 
-Quy tắc chỉnh: đổi **một** delta, chạy `build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
+Quy tắc chỉnh: đổi **một** delta, chạy `build_enviroment\build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
 
 ## 4. Giả định cần kiểm tra
 
@@ -83,3 +83,34 @@ Quy tắc chỉnh: đổi **một** delta, chạy `build_all.py`, in thử một
 ## Tai bat vit nap / de (lugs)
 
 4 vit M3 nam tren 4 tai tron ngoai vanh ring: `CAP_SCREW_PCD = 76` (vit o ban kinh 38 mm), `LUG_D = 10` mm (tai ra toi ban kinh 43 mm). Than tru van OD 75. Thanh quanh vit >= 5 mm. Sua 2 gia tri trong `common_calib.py` roi chay lai `build_all.py`.
+
+## Assembly native / Exploded View
+Xem [docs/assembly_native.md](docs/assembly_native.md). File: assembly_oilite.FCStd, assembly_bearing.FCStd (tự build bởi build_all.py).
+
+## Tạo BOM.pdf
+Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
+
+    python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_bom.py
+
+- Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp/bung, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
+- Sau khi sửa kích thước/delta: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
+- Nếu FreeCAD chưa mở, script tự mở và tự đóng. Log: `build_enviroment\bom.log`.
+- Sửa danh sách chi tiết, số lượng, loại (in/mua): bảng `PARTS` trong `build_bom.py`.
+- Cần Python có `matplotlib`, `numpy`.
+
+## Cài môi trường Python
+Yêu cầu: FreeCAD 1.1 (cài riêng, bật FreeCADMCP RPC port 9875 nếu muốn build trong cửa sổ đang mở) và Python 3.9+. Các script chạy bằng `python` thường chỉ cần thư viện chuẩn; phần vẽ PDF dùng numpy, matplotlib (và pymupdf để xem trước PDF).
+
+Chọn 1 trong 2 cách (chạy từ thư mục gốc dự án):
+
+**venv**
+
+    powershell -ExecutionPolicy Bypass -File build_enviroment\setup_venv.ps1
+    .\.venv\Scripts\Activate.ps1
+
+**conda**
+
+    powershell -ExecutionPolicy Bypass -File build_enviroment\setup_conda.ps1
+    conda activate planetary-reducer
+
+Sau đó chạy `python build_enviroment\build_all.py` hoặc `python build_enviroment\build_bom.py` như trên. Danh sách gói nằm trong `build_enviroment\requirements.txt` (thêm gói mới vào đó); cả hai script đều đọc file này. Chạy lại script setup là an toàn. Lưu ý: script setup_conda.ps1 chưa được thử vì máy này chưa cài conda.
