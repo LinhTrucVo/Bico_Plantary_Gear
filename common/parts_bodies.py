@@ -155,8 +155,8 @@ def build_plate():
     feat(b, "Pocket", "CountersinkF", sk, MOTOR_CSK_H)
     sk = sketch(b, xy, "CapScrewHoles", WT)
     for x, y in SCREWS:
-        circ(sk, x, y, CAP_SCREW_TAP_D)
-    feat(b, "Pocket", "CapScrewHolesF", sk, CAP_SCREW_TAP_DEPTH)
+        circ(sk, x, y, CAP_SCREW_CLEAR_D)
+    feat(b, "Pocket", "CapScrewHolesF", sk, WT)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
 

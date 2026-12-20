@@ -127,6 +127,22 @@ def build(variant):
         parts.append((lk, screw_layer, V(x, y, c["OUT_TOP_Z"]), (0.05, 0.05, 0.05)))
     doc.recompute()
 
+    # M3x10 cap screws: plate -> motor, head sunk in the boss counterbore (head top flush with the boss top)
+    ms = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
+    HPm = c["MOTOR_HOLE_PITCH"] / 2
+    m0 = asm.newObject("Part::Feature", "Screw_M3x10_1")
+    m0.Label = "Screw M3x10 #1"
+    m0.Shape = ms
+    for i, (x, y) in enumerate([(HPm, HPm), (-HPm, HPm), (-HPm, -HPm), (HPm, -HPm)]):
+        if i == 0:
+            lk = m0
+        else:
+            lk = asm.newObject("App::Link", "Screw_M3x10_%d" % (i + 1))
+            lk.LinkedObject = m0
+            lk.Label = "Screw M3x10 #%d" % (i + 1)
+        parts.append((lk, 1.5, V(x, y, c["PLATE_BOSS_TOP_Z"]), (0.05, 0.05, 0.05)))
+    doc.recompute()
+
     # joints: motor grounded, everything else Fixed to the motor at its assembled position
     g = jg.newObject("App::FeaturePython", "GroundedJoint")
     JointObject.GroundedJoint(g, motor)
@@ -151,6 +167,8 @@ def build(variant):
             done.add(fname)
     if s0.ViewObject:
         s0.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
+    if m0.ViewObject:
+        m0.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
     for o in jg.Group:                    # hide the joint coordinate-system gizmos
         if o.ViewObject:
             o.ViewObject.Visibility = False
@@ -162,7 +180,7 @@ def build(variant):
     CommandCreateView.ViewProviderExplodedView(ev.ViewObject)
     moves = []
     for k in sorted({p[1] for p in parts if p[1] > 0}):
-        mv = asm.newObject("App::FeaturePython", "Move_layer_%02d" % k)
+        mv = asm.newObject("App::FeaturePython", "Move_layer_%02d" % int(k * 10))
         CommandCreateView.ExplodedViewStep(mv, 0)
         CommandCreateView.ViewProviderExplodedViewStep(mv.ViewObject)
         mv.MovementTransform = App.Placement(V(0, 0, k * GAP), App.Rotation())

@@ -65,7 +65,7 @@ Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
 | `DELTA_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
 | `DELTA_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
 | `DELTA_M3_CLEAR` | N?p (l? v?t), T?m ?? (l? v?t motor) | +0.4 | Lỗ M3 xuyên (Ø3.4) | – |
-| `DELTA_M3_SELF_TAP` | T?m ?? (l? v?t n?p) | −0.2 | Lỗ vít tự ren trong plate (Ø2.8) | Vít khó vào: −0.1 |
+| `DELTA_M3_SELF_TAP` | T?m ?? (l? v?t n?p) | −0.2 | (không còn dùng cho tấm đế: 4 lỗ tai nay xuyên suốt Ø3.4) | Vít khó vào: −0.1 |
 | `DELTA_M3_TAP` | Sun (l? ren v?t ch?n) | −0.4 | Lỗ ren vít chặn sun (Ø2.6) | Nứt: −0.3 |
 | `DELTA_CAP_HEAD_D` | N?p (l? ch?m ??u v?t) | +0.2 | Lỗ chìm đầu vít nắp Ø5.2 | – |
 | `DELTA_MOTOR_CSK` | T?m ?? (l? ch?m v?t motor) | 0 | Lỗ chìm vít motor Ø5.6×3.1 là mức tối đa theo yêu cầu | – |

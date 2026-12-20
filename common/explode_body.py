@@ -46,7 +46,7 @@ ctl.Gap = GAP
 
 
 def bind(o, base, k):
-    o.setExpression("Placement.Base.z", "%r mm + %d * Control.Gap * Control.Factor" % (base, k))
+    o.setExpression("Placement.Base.z", "%r mm + %g * Control.Gap * Control.Factor" % (base, k))
 
 
 # (label, file, colour, global base z, layer, positions)   positions: None | "planets" | "pins"
@@ -114,6 +114,19 @@ for i in range(4):
     base = OUT_TOP_Z  # head top at z = cap top (head recess 3.1 deep -> head top flush)
     o.Placement = App.Placement(V(x, y, base + SCREW_K * GAP), App.Rotation())
     bind(o, base, SCREW_K)
+    if o.ViewObject:
+        o.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
+doc.recompute()
+
+# M3x10 motor screws: head sunk in the boss counterbore
+mscrew = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
+for i, (x, y) in enumerate([(MOTOR_HOLE_PITCH / 2, MOTOR_HOLE_PITCH / 2), (-MOTOR_HOLE_PITCH / 2, MOTOR_HOLE_PITCH / 2),
+                            (-MOTOR_HOLE_PITCH / 2, -MOTOR_HOLE_PITCH / 2), (MOTOR_HOLE_PITCH / 2, -MOTOR_HOLE_PITCH / 2)]):
+    o = doc.addObject("Part::Feature", "Screw_M3x10")
+    o.Label = "Screw M3x10 #%d" % (i + 1)
+    o.Shape = mscrew
+    o.Placement = App.Placement(V(x, y, PLATE_BOSS_TOP_Z + 1.5 * GAP), App.Rotation())
+    bind(o, PLATE_BOSS_TOP_Z, 1.5)
     if o.ViewObject:
         o.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
 doc.recompute()

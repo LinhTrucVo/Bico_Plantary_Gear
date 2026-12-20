@@ -43,7 +43,7 @@ def plate_top(s):
         s.circle(x, y, THR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
-        s.circle(x, y, CAP_SCREW_TAP_D, pos=(k == 0), dim=(k == 0))
+        s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
     for y in (hp, 0):
         s.line(-RING_SEAT_R - 8, y, RING_SEAT_R + 8, y, True)
     text(s.g, "A", s.ox - RING_SEAT_R - 14, s.oy + hp - 1, 2.2)
@@ -57,7 +57,7 @@ def plate_top(s):
         ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} cho go dinh tam motor {DIA}{MOTOR_PILOT_D}", (8.13, 8.13)),
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
-        ("1.07", f"4x lo tu ren {DIA}{CAP_SCREW_TAP_D} sau {CAP_SCREW_TAP_DEPTH} tren PCD {DIA}{CAP_SCREW_PCD} (vit M3 bat nap)", (SCR_R, 1.4)),
+        ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3 + dai oc)", (SCR_R, 1.4)),
     ], 42, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
     s.dim((-hp, -hp), (-hp, hp), (-42, 0), "1.09")
@@ -81,8 +81,8 @@ def plate_front(s, side=False):
         s.dashed(c - Rr, CSK_Z, c - r, CSK_Z, 0.6, 0.4)
         s.dashed(c + r, CSK_Z, c + Rr, CSK_Z, 0.6, 0.4)
     for c in (SCR_R, -SCR_R, 0):
-        s.dashed(c - CAP_SCREW_TAP_D / 2, SCR_Z, c - CAP_SCREW_TAP_D / 2, WT, 1.0, 0.6)
-        s.dashed(c + CAP_SCREW_TAP_D / 2, SCR_Z, c + CAP_SCREW_TAP_D / 2, WT, 1.0, 0.6)
+        s.dashed(c - CAP_SCREW_CLEAR_D / 2, SCR_Z, c - CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
+        s.dashed(c + CAP_SCREW_CLEAR_D / 2, SCR_Z, c + CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
     s.dim((-SECTION_R, 0), (SECTION_R, 0), (0, -5), "1.11")
     s.dim((-SECTION_R, 0), (-SECTION_R, WT), (-48, 0), "1.12")
     s.dim((-RING_SEAT_R, WT), (RING_SEAT_R, WT), (0, WT + 5), "1.13", DIA)
@@ -133,7 +133,7 @@ def plate_sec_aa(s):
 def plate_sec_bb(s):
     """Section B-B at y = 0 (through plate centre and two cap-screw holes)."""
     xo, xi = SECTION_R, RING_SEAT_R
-    t = CAP_SCREW_TAP_D / 2
+    t = CAP_SCREW_CLEAR_D / 2
     s.line(-xo, 0, -BORE_R, 0, False)
     s.line(BORE_R, 0, xo, 0, False)
     s.line(-xo, 0, -xo, WT, False)
@@ -143,7 +143,6 @@ def plate_sec_bb(s):
         s.line(sg * (SCR_R + t), WT, sg * xo, WT, False)
         s.line(sg * (SCR_R - t), SCR_Z, sg * (SCR_R - t), WT, False)
         s.line(sg * (SCR_R + t), SCR_Z, sg * (SCR_R + t), WT, False)
-        s.line(sg * (SCR_R - t), SCR_Z, sg * (SCR_R + t), SCR_Z, False)
         s.line(sg * xi, FL, sg * xi, WT, False)
         s.line(sg * xi, FL, sg * BOSS_R, FL, False)
         s.line(sg * BOSS_R, FL, sg * BOSS_R, BT, False)

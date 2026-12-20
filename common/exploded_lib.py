@@ -77,7 +77,7 @@ def build(doc, EXO, variant, ns):
         mirror(s, PLATE_HALF, o)
         hid(k, [sg * hp + d for sg in (1, -1) for d in (-THR_D / 2, THR_D / 2)], 0, CSK_Z, C["plate"])
         hid(k, [sg * hp + d for sg in (1, -1) for d in (-CSK_D / 2, CSK_D / 2)], CSK_Z, BT, C["plate"])
-        hid(k, [sg * SCR_R + d for sg in (1, -1) for d in (-CAP_SCREW_TAP_D / 2, CAP_SCREW_TAP_D / 2)], SCR_Z, WT, C["plate"])
+        hid(k, [sg * SCR_R + d for sg in (1, -1) for d in (-CAP_SCREW_CLEAR_D / 2, CAP_SCREW_CLEAR_D / 2)], SCR_Z, WT, C["plate"])
 
     add("Tam de motor", C["plate"], d_plate, 0, WT, SECTION_R, WT / 2,
         f"[1] Tam de motor {DIA}{PLATE_R * 2:g} cao {WT:g}: 4 lo chim motor, 4 lo ren vit nap",
@@ -219,7 +219,7 @@ def build(doc, EXO, variant, ns):
         screw_rects(s, o)
 
     add("Vit M3 x4", C["screw"], d_screw, SCR_Z, OUT_TOP_Z, SCR_R + CAP_SCREW_HEAD_D / 2, HEAD_Z + 1.5,
-        f"Vit M3 dai {HEAD_Z - SCR_Z:.0f} x4 (PCD {CAP_SCREW_PCD}, tu ren vao tam de)",
+        f"Vit M3 dai {HEAD_Z - SCR_Z:.0f} x4 (PCD {CAP_SCREW_PCD}, xuyen tam de, dai oc M3 o day)",
         f"Vit M3 x {HEAD_Z - SCR_Z:.0f}  x4", xl=SCR_R + CAP_SCREW_HEAD_D / 2)
 
     n = len(specs)

@@ -137,7 +137,7 @@ CSK_D, CSK_H, THR_D = MOTOR_CSK_D, MOTOR_CSK_H, MOTOR_THR_D
 CSK_Z = BT - CSK_H
 SCR_R = CAP_SCREW_PCD / 2
 SECTION_R = SCR_R + LUG_D / 2             # half width of a section cut through a screw lug
-SCR_Z = WT - CAP_SCREW_TAP_DEPTH
+SCR_Z = 0                             # plate lug holes go all the way through (stackable)
 hp = MOTOR_HOLE_PITCH / 2
 PLATE_H = WT
 
