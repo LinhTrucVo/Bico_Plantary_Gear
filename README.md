@@ -1,0 +1,85 @@
+# Planetary reducer – dung sai in 3D (delta) và cách build lại
+
+Máy in: **Sparkx i7**, profile mặc định, layer **0.2 mm**, đầu in **0.4 mm**, vật liệu giả định **PLA**.
+Mọi số nằm trong `common\common_calib.py` (nhóm `Clearances / fits`). Kích thước danh nghĩa là số chuẩn
+(vòng bi 6007 = 62, trục 35, chốt 6…), **kích thước thực vẽ ra = danh nghĩa + DELTA**.
+
+## 0. Quy ước đơn vị (hệ SI)
+
+* **Chiều dài: mm** – mọi kích thước, tọa độ, delta, đường kính, khoảng cách (z = 0 là mặt motor, trục z hướng lên).
+* **Góc: độ (°)** – góc áp lực 20°, góc đặt chốt / vít / lỗ vít chặn sun. Code tự đổi sang radian khi gọi hàm toán.
+* **Thể tích: mm³** (log build).
+* **Không đơn vị:** số răng, số lượng, môđun bánh răng `GEAR_MODULE = 1` (hiểu là 1 mm).
+* Không dùng inch, cm hay đơn vị khác. Khi thêm macro mới, giữ đúng quy ước này và ghi chú đơn vị nếu không phải mm.
+
+## 1. Build lại tất cả bằng 1 lệnh
+
+```
+python D:\learn\freeCAD\plantary_reducer\build_all.py
+```
+
+* Sửa bất kỳ file `.py` nào (calib, 2D, 3D) rồi chạy lệnh trên là xong.
+* Nếu FreeCAD đang mở (có FreeCADMCP RPC cổng 9875) thì build ngay trong cửa sổ đó, các file mở sẵn được cập nhật.
+  Nếu không, script tự mở FreeCAD, build, rồi tự đóng (~2 phút).
+* FreeCAD không ở đường dẫn mặc định: đặt `FREECAD_EXE` (vd. `$env:FREECAD_EXE="D:\FreeCAD\bin\FreeCAD.exe"`).
+* Kết quả: `build.log` (dòng cuối `BUILD_RESULT OK`), lỗi sẽ in traceback và lệnh trả exit code 1.
+* Build ra: `common\*.FCStd`, 2 thư mục variant (thân 3D từng chi tiết, `exploded_3d.FCStd`),
+  và 3 file bản vẽ `common_2d_sketch`, `oilite_2d_sketch`, `bearing_2d_sketch`.
+  Màu / kiểu nét chỉ lưu khi build trong GUI nên lệnh này luôn dùng GUI.
+
+## 2. Bố cục file
+
+| File | Vai trò |
+|---|---|
+| `common\common_calib.py` | Thông số chung + toàn bộ delta |
+| `plantary_oilite_reducer\oilite_calib.py`, `plantary_bearing_reducer\bearing_calib.py` | Thông số riêng từng variant |
+| `common\gear_profile.py` | Sinh biên dạng răng (có bù backlash) |
+| `common\parts_bodies.py` | Dựng thân 3D mọi chi tiết |
+| `common\explode_body.py` | Exploded 3D (có màu) |
+| `common\sketch_lib.py`, `exploded_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
+| `build_gui.py`, `build_all.py` | Build 1 lệnh |
+
+## 3. Bảng delta
+
+Mô hình máy: lỗ in ra **nhỏ hơn 0.10–0.15 mm**, mặt ngoài **lớn hơn 0–0.10 mm**, chiều Z theo bội số 0.2.
+Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
+
+| Macro | Bộ phận | Giá trị | Ý nghĩa / lý do | Nếu lắp… |
+|---|---|---|---|---|
+| `DELTA_TOOTH` | Sun, Planet, Ring (r?ng) | 0.06 | Mỗi sườn răng mỏng đi 0.06 mm (mọi bánh: sun, planet, ring). Mỗi cặp ăn khớp có hở ≈ 4×0.06 = 0.24 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
+| `DELTA_SUN_BORE` | Sun (l? tr?c) | +0.15 | Lỗ sun Ø5 trên trục motor Ø5 (lỗ in nhỏ lại ~0.1) | Chặt: +0.2. Lỏng: +0.1 |
+| `DELTA_PLANET_BORE` | Planet (l? b?c/693) | +0.05 | Lỗ planet Ø8 ép nhẹ bạc 8x6x10 / vòng bi 693 | Không vào: +0.1. Rơ: 0 |
+| `DELTA_OUT_SHAFT` | Carrier (tr?c ra ?35) | −0.15 | Trục ra Ø35 lắp vào bạc / vòng bi Ø35 (mặt ngoài in to ra) | Chặt: −0.2. Rơ: −0.1 |
+| `DELTA_PIN_HOLE` | Carrier (l? ch?t) | +0.05 | Lỗ carrier Ø6 ép chốt thép Ø6 (lỗ co lại → ép chặt) | Không vào: +0.1 |
+| `DELTA_PIN_SLEEVE_OD` | ?ng l?t ch?t (b?n bearing) | −0.1 | Ống lót chốt (bản bearing) ngoài vào lỗ carrier | Chặt: −0.15 |
+| `DELTA_PIN_SLEEVE_ID` | ?ng l?t ch?t (b?n bearing) | +0.2 | Lỗ ống lót cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
+| `DELTA_CAP_BORE` | N?p (l? v?ng bi 6007) | +0.1 | Lỗ nắp Ø62 ép nhẹ vòng bi 6007 | Không vào: +0.15 |
+| `DELTA_SLEEVE_OD` | ?ng nh?a ngo?i (b?n oilite) | −0.15 | Ống nhựa ngoài (bản oilite) trượt vào lỗ nắp | Chặt: −0.2 |
+| `DELTA_SLEEVE_BUSH` | ?ng nh?a ngo?i (b?n oilite) | 0 | Lỗ ống nhựa Ø39 ép bạc đồng Ø39 (ép chặt có chủ đích) | Không vào: +0.1 |
+| `DELTA_RING_SEAT` | T?m ?? + N?p (? ring) | +0.25 | Ổ chứa vành ring Ø65 trên plate và nắp (to hơn vành) | Chặt: +0.35 |
+| `DELTA_PILOT` | T?m ?? (l? g? motor) | +0.3 | Lỗ plate Ø22.3 cho gờ định tâm motor Ø22 | Rơ: +0.2 |
+| `DELTA_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
+| `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | +1.0 | Ổ vòng bi sâu hơn 6007 (14) 1 mm: bù cho cả bạc đồng cao 15 | – |
+| `DELTA_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
+| `DELTA_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
+| `DELTA_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
+| `DELTA_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
+| `DELTA_M3_CLEAR` | N?p (l? v?t), T?m ?? (l? v?t motor) | +0.4 | Lỗ M3 xuyên (Ø3.4) | – |
+| `DELTA_M3_SELF_TAP` | T?m ?? (l? v?t n?p) | −0.2 | Lỗ vít tự ren trong plate (Ø2.8) | Vít khó vào: −0.1 |
+| `DELTA_M3_TAP` | Sun (l? ren v?t ch?n) | −0.4 | Lỗ ren vít chặn sun (Ø2.6) | Nứt: −0.3 |
+| `DELTA_CAP_HEAD_D` | N?p (l? ch?m ??u v?t) | +0.2 | Lỗ chìm đầu vít nắp Ø5.2 | – |
+| `DELTA_MOTOR_CSK` | T?m ?? (l? ch?m v?t motor) | 0 | Lỗ chìm vít motor Ø5.6×3.1 là mức tối đa theo yêu cầu | – |
+
+Quy tắc chỉnh: đổi **một** delta, chạy `build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
+
+## 4. Giả định cần kiểm tra
+
+* Vật liệu **PLA** và chốt planet là **thép mua sẵn** (nếu in chốt, tăng `DELTA_PIN_HOLE`).
+* Độ co/giãn lỗ trên chỉ là kinh nghiệm chung, chưa hiệu chuẩn trên máy của bạn: in thử một tấm có các lỗ Ø5, 6, 8, 35, 62
+  rồi đo để chỉnh các delta tương ứng.
+* Chiều dài chốt tự tính = `PIN_L` (15.1) – dùng chốt thép 15 mm.
+* Thành nắp tại vị trí vít M3 vẫn bằng 0 mm; counterbore lớn hơn (5.2) có thể hơi lẹm mép nắp.
+
+## Tai bat vit nap / de (lugs)
+
+4 vit M3 nam tren 4 tai tron ngoai vanh ring: `CAP_SCREW_PCD = 76` (vit o ban kinh 38 mm), `LUG_D = 10` mm (tai ra toi ban kinh 43 mm). Than tru van OD 75. Thanh quanh vit >= 5 mm. Sua 2 gia tri trong `common_calib.py` roi chay lai `build_all.py`.

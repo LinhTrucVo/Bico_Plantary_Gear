@@ -1,0 +1,269 @@
+"""Builds every 3D part body from the macros at the top of gearbox_sketches.py.
+
+Run:  freecadcmd.exe common\parts_bodies.py
+Local z = 0 is each part's own base; the assembly z of that base is printed in BASE_Z.
+"""
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+from FreeCAD import Vector as V
+from fcgear import fcgear, involute
+
+ROOT = "D:\\learn\\freeCAD\\plantary_reducer\\"
+COMMON, OIL, BRG = ROOT + "common\\", ROOT + "plantary_oilite_reducer\\", ROOT + "plantary_bearing_reducer\\"
+
+import sys
+sys.path[:0] = [COMMON.rstrip("\\"), OIL.rstrip("\\"), BRG.rstrip("\\")]
+from common_calib import *
+from oilite_calib import *
+from bearing_calib import *
+from gear_profile import gear_geometry
+
+M, PA = GEAR_MODULE, math.radians(20.0)
+PLATE_OD = RING_GEAR_OUT_DIA_MM + 2 * RING_WALL_MM
+HP = MOTOR_HOLE_PITCH / 2
+SCR_R = CAP_SCREW_PCD / 2
+CAP_Z0 = PLATE_WALL_TOP_Z
+CAP_T = OUT_TOP_Z - CAP_Z0
+SHAFT_TOP = OUT_TOP_Z - CARRIER_Z0
+SCREWS = [(SCR_R * math.cos(math.radians(90 * k)), SCR_R * math.sin(math.radians(90 * k))) for k in range(CAP_SCREW_N)]
+TOPHOLES = [(SHAFT_HOLE_PCD / 2 * math.cos(math.radians(90 * k)),
+             SHAFT_HOLE_PCD / 2 * math.sin(math.radians(90 * k))) for k in range(SHAFT_HOLE_N)]
+PINS = [(PIN_PCD_R * math.cos(math.radians(g)), PIN_PCD_R * math.sin(math.radians(g))) for g in (90, 210, 330)]
+BASE_Z = {"motor": 0, "plate": 0, "ring": PLATE_FLOOR_T, "sun": SUN_HUB_Z0, "planet": PLANET_Z0,
+          "carrier": CARRIER_Z0, "cap": CAP_Z0, "out": CAP_CAVITY_TOP_Z}
+
+
+def gear_wire(z, internal=False):
+    return gear_geometry(M, z, 20.0, internal, DELTA_TOOTH)
+
+
+def new_body(name, label):
+    if name in App.listDocuments():
+        App.closeDocument(name)
+    doc = App.newDocument(name)
+    body = doc.addObject("PartDesign::Body", "Body")
+    body.Label = label
+    return doc, body, [f for f in body.Origin.OriginFeatures if f.Role == "XY_Plane"][0]
+
+
+def sketch(body, xy, name, z=0.0):
+    sk = body.newObject("Sketcher::SketchObject", name)
+    sk.AttachmentSupport = [(xy, "")]
+    sk.MapMode = "FlatFace"
+    sk.AttachmentOffset = App.Placement(V(0, 0, z), App.Rotation())
+    return sk
+
+
+def circ(sk, x, y, d):
+    sk.addGeometry(Part.Circle(V(x, y, 0), V(0, 0, 1), d / 2), False)
+
+
+def d_bore(sk, d=SUN_GEAR_IN_DIA_MM, flat=4.5):
+    r, f = d / 2, flat - d / 2
+    t = math.asin(f / r)
+    sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(), V(0, 0, 1), r), math.pi - t, 2 * math.pi + t), False)
+    sk.addGeometry(Part.LineSegment(V(r * math.cos(t), f, 0), V(-r * math.cos(t), f, 0)), False)
+    sk.addConstraint(Sketcher.Constraint("Coincident", sk.GeometryCount - 2, 2, sk.GeometryCount - 1, 1))
+    sk.addConstraint(Sketcher.Constraint("Coincident", sk.GeometryCount - 2, 1, sk.GeometryCount - 1, 2))
+
+
+def feat(body, kind, name, sk, length, up=False):
+    """Pad grows along +z; Pocket cuts toward -z unless up=True (then +z)."""
+    f = body.newObject("PartDesign::" + kind, name)
+    f.Profile = sk
+    f.Length = length
+    if up:
+        f.Reversed = True
+    return f
+
+
+def save(doc, body, path, label):
+    doc.recompute()
+    s = body.Shape
+    bad = [o.Name for o in doc.Objects if "Invalid" in o.State or "Error" in o.State]
+    print(f"{label:22s} valid={s.isValid()} solids={len(s.Solids)} vol={s.Volume:9.1f} "
+          f"z={s.BoundBox.ZMin:.2f}..{s.BoundBox.ZMax:.2f} xy={s.BoundBox.XLength:.1f}x{s.BoundBox.YLength:.1f} err={bad}")
+    doc.saveAs(path)
+
+
+def tube(name, label, path, od, idm, h):
+    doc, b, xy = new_body(name, label)
+    sk = sketch(b, xy, name + "Profile")
+    circ(sk, 0, 0, od)
+    if idm:
+        circ(sk, 0, 0, idm)
+    feat(b, "Pad", name + "Pad", sk, h)
+    save(doc, b, path, name)
+
+
+# ---------- Motor (z = 0 is the motor face) ----------
+def build_motor():
+    W, L, C = STEPPER_SIZE_MM + 0.3, 40.0, 5.0
+    doc, b, xy = new_body("Motor", "NEMA17 42x40 (symbolic)")
+    h = W / 2
+    pts = [(-h + C, -h), (h - C, -h), (h, -h + C), (h, h - C), (h - C, h), (-h + C, h), (-h, h - C), (-h, -h + C)]
+    sk = sketch(b, xy, "BodyProfile")
+    for k in range(len(pts)):
+        sk.addGeometry(Part.LineSegment(V(*pts[k], 0), V(*pts[(k + 1) % len(pts)], 0)), False)
+    for k in range(len(pts)):
+        sk.addConstraint(Sketcher.Constraint("Coincident", k, 2, (k + 1) % len(pts), 1))
+    feat(b, "Pad", "MotorBody", sk, L).Reversed = True
+    sk = sketch(b, xy, "PilotBoss")
+    circ(sk, 0, 0, MOTOR_PILOT_D)
+    feat(b, "Pad", "Boss", sk, MOTOR_PILOT_H)
+    sk = sketch(b, xy, "ShaftD")
+    circ(sk, 0, 0, STEPPER_SHAFT_D)
+    feat(b, "Pad", "Shaft", sk, STEPPER_SHAFT_LENGTH)
+    sk = sketch(b, xy, "MountHoles")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            circ(sk, sx * HP, sy * HP, 3.0)
+    feat(b, "Pocket", "M3Holes", sk, 4.5)
+    save(doc, b, COMMON + "nema17_motor.FCStd", "Motor")
+
+
+# ---------- Motor plate ----------
+def build_plate():
+    doc, b, xy = new_body("MotorPlate", "Tam de motor")
+    FL, BT, WT = PLATE_FLOOR_T, PLATE_BOSS_TOP_Z, PLATE_WALL_TOP_Z
+    sk = sketch(b, xy, "Floor")
+    circ(sk, 0, 0, PLATE_OD)
+    circ(sk, 0, 0, PLATE_BORE_D)
+    feat(b, "Pad", "FloorPad", sk, FL)
+    sk = sketch(b, xy, "Wall", FL)
+    circ(sk, 0, 0, PLATE_OD)
+    circ(sk, 0, 0, RECESS_D)
+    feat(b, "Pad", "WallPad", sk, WT - FL)
+    sk = sketch(b, xy, "Lugs", 0)
+    for x, y in SCREWS:
+        circ(sk, x, y, LUG_D)
+    feat(b, "Pad", "LugPad", sk, WT)
+    sk = sketch(b, xy, "Boss", FL)
+    circ(sk, 0, 0, PLATE_BOSS_D)
+    circ(sk, 0, 0, PLATE_BORE_D)
+    feat(b, "Pad", "BossPad", sk, BT - FL)
+    pos = [(HP, HP), (-HP, HP), (-HP, -HP), (HP, -HP)]
+    sk = sketch(b, xy, "MotorHoles", 0)
+    for x, y in pos:
+        circ(sk, x, y, MOTOR_THR_D)
+    feat(b, "Pocket", "MotorHolesF", sk, BT - MOTOR_CSK_H, up=True)
+    sk = sketch(b, xy, "Countersinks", BT)
+    for x, y in pos:
+        circ(sk, x, y, MOTOR_CSK_D)
+    feat(b, "Pocket", "CountersinkF", sk, MOTOR_CSK_H)
+    sk = sketch(b, xy, "CapScrewHoles", WT)
+    for x, y in SCREWS:
+        circ(sk, x, y, CAP_SCREW_TAP_D)
+    feat(b, "Pocket", "CapScrewHolesF", sk, CAP_SCREW_TAP_DEPTH)
+    save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
+
+
+# ---------- Gears ----------
+def build_gears():
+    for name, round_bore in (("sun_16T", True),):
+        doc, b, xy = new_body("Sun", "Sun gear 16T")
+        sk = sketch(b, xy, "Hub")
+        circ(sk, 0, 0, SUN_GEAR_HUB_DIA_MM)
+        circ(sk, 0, 0, SUN_GEAR_IN_DIA_MM)
+        feat(b, "Pad", "HubPad", sk, SUN_GEAR_HUB_HEIGHT_MM)
+        sk = sketch(b, xy, "Gear", SUN_GEAR_HUB_HEIGHT_MM)
+        for g in gear_wire(SUN_GEAR_NUM):
+            sk.addGeometry(g, False)
+        circ(sk, 0, 0, SUN_GEAR_IN_DIA_MM)
+        feat(b, "Pad", "GearPad", sk, SUN_GEAR_HEIGHT_MM)
+        for ang, plane in zip(SUN_SET_SCREW_ANGLES, ("YZ_Plane", "XZ_Plane")):
+            pl = [f for f in b.Origin.OriginFeatures if f.Role == plane][0]
+            sk = b.newObject("Sketcher::SketchObject", "SetScrew%d" % ang)
+            sk.AttachmentSupport = [(pl, "")]
+            sk.MapMode = "FlatFace"
+            sk.addGeometry(Part.Circle(V(0, SUN_SET_SCREW_Z, 0), V(0, 0, 1), SUN_SET_SCREW_TAP_D / 2), False)
+            pk = feat(b, "Pocket", "SetScrewHole%d" % ang, sk, SUN_GEAR_HUB_DIA_MM / 2 + 1)
+            doc.recompute()
+            # keep the hole on the +x / +y side only
+            probe = V(-5, 0, SUN_SET_SCREW_Z) if ang == 0 else V(0, -5, SUN_SET_SCREW_Z)
+            if b.Shape.isInside(probe, 1e-6, True) is False:
+                pk.Reversed = True
+        save(doc, b, COMMON + name + ".FCStd", name)
+    doc, b, xy = new_body("Planet", "Planet gear 20T")
+    sk = sketch(b, xy, "Planet")
+    for g in gear_wire(PLANET_GEAR_NUM):
+        sk.addGeometry(g, False)
+    circ(sk, 0, 0, PLANET_GEAR_IN_DIA_MM)
+    feat(b, "Pad", "PlanetPad", sk, PLANET_GEAR_HEIGHT_MM)
+    save(doc, b, COMMON + "planet_20T.FCStd", "Planet")
+    doc, b, xy = new_body("Ring", "Ring gear 56T")
+    sk = sketch(b, xy, "RingOuter")
+    circ(sk, 0, 0, RING_GEAR_OUT_DIA_MM)
+    feat(b, "Pad", "RingPad", sk, RING_GEAR_HEIGHT_MM)
+    sk = sketch(b, xy, "RingGearCut", RING_GEAR_HEIGHT_MM)
+    for g in gear_wire(RING_GEAR_NUM, internal=True):
+        sk.addGeometry(g, False)
+    feat(b, "Pocket", "RingGearF", sk, RING_GEAR_HEIGHT_MM)
+    save(doc, b, COMMON + "ring_56T.FCStd", "Ring")
+
+
+# ---------- Cap ----------
+def build_cap():
+    doc, b, xy = new_body("Cap", "Cap")
+    sk = sketch(b, xy, "CapDisc")
+    circ(sk, 0, 0, PLATE_OD)
+    feat(b, "Pad", "CapPad", sk, CAP_T)
+    sk = sketch(b, xy, "CapLugs", 0)
+    for x, y in SCREWS:
+        circ(sk, x, y, LUG_D)
+    feat(b, "Pad", "CapLugPad", sk, CAP_T)
+    z1 = GEAR_TOP_Z - CAP_Z0
+    z2 = CAP_CAVITY_TOP_Z - CAP_Z0
+    for name, z, d, h in (("Recess", 0, RECESS_D, z1), ("Cavity", z1, CAP_CAVITY_D, z2 - z1),
+                          ("OutputSeat", z2, CAP_BORE_D, CAP_T - z2)):
+        sk = sketch(b, xy, name, z)
+        circ(sk, 0, 0, d)
+        feat(b, "Pocket", name + "F", sk, h, up=True)
+    sk = sketch(b, xy, "ScrewClearance", CAP_T)
+    for x, y in SCREWS:
+        circ(sk, x, y, CAP_SCREW_CLEAR_D)
+    feat(b, "Pocket", "ScrewClearanceF", sk, CAP_T)
+    sk = sketch(b, xy, "ScrewHeads", CAP_T)
+    for x, y in SCREWS:
+        circ(sk, x, y, CAP_SCREW_HEAD_D)
+    feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
+    save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
+
+
+# ---------- Carrier (per variant pin-hole diameter) ----------
+def build_carrier(path, pin_d):
+    doc, b, xy = new_body("Carrier", "Carrier")
+    sk = sketch(b, xy, "Disc")
+    circ(sk, 0, 0, CARRIER_DISC_D)
+    feat(b, "Pad", "DiscPad", sk, CARRIER_DISC_T)
+    sk = sketch(b, xy, "Shaft", CARRIER_DISC_T)
+    circ(sk, 0, 0, OUT_SHAFT_D)
+    feat(b, "Pad", "ShaftPad", sk, SHAFT_TOP - CARRIER_DISC_T)
+    sk = sketch(b, xy, "PinHoles")
+    for x, y in PINS:
+        circ(sk, x, y, pin_d - PIN_PRESS)
+    feat(b, "Pocket", "PinHolesF", sk, PIN_HOLE_DEPTH, up=True)
+    sk = sketch(b, xy, "TopHoles", SHAFT_TOP)
+    for x, y in TOPHOLES:
+        circ(sk, x, y, SHAFT_HOLE_D)
+    feat(b, "Pocket", "TopHolesF", sk, SHAFT_HOLE_DEPTH)
+    save(doc, b, path, "Carrier " + path.split("\\")[-2])
+
+
+build_motor()
+build_plate()
+build_gears()
+build_cap()
+build_carrier(COMMON + "carrier.FCStd", PIN_OIL_D)
+tube("OutBushing", "Bushing 35x39x15", OIL + "bushing_35x39x15.FCStd", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H)
+tube("OutSleeve", "Printed sleeve 62/39x15", OIL + "sleeve_62x39x15.FCStd", SLEEVE_OD, SLEEVE_ID, SLEEVE_H)
+tube("PlanetBushing", "Bushing 8x6x10", OIL + "bushing_8x6x10.FCStd", PLANET_BUSH_OD, PLANET_BUSH_ID, PLANET_BUSH_H)
+tube("Pin6", "Pin 6", OIL + f"pin_6x{PIN_L:g}.FCStd", PIN_OIL_D, 0, PIN_L)
+tube("Bearing6007", "Bearing 6007", BRG + "bearing_6007.FCStd", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H)
+tube("Bearing693", "Bearing 693", BRG + "bearing_693.FCStd", PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H)
+tube("Spacer", "Spacer 3/5x2", BRG + "spacer_5x3x2.FCStd", PLANET_SPACER_OD, PLANET_BRG_ID, PLANET_SPACER_H)
+tube("Pin3", "Pin 3", BRG + f"pin_3x{PIN_L:g}.FCStd", PIN_BRG_D, 0, PIN_L)
+tube("PinSleeve", "Pin sleeve 3/6x4.5", BRG + "pin_sleeve_3x6x4.5.FCStd", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H)
+print("BASE_Z", BASE_Z, "PIN_L", PIN_L, "OUT_TOP_Z", OUT_TOP_Z)

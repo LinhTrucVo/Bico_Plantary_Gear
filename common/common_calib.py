@@ -1,0 +1,192 @@
+"""Parameters of the parts shared by both variants (motor, gears, plate, cap, carrier).
+Units (SI): lengths in mm, angles in degrees.  Counts and the gear module are dimensionless / mm.
+z = 0 is the motor face."""
+import math
+
+# ---------- Clearances / fits (delta, mm) ----------
+# Nominal sizes below are exact standard numbers.  Every allowance that keeps FDM parts from binding lives
+# in this one group:  actual size = nominal + DELTA_*  (negative = interference / tight, 0 = nominal fit).
+M3_D = 3.0                          # M3 screw nominal diameter
+# Printer model (Sparkx i7, 0.4 mm nozzle, 0.2 mm layer, default profile, PLA) - see README.md.
+# Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
+DELTA_M3_CLEAR = 0.4                # clearance holes for M3 (cap screw holes, motor screw thread hole)
+DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0.2)
+DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
+DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
+DELTA_TOOTH = 0.06                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
+DELTA_SUN_BORE = 0.15               # sun bore vs motor shaft (printed hole shrinks)
+DELTA_PLANET_BORE = 0.05            # planet bore vs bushing / 693 OD (light press fit)
+DELTA_OUT_SHAFT = -0.15             # carrier output shaft vs bore of the 6007 / bushing (35)
+DELTA_PIN_HOLE = 0.05               # carrier pin hole vs pin 6 / pin sleeve (press fit after shrink)
+DELTA_PIN_SLEEVE_OD = -0.1          # printed pin sleeve OD vs nominal carrier pin hole (bearing variant)
+DELTA_PIN_SLEEVE_ID = 0.2           # printed pin sleeve bore vs the 3 mm steel pin
+DELTA_CAP_BORE = 0.1                # cap bore vs 6007 OD (light press)
+DELTA_SLEEVE_OD = -0.15             # printed outer sleeve OD vs nominal seat (oilite variant)
+DELTA_SLEEVE_BUSH = 0.0             # printed sleeve ID vs bronze bushing OD (bushing OD 39 is pressed in)
+DELTA_RING_SEAT = 0.25              # plate / cap recess diameter vs ring OD (65)
+DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
+DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
+DELTA_SEAT_H = 1.0                  # cap seat height minus 6007 height (axial play)
+DELTA_CAVITY_D = 1.0                # cap carrier cavity minus carrier disc diameter
+DELTA_CAVITY_TOP_Z = 0.6            # cavity roof above the carrier disc top
+DELTA_CARRIER_GAP_Z = 0.6           # carrier disc above the gear tops
+DELTA_BOSS_BELOW_PLANET = 0.6       # plate boss top below the planet bottom
+DELTA_MOTOR_CSK = 0.0               # motor-screw countersink diameter / depth vs max head (5.6 x 3.1)
+# ---------- Motor ----------
+STEPPER_SIZE_MM = 42
+STEPPER_SHAFT_D = 5                    # motor shaft, round
+STEPPER_SHAFT_LENGTH = 15              # mm, from top motor surface to top of shaft
+MOTOR_PILOT_D, MOTOR_PILOT_H = 22, 2   # motor locating boss
+MOTOR_HOLE_PITCH = 31                  # NEMA17 hole grid
+
+# ---------- Gears ----------
+GEAR_MODULE = 1
+SUN_GEAR_NUM = 16
+SUN_GEAR_IN_DIA_MM = STEPPER_SHAFT_D + DELTA_SUN_BORE
+SUN_GEAR_HUB_DIA_MM = 12
+SUN_GEAR_HEIGHT_MM = 10
+SUN_SET_SCREW_TAP_D = M3_D + DELTA_M3_TAP                      # M3 tap drill, radial grub screws
+SUN_SET_SCREW_ANGLES = (0, 90)                 # deg from +x, 2 holes
+PLANET_GEAR_NUM = 20
+PLANET_BORE_NOM = 8                    # = OD of the planet bushing / 693 bearing
+PLANET_GEAR_IN_DIA_MM = PLANET_BORE_NOM + DELTA_PLANET_BORE
+PLANET_GEAR_HEIGHT_MM = 10
+RING_GEAR_NUM = 56
+RING_GEAR_OUT_DIA_MM = 65
+RECESS_D = RING_GEAR_OUT_DIA_MM + DELTA_RING_SEAT   # recess in plate / cap that holds the ring
+RING_GEAR_HEIGHT_MM = 12
+RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
+
+# ---------- Motor plate ----------
+PLATE_BORE_D = MOTOR_PILOT_D + DELTA_PILOT   # through bore in the motor plate (pilot clearance)
+PLATE_FLOOR_T = 8                      # floor under the ring gear
+PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
+PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - DELTA_BOSS_BELOW_PLANET   # 9.5
+PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
+MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + DELTA_MOTOR_CSK, 3.1 + DELTA_MOTOR_CSK   # max screw head 5.6 x 3.1
+MOTOR_THR_D = M3_D + DELTA_M3_CLEAR
+
+# ---------- Cap screws ----------
+CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
+LUG_D = 10                            # diameter of each screw lug (round boss on plate and cap)
+CAP_SCREW_N = 4
+CAP_SCREW_TAP_D = M3_D + DELTA_M3_SELF_TAP                  # self-tapping hole in the plate wall
+CAP_SCREW_TAP_DEPTH = 8
+CAP_SCREW_CLEAR_D = M3_D + DELTA_M3_CLEAR                # clearance hole in the cap
+CAP_SCREW_HEAD_D, CAP_SCREW_HEAD_H = 5.0 + DELTA_CAP_HEAD_D, 3.1
+
+# ---------- Stack-up ----------
+GEAR_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM    # ring / sun / planet tops
+PLANET_Z0 = GEAR_TOP_Z - PLANET_GEAR_HEIGHT_MM
+SUN_HUB_Z0 = MOTOR_PILOT_H + DELTA_SUN_Z
+SUN_GEAR_HUB_HEIGHT_MM = PLANET_Z0 - SUN_HUB_Z0   # hub fills the space under the gear
+SUN_SET_SCREW_Z = SUN_GEAR_HUB_HEIGHT_MM / 2   # grub screw centre height above the hub face
+SUN_GEAR_TOTAL_HEIGHT_MM = SUN_GEAR_HEIGHT_MM + SUN_GEAR_HUB_HEIGHT_MM
+CARRIER_GAP = DELTA_CARRIER_GAP_Z
+CARRIER_DISC_D, CARRIER_DISC_T = 56, 5
+CARRIER_Z0 = GEAR_TOP_Z + CARRIER_GAP
+CARRIER_DISC_TOP_Z = CARRIER_Z0 + CARRIER_DISC_T
+
+# ---------- Output (bearing or bushing + sleeve sit in the same cap seat) ----------
+OUT_SHAFT_NOM_D = 35                   # bore of the bearing / bushing on the output shaft
+OUT_SEAT_D = 62                        # nominal OD of the 6007
+OUT_BEARING_H = 14                     # 6007 height
+OUT_SEAT_H = OUT_BEARING_H + DELTA_SEAT_H   # seat height in the cap (= 15 = bronze bushing height)
+SHAFT_CLEAR = -DELTA_OUT_SHAFT
+OUT_SHAFT_D = OUT_SHAFT_NOM_D + DELTA_OUT_SHAFT
+CAP_CAVITY_D = CARRIER_DISC_D + DELTA_CAVITY_D   # carrier disc cavity
+CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + DELTA_CAVITY_TOP_Z
+CAP_BORE_D = OUT_SEAT_D + DELTA_CAP_BORE
+OUT_TOP_Z = CAP_CAVITY_TOP_Z + OUT_SEAT_H   # cap top = carrier shaft top
+SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4
+
+# ---------- Carrier pins (common carrier, hole sized for the 6 mm pin / pin sleeve) ----------
+PIN_PCD_R = 18                         # = centre distance
+CARRIER_PIN_D = 6
+PIN_PRESS = -DELTA_PIN_HOLE
+CARRIER_PIN_HOLE = CARRIER_PIN_D + DELTA_PIN_HOLE
+PIN_HOLE_DEPTH = 4.5
+PIN_END_Z = CARRIER_Z0 + PIN_HOLE_DEPTH
+PIN_L = PIN_END_Z - PLANET_Z0
+
+# ---------- Derived (used by the drawings) ----------
+P = {
+    "m": GEAR_MODULE, "pa": 20.0, "zs": SUN_GEAR_NUM, "zp": PLANET_GEAR_NUM, "zr": RING_GEAR_NUM, "n_planets": 3,
+    "gear_w": PLANET_GEAR_HEIGHT_MM, "sun_len": SUN_GEAR_TOTAL_HEIGHT_MM,
+    "od": RING_GEAR_OUT_DIA_MM + 2 * RING_WALL_MM, "plate_t": 5.0, "house_h": 26.0,
+    "bolt_pcd": 58.0, "nema_hole": 31.0,
+}
+m, zs, zp, zr = P["m"], P["zs"], P["zp"], P["zr"]
+a = m * (zs + zp) / 2  # center distance = 18
+assert zs + 2 * zp == zr and (zs + zr) % P["n_planets"] == 0
+SUN_HUB_R = SUN_GEAR_HUB_DIA_MM / 2
+
+R = P["od"] / 2
+hp = P["nema_hole"] / 2
+bp = P["bolt_pcd"] / 2
+ins = 4.2  # M3 heat-set insert hole
+
+
+# ---------- 1. Motor plate ----------
+PLATE_R = P["od"] / 2
+RING_SEAT_R = RECESS_D / 2
+BOSS_R = PLATE_BOSS_D / 2
+BORE_R = PLATE_BORE_D / 2
+FL, BT, WT = PLATE_FLOOR_T, PLATE_BOSS_TOP_Z, PLATE_WALL_TOP_Z
+CSK_D, CSK_H, THR_D = MOTOR_CSK_D, MOTOR_CSK_H, MOTOR_THR_D
+CSK_Z = BT - CSK_H
+SCR_R = CAP_SCREW_PCD / 2
+SECTION_R = SCR_R + LUG_D / 2             # half width of a section cut through a screw lug
+SCR_Z = WT - CAP_SCREW_TAP_DEPTH
+hp = MOTOR_HOLE_PITCH / 2
+PLATE_H = WT
+
+
+
+# ---------- 6. Housing cap (common) ----------
+CAP_R = P["od"] / 2
+CAP_Z0 = PLATE_WALL_TOP_Z
+CAP_T = OUT_TOP_Z - CAP_Z0
+RECESS_R = RECESS_D / 2
+CAV_R = CAP_CAVITY_D / 2
+BORE_CAP_R = CAP_BORE_D / 2
+HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
+SHAFT_R = OUT_SHAFT_D / 2
+CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, CAP_CAVITY_TOP_Z),
+            (CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, GEAR_TOP_Z), (RECESS_R, GEAR_TOP_Z), (RECESS_R, CAP_Z0)]
+SCREW_XY = [(SCR_R * math.cos(math.radians(90 * k)), SCR_R * math.sin(math.radians(90 * k))) for k in range(CAP_SCREW_N)]
+SCREW_XY = [(round(x, 6), round(y, 6)) for x, y in SCREW_XY]
+
+
+
+pin_ang = [90, 210, 330]
+HOLE_XY = [(SHAFT_HOLE_PCD / 2 * math.cos(math.radians(90 * k)), SHAFT_HOLE_PCD / 2 * math.sin(math.radians(90 * k)))
+           for k in range(SHAFT_HOLE_N)]
+HOLE_XY = [(round(x, 6), round(y, 6)) for x, y in HOLE_XY]
+
+# ---------- 0. Assembly (oilite variant) ----------
+PL_X = a * math.cos(math.radians(30))
+PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
+              (BOSS_R, BT), (BORE_R, BT)]
+RING_OUT_R = RING_GEAR_OUT_DIA_MM / 2
+RING_HALF = [(m * (zr - 2) / 2, FL), (RING_OUT_R, FL), (RING_OUT_R, GEAR_TOP_Z), (m * (zr - 2) / 2, GEAR_TOP_Z)]
+CARRIER_HALF = [(0, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_DISC_TOP_Z),
+                (SHAFT_R, CARRIER_DISC_TOP_Z), (SHAFT_R, OUT_TOP_Z), (0, OUT_TOP_Z)]
+OUT_Z0 = CAP_CAVITY_TOP_Z
+SUN_Z1 = GEAR_TOP_Z
+
+MOTOR_W, MOTOR_L, MOTOR_C = STEPPER_SIZE_MM + 0.3, 40.0, 5.0
+mh = MOTOR_W / 2
+
+
+
+def _clean(v):
+    v = round(v, 4)
+    return int(v) if v == int(v) else v
+
+
+# derived sizes print as 15 instead of 15.0 in drawing labels
+for _n in ("SUN_GEAR_IN_DIA_MM", "PLANET_GEAR_IN_DIA_MM", "PLATE_BOSS_TOP_Z", "MOTOR_CSK_D", "MOTOR_CSK_H",
+           "MOTOR_THR_D", "CAP_SCREW_TAP_D", "CAP_SCREW_CLEAR_D", "OUT_SEAT_H", "OUT_SHAFT_D", "CAP_CAVITY_D",
+           "CAP_BORE_D", "CARRIER_PIN_HOLE", "RECESS_D", "PLATE_BORE_D", "SUN_GEAR_HUB_HEIGHT_MM", "SUN_SET_SCREW_Z", "SUN_GEAR_TOTAL_HEIGHT_MM", "SUN_HUB_Z0", "CAP_SCREW_HEAD_D", "CARRIER_Z0", "GEAR_TOP_Z", "PIN_PRESS", "SUN_SET_SCREW_TAP_D", "SHAFT_CLEAR"):
+    globals()[_n] = _clean(globals()[_n])

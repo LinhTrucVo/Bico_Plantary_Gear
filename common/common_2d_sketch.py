@@ -1,0 +1,392 @@
+"""Builds common_2d_sketch.FCStd: 2D drawings of the parts shared by both variants.
+Run: freecadcmd.exe common_2d_sketch.py"""
+import sys
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+import Draft
+COMMON = r"D:\learn\freeCAD\plantary_reducer\common"
+sys.path.insert(0, COMMON)
+import sketch_lib as L
+from sketch_lib import *
+from sketch_lib import _style, _poly
+doc = App.newDocument("common_2d_sketch")
+L.init(doc)
+
+def _hole_profile(s, c):
+    """Motor hole centred at x=c: thread-clearance below, countersink above (opens at boss top)."""
+    r, Rr = THR_D / 2, CSK_D / 2
+    s.line(c - r, 0, c - r, CSK_Z, False)
+    s.line(c + r, 0, c + r, CSK_Z, False)
+    s.line(c - Rr, CSK_Z, c - r, CSK_Z, False)
+    s.line(c + r, CSK_Z, c + Rr, CSK_Z, False)
+    s.line(c - Rr, CSK_Z, c - Rr, BT, False)
+    s.line(c + Rr, CSK_Z, c + Rr, BT, False)
+    s.line(c, -2, c, WT + 2, True)
+
+
+def _hole_dims(s, c, tag, sg=1):
+    r, Rr = THR_D / 2, CSK_D / 2
+    s.dim((c - Rr, BT), (c + Rr, BT), (c, BT + 4), f"1.{tag}.1", DIA)
+    s.dim((c - r, 0), (c + r, 0), (c, -4), f"1.{tag}.2", DIA)
+    s.dim((c + sg * Rr, CSK_Z), (c + sg * Rr, BT), (c + sg * (Rr + 16), BT - 1.5), f"1.{tag}.3")
+    s.dim((c + sg * r, 0), (c + sg * r, CSK_Z), (c + sg * (Rr + 8), 0.5), f"1.{tag}.4")
+
+
+def plate_top(s):
+    s.lug_outline(PLATE_R)
+    s.circle(0, 0, RECESS_D)
+    s.circle(0, 0, PLATE_BOSS_D)
+    s.circle(0, 0, PLATE_BORE_D)
+    for k, (x, y) in enumerate([(hp, hp), (-hp, hp), (-hp, -hp), (hp, -hp)]):
+        s.circle(x, y, THR_D, pos=(k == 0), dim=(k == 0))
+        s.circle(x, y, CSK_D, dim=(k == 0))
+    for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
+        s.circle(x, y, CAP_SCREW_TAP_D, pos=(k == 0), dim=(k == 0))
+    for y in (hp, 0):
+        s.line(-RING_SEAT_R - 8, y, RING_SEAT_R + 8, y, True)
+    text(s.g, "A", s.ox - RING_SEAT_R - 14, s.oy + hp - 1, 2.2)
+    text(s.g, "A", s.ox + RING_SEAT_R + 10, s.oy + hp - 1, 2.2)
+    text(s.g, "B", s.ox - RING_SEAT_R - 14, s.oy - 1, 2.2)
+    text(s.g, "B", s.ox + RING_SEAT_R + 10, s.oy - 1, 2.2)
+    s.notes([
+        ("1.01", f"Tam de motor {DIA}{P['od']:g} (tai ban kinh {LUG_D / 2:g} tai 4 vit, rong {2 * SECTION_R:g}) x {WT:g}, in PETG, SL 1", (37.5 * 0.7, 37.5 * 0.7)),
+        ("1.02", f"Lo giua {DIA}{RECESS_D:g} dat vanh rang [4], day lo z{FL:g}..z{WT:g}", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7)),
+        ("1.03", f"Go tron {DIA}{PLATE_BOSS_D:g} cao den z{BT:g} (cach planet 0.5), chua 4 lo bat motor", (BOSS_R * 0.7, -BOSS_R * 0.7)),
+        ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} cho go dinh tam motor {DIA}{MOTOR_PILOT_D}", (8.13, 8.13)),
+        ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
+        ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
+        ("1.07", f"4x lo tu ren {DIA}{CAP_SCREW_TAP_D} sau {CAP_SCREW_TAP_DEPTH} tren PCD {DIA}{CAP_SCREW_PCD} (vit M3 bat nap)", (SCR_R, 1.4)),
+    ], 42, 40, 6)
+    s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
+    s.dim((-hp, -hp), (-hp, hp), (-42, 0), "1.09")
+    s.dim((-RING_SEAT_R, 0), (RING_SEAT_R, 0), (0, -49), "1.10", DIA)
+
+
+def plate_front(s, side=False):
+    """Exterior elevation: outline solid, internal features dashed."""
+    s.rect(-SECTION_R, 0, 2 * SECTION_R, WT)
+    for x in (-RING_SEAT_R, RING_SEAT_R):
+        s.dashed(x, FL, x, WT)
+    for sg in (1, -1):
+        s.dashed(sg * RING_SEAT_R, FL, sg * BOSS_R, FL)
+        s.dashed(sg * BOSS_R, FL, sg * BOSS_R, BT)
+        s.dashed(sg * BOSS_R, BT, sg * BORE_R, BT)
+        s.dashed(sg * BORE_R, 0, sg * BORE_R, BT)
+    r, Rr = THR_D / 2, CSK_D / 2
+    for c in (hp, -hp):
+        for x, y0, y1 in ((c - r, 0, CSK_Z), (c + r, 0, CSK_Z), (c - Rr, CSK_Z, BT), (c + Rr, CSK_Z, BT)):
+            s.dashed(x, y0, x, y1)
+        s.dashed(c - Rr, CSK_Z, c - r, CSK_Z, 0.6, 0.4)
+        s.dashed(c + r, CSK_Z, c + Rr, CSK_Z, 0.6, 0.4)
+    for c in (SCR_R, -SCR_R, 0):
+        s.dashed(c - CAP_SCREW_TAP_D / 2, SCR_Z, c - CAP_SCREW_TAP_D / 2, WT, 1.0, 0.6)
+        s.dashed(c + CAP_SCREW_TAP_D / 2, SCR_Z, c + CAP_SCREW_TAP_D / 2, WT, 1.0, 0.6)
+    s.dim((-SECTION_R, 0), (SECTION_R, 0), (0, -5), "1.11")
+    s.dim((-SECTION_R, 0), (-SECTION_R, WT), (-48, 0), "1.12")
+    s.dim((-RING_SEAT_R, WT), (RING_SEAT_R, WT), (0, WT + 5), "1.13", DIA)
+    s.dim((RING_SEAT_R, FL), (RING_SEAT_R, WT), (40, 0), "1.14")
+    s.dim((SECTION_R, 0), (SECTION_R, FL), (52, 0), "1.15")
+    s.dim((BOSS_R, FL), (BOSS_R, BT), (BOSS_R + 6, FL + 0.5), "1.16")
+    if side:
+        return
+    _hole_dims(s, -hp, "5", -1)
+    s.notes([
+        ("1.17", "Mat duoi: ap vao mat motor NEMA17", (-20, 0)),
+        ("1.18", "Mat tren: nap [6] ep len, vanh rang nho 6 mm vao nap (net dut = khuat)", (-20, WT)),
+    ], -34, -14, 5)
+
+
+def plate_sec_aa(s):
+    """Section A-A at y = hp (through the motor holes), chords of each circle."""
+    xo = math.sqrt(PLATE_R ** 2 - hp ** 2)
+    xi = math.sqrt(RING_SEAT_R ** 2 - hp ** 2)
+    xb = math.sqrt(BOSS_R ** 2 - hp ** 2)
+    r, Rr = THR_D / 2, CSK_D / 2
+    s.line(-xo, 0, -hp - r, 0, False)
+    s.line(-hp + r, 0, hp - r, 0, False)
+    s.line(hp + r, 0, xo, 0, False)
+    s.line(-xo, 0, -xo, WT, False)
+    s.line(xo, 0, xo, WT, False)
+    s.line(-xo, WT, -xi, WT, False)
+    s.line(xi, WT, xo, WT, False)
+    s.line(-xi, FL, -xi, WT, False)
+    s.line(xi, FL, xi, WT, False)
+    s.line(-xi, FL, -xb, FL, False)
+    s.line(xb, FL, xi, FL, False)
+    s.line(-xb, FL, -xb, BT, False)
+    s.line(xb, FL, xb, BT, False)
+    s.line(-xb, BT, -hp - Rr, BT, False)
+    s.line(-hp + Rr, BT, hp - Rr, BT, False)
+    s.line(hp + Rr, BT, xb, BT, False)
+    _hole_profile(s, -hp)
+    _hole_profile(s, hp)
+    _hole_dims(s, -hp, "3", -1)
+    s.dim((-hp, -6), (hp, -6), (0, -10), "1.19")
+    s.dim((hp, -6), (xo, -6), (0, -14), "1.20")
+    s.dim((xo, 0), (xo, WT), (xo + 8, 0), "1.21")
+    s.dim((xb, FL), (xb, BT), (xb + 3, FL), "1.22")
+    s.notes([("1.23", "Tai y = 31/2: tuong/go cat theo day cung, khong phai duong kinh that", (xi, WT))], -34, WT + 10, 5)
+
+
+def plate_sec_bb(s):
+    """Section B-B at y = 0 (through plate centre and two cap-screw holes)."""
+    xo, xi = SECTION_R, RING_SEAT_R
+    t = CAP_SCREW_TAP_D / 2
+    s.line(-xo, 0, -BORE_R, 0, False)
+    s.line(BORE_R, 0, xo, 0, False)
+    s.line(-xo, 0, -xo, WT, False)
+    s.line(xo, 0, xo, WT, False)
+    for sg in (1, -1):
+        s.line(sg * xi, WT, sg * (SCR_R - t), WT, False)
+        s.line(sg * (SCR_R + t), WT, sg * xo, WT, False)
+        s.line(sg * (SCR_R - t), SCR_Z, sg * (SCR_R - t), WT, False)
+        s.line(sg * (SCR_R + t), SCR_Z, sg * (SCR_R + t), WT, False)
+        s.line(sg * (SCR_R - t), SCR_Z, sg * (SCR_R + t), SCR_Z, False)
+        s.line(sg * xi, FL, sg * xi, WT, False)
+        s.line(sg * xi, FL, sg * BOSS_R, FL, False)
+        s.line(sg * BOSS_R, FL, sg * BOSS_R, BT, False)
+        s.line(sg * BOSS_R, BT, sg * BORE_R, BT, False)
+        s.line(sg * BORE_R, 0, sg * BORE_R, BT, False)
+    s.line(0, -2, 0, WT + 2, True)
+    s.dim((-BORE_R, 0), (BORE_R, 0), (0, -5), "1.24", DIA)
+    s.dim((-xi, WT), (xi, WT), (0, WT + 5), "1.25", DIA)
+    s.dim((-BOSS_R, BT), (BOSS_R, BT), (0, BT + 8), "1.26", DIA)
+    s.dim((xo, 0), (xo, FL), (xo + 8, 0), "1.27")
+    s.dim((xo, FL), (xo, WT), (xo + 16, 0), "1.28")
+    s.dim((SCR_R - t, SCR_Z), (SCR_R + t, SCR_Z), (SCR_R, SCR_Z - 4), "1.29", DIA)
+    s.dim((SCR_R + t, SCR_Z), (SCR_R + t, WT), (SCR_R + 8, SCR_Z), "1.30")
+
+# ---------- 2. Sun gear ----------
+SUN_HUB_R = SUN_GEAR_HUB_DIA_MM / 2
+SUN_GEAR_Z0 = SUN_GEAR_HUB_HEIGHT_MM
+
+def sun_top(s):
+    s.gear(zs)
+    s.circle(0, 0, SUN_GEAR_HUB_DIA_MM, hidden=True)
+    s.circle(0, 0, SUN_GEAR_IN_DIA_MM)
+    s.notes([
+        ("2.01", f"Banh rang Sun z{zs}, m{m}, goc ap luc 20, {DIA}dinh {m * (zs + 2):g}, SL {SUN_GEAR_HEIGHT_MM}", (0, 7)),
+        ("2.02", f"Vong chia {DIA}{m * zs:g} (net mo)", (-m * zs / 4, m * zs / 4)),
+        ("2.03", f"Lo truc tron {DIA}{SUN_GEAR_IN_DIA_MM}, khong mat vat (ep / vit chan vao truc motor)", (0, -2.5)),
+        ("2.04", f"Hub {DIA}{SUN_GEAR_HUB_DIA_MM} cao {SUN_GEAR_HUB_HEIGHT_MM} (duoi banh rang)", (SUN_HUB_R, 0)),
+    ], 42, 24, 6)
+    s.dim((-SUN_HUB_R, 0), (SUN_HUB_R, 0), (0, -14), "2.05", DIA)
+    s.dim((-SUN_GEAR_IN_DIA_MM / 2, 0), (SUN_GEAR_IN_DIA_MM / 2, 0), (0, -9), "2.06", DIA)
+    t = SUN_SET_SCREW_TAP_D
+    for ang in SUN_SET_SCREW_ANGLES:
+        c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        px, py = -sn, c
+        for sg in (-1, 1):
+            s.dashed(c * SUN_GEAR_IN_DIA_MM / 2 + px * sg * t / 2, sn * SUN_GEAR_IN_DIA_MM / 2 + py * sg * t / 2,
+                     c * SUN_HUB_R + px * sg * t / 2, sn * SUN_HUB_R + py * sg * t / 2)
+    s.notes([("2.07", f"2 lo ren M3 (khoan {t}) huong kinh, lech 90, de vit chan {SUN_GEAR_IN_DIA_MM} vao truc motor", (SUN_HUB_R, SUN_HUB_R))], 42, -26, 6)
+
+def sun_front(s, side=False):
+    L, ra = P["sun_len"], m * (zs + 2) / 2
+    h = SUN_GEAR_HUB_HEIGHT_MM
+    zc, t = SUN_SET_SCREW_Z, SUN_SET_SCREW_TAP_D
+    s.rect(-SUN_HUB_R, 0, 2 * SUN_HUB_R, h)
+    s.rect(-ra, h, 2 * ra, L - h)
+    s.vlines([-m * zs / 2, m * zs / 2], h, L)
+    s.vlines([-SUN_GEAR_IN_DIA_MM / 2, SUN_GEAR_IN_DIA_MM / 2], 0, L)
+    for dz in (-t / 2, t / 2):
+        s.dashed(SUN_GEAR_IN_DIA_MM / 2, zc + dz, SUN_HUB_R, zc + dz)
+    if side:
+        return
+    s.dim((-ra, 0), (ra, 0), (0, -5), "2.08", DIA)
+    s.dim((-ra, 0), (-ra, L), (-14, 0), "2.09")
+    s.dim((-SUN_HUB_R, 0), (-SUN_HUB_R, h), (-20, 0), "2.10")
+    s.notes([
+        ("2.11", f"{h} mm duoi = hub, nam trong lo tam de (khong an khop)", (-SUN_HUB_R, 2)),
+        ("2.12", f"{SUN_GEAR_HEIGHT_MM} mm tren an khop voi Planet", (ra, h + 5)),
+    ], 12, 22, 5)
+
+# ---------- 3. Planet gear (x3) ----------
+def planet_top(s):
+    s.gear(zp)
+    s.circle(0, 0, PLANET_GEAR_IN_DIA_MM)
+    s.notes([
+        ("3.01", f"Banh rang Planet z{zp}, m{m}, {DIA}dinh {m * (zp + 2):g}, SL 3", (0, 10)),
+        ("3.02", f"Vong chia {DIA}{m * zp:g} (net mo)", (-m * zp / 4, m * zp / 4)),
+        ("3.03", f"Lo xuyen {DIA}{PLANET_GEAR_IN_DIA_MM}, quay tren [11]/chot thep (xem ghi chu)", (0, -2)),
+    ], 42, 24, 6)
+    s.dim((-m * zp / 2, 0), (m * zp / 2, 0), (0, -16), "3.04", DIA)
+
+def planet_front(s, side=False):
+    W, ra = PLANET_GEAR_HEIGHT_MM, m * (zp + 2) / 2
+    s.rect(-ra, 0, 2 * ra, W)
+    s.vlines([-m * zp / 2, m * zp / 2], 0, W)
+    s.vlines([-PLANET_GEAR_IN_DIA_MM / 2, PLANET_GEAR_IN_DIA_MM / 2], 0, W)
+    if side:
+        return
+    s.dim((-ra, 0), (ra, 0), (0, -5), "3.05", DIA)
+    s.dim((-ra, 0), (-ra, W), (-16, 0), "3.06")
+    s.dim((-PLANET_GEAR_IN_DIA_MM / 2, W), (PLANET_GEAR_IN_DIA_MM / 2, W), (0, 14), "3.07", DIA)
+    s.note("3.08", "Khe 0.5 mm voi carrier, 1 mm voi tam de", (ra, W), (14, 20))
+
+def ring_top(s):
+    s.circle(0, 0, RING_GEAR_OUT_DIA_MM, pos=True)
+    s.gear(zr, internal=True)
+    s.notes([
+        ("4.01", f"Vanh ring ngoai {DIA}{RING_GEAR_OUT_DIA_MM} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
+        ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
+        ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
+    ], 42, 34, 6)
+    s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -40), "4.04", DIA)
+
+def ring_front(s, side=False):
+    s.rect(-RING_OUT_R, 0, RING_GEAR_OUT_DIA_MM, RING_GEAR_HEIGHT_MM)
+    s.vlines([-m * zr / 2, m * zr / 2], 0, RING_GEAR_HEIGHT_MM)
+    if side:
+        return
+    s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -5), "4.05", DIA)
+    s.dim((-RING_OUT_R, 0), (-RING_OUT_R, RING_GEAR_HEIGHT_MM), (-40, 0), "4.06")
+    s.notes([
+        ("4.07", "Vung rang ring (an khop Planet)", (-m * zr / 2, 6)),
+        ("4.08", "Mat duoi: lap len tam de [1]", (-30, 0)),
+    ], -34, -14, 5)
+
+def cap_top(s):
+    s.lug_outline(CAP_R)
+    s.circle(0, 0, CAP_BORE_D)
+    s.circle(0, 0, CAP_CAVITY_D, hidden=True)
+    s.circle(0, 0, RECESS_D, hidden=True)
+    for k, (x, y) in enumerate(SCREW_XY):
+        s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
+        s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
+    s.notes([
+        ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
+        ("6.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6007 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
+        ("6.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
+        ("6.04", f"Hoc {DIA}{RECESS_D:g} sau 6 nuot dau vanh rang (net khuat)", (-24, -24)),
+        ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
+    ], 42, 36, 6)
+    s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
+
+
+def cap_front(s, side=False):
+    """Axial section (solid) of the cap."""
+    for sg in (1, -1):
+        poly(s, [(sg * x, y) for x, y in CAP_HALF])
+        c = sg * SCR_R
+        hc, hh = CAP_SCREW_CLEAR_D / 2, CAP_SCREW_HEAD_D / 2
+        s.line(c - hc, CAP_Z0, c - hc, HEAD_Z, False)
+        s.line(c + hc, CAP_Z0, c + hc, HEAD_Z, False)
+        s.line(c - hh, HEAD_Z, c - hc, HEAD_Z, False)
+        s.line(c + hc, HEAD_Z, c + hh, HEAD_Z, False)
+        s.line(c - hh, HEAD_Z, c - hh, OUT_TOP_Z, False)
+        s.line(c + hh, HEAD_Z, c + hh, OUT_TOP_Z, False)
+    if side:
+        return
+    s.dim((-SECTION_R, CAP_Z0), (SECTION_R, CAP_Z0), (0, CAP_Z0 - 5), "6.07")
+    s.dim((-SECTION_R, CAP_Z0), (-SECTION_R, OUT_TOP_Z), (-SECTION_R - 8, 0), "6.08")
+    s.dim((-BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6.09", DIA)
+    s.dim((-CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, CAP_CAVITY_TOP_Z), (0, CAP_CAVITY_TOP_Z - 3), "6.10", DIA)
+    s.dim((-RECESS_R, GEAR_TOP_Z), (RECESS_R, GEAR_TOP_Z), (0, GEAR_TOP_Z + 2), "6.11", DIA)
+    s.dim((SECTION_R, CAP_Z0), (SECTION_R, GEAR_TOP_Z), (SECTION_R + 6, 0), "6.12")
+    s.dim((SECTION_R, GEAR_TOP_Z), (SECTION_R, CAP_CAVITY_TOP_Z), (SECTION_R + 12, 0), "6.13")
+    s.dim((SECTION_R, CAP_CAVITY_TOP_Z), (SECTION_R, OUT_TOP_Z), (SECTION_R + 18, 0), "6.14")
+    s.dim((SCR_R - CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R, OUT_TOP_Z + 9), "6.15", DIA)
+    s.dim((SCR_R + CAP_SCREW_HEAD_D / 2, HEAD_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + 12, 0), "6.16")
+
+
+def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
+    s.circle(0, 0, CARRIER_DISC_D, pos=True)
+    s.circle(0, 0, OUT_SHAFT_D)
+    for k, (x, y) in enumerate(HOLE_XY):
+        s.circle(x, y, SHAFT_HOLE_D, pos=(k == 0), dim=(k == 0))
+    for k, ang in enumerate(pin_ang):
+        x, y = PIN_PCD_R * math.cos(math.radians(ang)), PIN_PCD_R * math.sin(math.radians(ang))
+        s.circle(round(x, 3), round(y, 3), pin_hole, hidden=True, dim=(k == 0))
+    s.notes([
+        (f"{tag}.01", f"Dia carrier {DIA}{CARRIER_DISC_D} x {CARRIER_DISC_T}, cach gear tren {CARRIER_GAP} mm, SL 1", (19.8, 19.8)),
+        (f"{tag}.02", f"Truc ra {DIA}{OUT_SHAFT_D:g} (= {OUT_SHAFT_NOM_D} - {SHAFT_CLEAR}) cao {OUT_TOP_Z - CARRIER_DISC_TOP_Z:g}, ngang mat nap", (12.3, -12.3)),
+        (f"{tag}.03", f"{SHAFT_HOLE_N}x lo {DIA}{SHAFT_HOLE_D} sau {SHAFT_HOLE_DEPTH} tren PCD {DIA}{SHAFT_HOLE_PCD} (mat truc ra)", (SHAFT_HOLE_PCD / 2, 3)),
+        (f"{tag}.04", f"3x lo ep chot {DIA}{pin_hole:g} sau {PIN_HOLE_DEPTH} (mat duoi), R{PIN_PCD_R}", (15.59, -9)),
+    ], 42, 32, 6)
+    s.dim((-SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (0, -34), f"{tag}.05", DIA)
+    s.dim((0, 0), (0, PIN_PCD_R), (-30, 0), f"{tag}.06")
+
+
+def carrier_front(s, side=False, pin_hole=CARRIER_PIN_HOLE, tag="5"):
+    z0, z1, z2 = CARRIER_Z0, CARRIER_DISC_TOP_Z, OUT_TOP_Z
+    s.rect(-CARRIER_DISC_D / 2, z0, CARRIER_DISC_D, CARRIER_DISC_T)
+    s.rect(-SHAFT_R, z1, OUT_SHAFT_D, z2 - z1)
+    for ang in pin_ang:
+        c = PIN_PCD_R * (math.sin if side else math.cos)(math.radians(ang))
+        s.dashed(c - pin_hole / 2, z0, c - pin_hole / 2, z0 + PIN_HOLE_DEPTH, 1.0, 0.6)
+        s.dashed(c + pin_hole / 2, z0, c + pin_hole / 2, z0 + PIN_HOLE_DEPTH, 1.0, 0.6)
+    for c in (SHAFT_HOLE_PCD / 2, 0, -SHAFT_HOLE_PCD / 2):
+        s.dashed(c - SHAFT_HOLE_D / 2, z2 - SHAFT_HOLE_DEPTH, c - SHAFT_HOLE_D / 2, z2, 1.0, 0.6)
+        s.dashed(c + SHAFT_HOLE_D / 2, z2 - SHAFT_HOLE_DEPTH, c + SHAFT_HOLE_D / 2, z2, 1.0, 0.6)
+    if side:
+        return
+    s.dim((-CARRIER_DISC_D / 2, z0), (CARRIER_DISC_D / 2, z0), (0, z0 - 5), f"{tag}.07", DIA)
+    s.dim((-SHAFT_R, z2), (SHAFT_R, z2), (0, z2 + 4), f"{tag}.08", DIA)
+    s.dim((-CARRIER_DISC_D / 2, z0), (-CARRIER_DISC_D / 2, z1), (-CARRIER_DISC_D / 2 - 6, 0), f"{tag}.09")
+    s.dim((-SHAFT_R, z1), (-SHAFT_R, z2), (-SHAFT_R - 14, 0), f"{tag}.10")
+    s.dim((CARRIER_DISC_D / 2, z0), (CARRIER_DISC_D / 2, z2), (CARRIER_DISC_D / 2 + 6, 0), f"{tag}.11")
+    s.dim((SHAFT_HOLE_PCD / 2 - SHAFT_HOLE_D / 2, z2), (SHAFT_HOLE_PCD / 2 + SHAFT_HOLE_D / 2, z2),
+          (SHAFT_HOLE_PCD / 2, z2 + 8), f"{tag}.12", DIA)
+    s.dim((SHAFT_HOLE_PCD / 2 + SHAFT_HOLE_D / 2, z2 - SHAFT_HOLE_DEPTH), (SHAFT_HOLE_PCD / 2 + SHAFT_HOLE_D / 2, z2),
+          (SHAFT_HOLE_PCD / 2 + 12, 0), f"{tag}.13")
+    s.notes([
+        (f"{tag}.14", "Mat duoi: 3 chot planet ep vao (net dut)", (-12, z0)),
+        (f"{tag}.15", "Mat tren: 4 lo bat canh tay robot (net dut)", (-10, z2)),
+    ], -40, z0 - 12, 5)
+
+
+
+# Columns left -> right follow the stack from the motor face up; assembly last.
+part(1, "MotorPlate", "Tam de motor", plate_front, plate_top, lambda s: plate_front(s, True), col=0,
+     extra=(("SecAA", "MAT CAT A-A (y = 15.5, qua tam lo bat motor)", plate_sec_aa, 100, -100, (66, -60)),
+            ("SecBB", "MAT CAT B-B (y = 0, qua tam tam de)", plate_sec_bb, 100, -170, (66, -130))))
+part(4, "HousingRing", "Ring 56T", ring_front, ring_top, lambda s: ring_front(s, True), col=1)
+part(2, "Sun", "Banh rang Sun 16T (lo tron)", sun_front, sun_top, lambda s: sun_front(s, True), col=2)
+part(3, "Planet", "Banh rang Planet 20T x3 (lo 8)", planet_front, planet_top, lambda s: planet_front(s, True), col=4)
+part(5, "Carrier", "Carrier (dung chung, lo chot 5.9)", carrier_front, carrier_top, lambda s: carrier_front(s, True), col=7)
+part(6, "HousingCap", "Nap (dung chung)", cap_front, cap_top, lambda s: cap_front(s, True), col=8)
+
+# ---------- 12. NEMA 17 motor (symbolic) ----------
+def motor_top(s):
+    poly(s, [(-mh + MOTOR_C, -mh), (mh - MOTOR_C, -mh), (mh, -mh + MOTOR_C), (mh, mh - MOTOR_C), (mh - MOTOR_C, mh),
+             (-mh + MOTOR_C, mh), (-mh, mh - MOTOR_C), (-mh, -mh + MOTOR_C)])
+    s.circle(0, 0, MOTOR_PILOT_D, hidden=True, dim=False)
+    s.circle(0, 0, 5.0, dim=False)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            s.circle(sx * hp, sy * hp, 3.0, dim=False)
+    s.notes([
+        ("12.01", f"Than motor NEMA17 {MOTOR_W} x {MOTOR_W}, vat goc {MOTOR_C} (tuong truong)", (mh, 0)),
+        ("12.02", f"4x lo ren M3 sau 4.5, luoi {MOTOR_HOLE_PITCH} x {MOTOR_HOLE_PITCH}", (hp, hp)),
+        ("12.03", f"Go dinh tam {DIA}{MOTOR_PILOT_D} cao {MOTOR_PILOT_H}", (11, 0)),
+        ("12.04", f"Truc tron {DIA}5, khong mat vat, dai {STEPPER_SHAFT_LENGTH} tu mat motor", (0, 2.25)),
+    ], 30, 24, 6)
+    s.dim((-mh, -mh), (mh, -mh), (0, -mh - 6), "12.05")
+    s.dim((-hp, -hp), (hp, -hp), (0, -mh - 12), "12.06")
+
+
+def motor_front(s, side=False):
+    s.rect(-mh, -MOTOR_L, MOTOR_W, MOTOR_L)
+    s.rect(-MOTOR_PILOT_D / 2, 0, MOTOR_PILOT_D, MOTOR_PILOT_H, dims=False)
+    s.rect(-2.5, 0, 5, STEPPER_SHAFT_LENGTH, dims=False)
+    if side:
+        return
+    s.vlines([-hp, hp], -4.5, 0)
+    s.notes([
+        ("12.07", "Mat motor (z = 0): mat chuan lap tam de [1]", (mh, 0)),
+        ("12.08", "Lo ren M3 sau 4.5 (net khuat)", (hp, -2.5)),
+    ], 30, -10, 8)
+    s.dim((-mh, -MOTOR_L), (-mh, 0), (-28, 0), "12.09")
+    s.dim((-2.5, 0), (-2.5, STEPPER_SHAFT_LENGTH), (-9, 0), "12.10")
+    s.dim((MOTOR_PILOT_D / 2, 0), (MOTOR_PILOT_D / 2, MOTOR_PILOT_H), (16, 0), "12.11")
+    s.dim((-mh, -MOTOR_L), (mh, -MOTOR_L), (0, -MOTOR_L - 6), "12.12")
+
+
+part(12, "Motor", "Motor NEMA17 42x40 (tuong duong)", motor_front, motor_top, lambda s: motor_front(s, True),
+     "Chi la khoi tuong duong de bo tri, khong co cuon day/ranh/day dien", col=9)
+
+
+finish(doc, COMMON + r"\common_2d_sketch.FCStd")
