@@ -50,8 +50,8 @@ def part_table(variant, c):
             ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), c["PLANET_Z0"], 5, "planets"),
             ("9 Pin 6x15", "pin_6x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), c["PLANET_Z0"], 6, "planets"),
             ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), c["CARRIER_Z0"], 6, None),
-            ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), c["OUT_Z0"], 7, None),
-            ("7S Sleeve 60x44x12", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), c["OUT_Z0"], 7, None),
+            ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), c["OUT_Z0"], "top", None),
+            ("7S Sleeve 60x44x12", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), c["OUT_Z0"], "top", None),
         ]
     else:
         pz, ph, bh = c["PLANET_Z0"], c["PLANET_GEAR_HEIGHT_MM"], c["PLANET_BRG_H"]
@@ -62,11 +62,13 @@ def part_table(variant, c):
             ("B4 Pin 3x15", "pin_3x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), pz, 8, "planets"),
             ("B5 Pin sleeve 3x6x4.5", "pin_sleeve_3x6x4.5.FCStd", (0.6, 0.4, 0.2), c["CARRIER_Z0"], 8, "planets"),
             ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), c["CARRIER_Z0"], 8, None),
-            ("B1 Bearing 6908", "bearing_6908.FCStd", (0.55, 0.65, 0.8), c["OUT_Z0"], 9, None),
+            ("B1 Bearing 6908", "bearing_6908.FCStd", (0.55, 0.65, 0.8), c["OUT_Z0"], "top", None),
         ]
-    last = max(i[4] for i in mid) + 1
+    last = max(i[4] for i in mid if i[4] != "top") + 1
     cap = [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), c["CAP_Z0"], last, None)]
-    return lo + mid + cap, last + 1
+    # bearing / bushing / sleeve are pressed in from the top, so they sit above the cap when exploded
+    mid = [i[:4] + (last + 1,) + i[5:] if i[4] == "top" else i for i in mid]
+    return lo + mid + cap, last + 2
 
 
 def build(variant):
