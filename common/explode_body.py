@@ -62,11 +62,11 @@ if VARIANT == "oilite":
         ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), PLANET_Z0, 5, "planets"),
         ("9 Pin 6x15", "pin_6x%g.FCStd" % PIN_L, (0.8, 0.8, 0.85), PLANET_Z0, 6, "planets"),
         ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), CARRIER_Z0, 6, None),
-        ("7 Bushing 35x39x15", "bushing_35x39x15.FCStd", (0.8, 0.6, 0.2), OUT_Z0, 7, None),
-        ("7S Sleeve 62/39", "sleeve_62x39x15.FCStd", (0.35, 0.8, 0.8), OUT_Z0, 7, None),
+        ("7 Bushing 40x44x13", "bushing_40x44x13.FCStd", (0.8, 0.6, 0.2), OUT_Z0, 7, None),
+        ("7S Sleeve 60/44", "sleeve_60x44x13.FCStd", (0.35, 0.8, 0.8), OUT_Z0, 7, None),
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
-             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 35x39x15 + 7S Sleeve",
+             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 40x44x13 + 7S Sleeve",
              "6 Cap", "Screws M3x32 x4"]
     zl = [-20, 2.5, 10, 9, 8, 11, 19, 29, 26, 40]
 else:
@@ -77,11 +77,11 @@ else:
         ("B4 Pin 3x15", "pin_3x%g.FCStd" % PIN_L, (0.8, 0.8, 0.85), PLANET_Z0, 8, "planets"),
         ("B5 Pin sleeve 3/6x4.5", "pin_sleeve_3x6x4.5.FCStd", (0.6, 0.4, 0.2), CARRIER_Z0, 8, "planets"),
         ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), CARRIER_Z0, 8, None),
-        ("B1 Bearing 6007", "bearing_6007.FCStd", (0.55, 0.65, 0.8), OUT_Z0, 9, None),
+        ("B1 Bearing 6908", "bearing_6908.FCStd", (0.55, 0.65, 0.8), OUT_Z0, 9, None),
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
              "B2 Bearing 693 x3", "B3 Spacer x3",              "B2 Bearing 693 x3", "5 Carrier + B4 Pin 3x15 + B5 sleeve x3",
-             "B1 Bearing 6007", "6 Cap", "Screws M3x32 x4"]
+             "B1 Bearing 6908", "6 Cap", "Screws M3x32 x4"]
     zl = [-20, 2.5, 10, 9, 8, 10, 14, 16, 19, 29, 26, 40]
 last = max(it[4] for it in mid) + 1
 items = common_lo + mid + [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), CAP_Z0, last, None)]

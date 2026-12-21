@@ -16,13 +16,13 @@ doc = App.newDocument("oilite_2d_sketch")
 L.init(doc)
 
 # Bought-in / auxiliary parts.
-tube_part(7, "Bushing35", "Ong lot dong 35x39x15 (oilite, x1)", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H, 1, "Ong lot dong", 10.5)
+tube_part(7, "Bushing40", "Ong lot dong 40x44x13 (oilite, x1)", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H, 1, "Ong lot dong", 10.5)
 tube_part(11, "PlanetBushing", "Ong lot planet 8x6x10 (oilite, x3)", PLANET_BUSH_OD, PLANET_BUSH_ID, PLANET_BUSH_H, 3,
           "Ong lot planet", 11.5)
 pin_part(9, "Pin6", "Chot thep 6x15 (oilite, x3)", PIN_OIL_D, 3, 12.5, PIN_OIL_HOLE,
          f"Chot thep {DIA}{PIN_OIL_D} x {PIN_L:g}; {PIN_HOLE_DEPTH} mm ep vao carrier lo {DIA}{PIN_OIL_HOLE:g}")
-tube_part("7S", "Sleeve62", "Ong lot nhua in 62/39x15 (oilite, x1)", SLEEVE_OD, SLEEVE_ID, SLEEVE_H, 1,
-          "Ong lot nhua in (bu khoang 62-39)", 13.5)
+tube_part("7S", "Sleeve60", "Ong lot nhua in 60/44x13 (oilite, x1)", SLEEVE_OD, SLEEVE_ID, SLEEVE_H, 1,
+          "Ong lot nhua in (bu khoang 60-44)", 13.5)
 
 
 finish(doc, r"D:\learn\freeCAD\plantary_reducer\plantary_oilite_reducer\oilite_2d_sketch.FCStd")

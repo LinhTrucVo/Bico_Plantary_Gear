@@ -1,4 +1,4 @@
-"""Builds bearing_2d_sketch.FCStd: bearing-only drawings (6007, 693, spacer, pin, pin sleeve)."""
+"""Builds bearing_2d_sketch.FCStd: bearing-only drawings (6908, 693, spacer, pin, pin sleeve)."""
 import sys
 import math
 import FreeCAD as App
@@ -19,10 +19,10 @@ L.init(doc)
 bg = doc.addObject("App::DocumentObjectGroup", "GB_BearingVariant")
 bg.Label = "Bien the bearing"
 text(bg, ["BIEN THE BEARING - chi co trong plantary_bearing_reducer",
-          "Tam de, gears, nap va carrier [5] dung chung voi oilite; chi khac chot, ong lot chot, vong bi 6007 va 693"],
+          "Tam de, gears, nap va carrier [5] dung chung voi oilite; chi khac chot, ong lot chot, vong bi 6908 va 693"],
      -34, 200, 5)
-tube_part("B1", "Bearing6007", "Vong bi 6007 (35x62x14, x1)", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H, 1,
-          "Vong bi 6007", 18.5)
+tube_part("B1", "Bearing6908", "Vong bi 6908 (40x60x12, x1)", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H, 1,
+          "Vong bi 6908", 18.5)
 tube_part("B2", "Bearing693", "Vong bi 693 (3x8x4, x6)", PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H, 6, "Vong bi 693", 19.5)
 tube_part("B3", "Spacer", "Ong cach giua 2 bi 693 (3/5 x 2, x3)", PLANET_SPACER_OD, PLANET_BRG_ID, PLANET_SPACER_H, 3,
           "Ong cach", 20.5)

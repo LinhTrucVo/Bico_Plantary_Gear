@@ -1,9 +1,9 @@
-"""Parameters that exist only in the bearing variant (6007 output + 693 planet bearings)."""
+"""Parameters that exist only in the bearing variant (6908 output + 693 planet bearings)."""
 import sys
 sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\common")
 from common_calib import *
 
-OUT_BEARING_OD, OUT_BEARING_ID = OUT_SEAT_D, OUT_SHAFT_NOM_D   # 6007 (height OUT_BEARING_H is in common)
+OUT_BEARING_OD, OUT_BEARING_ID = OUT_SEAT_D, OUT_SHAFT_NOM_D   # 6908 (height OUT_BEARING_H is in common)
 PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H = PLANET_BORE_NOM, 3, 4                              # 693
 PLANET_SPACER_OD, PLANET_SPACER_H = 5, PLANET_GEAR_HEIGHT_MM - 2 * PLANET_BRG_H
 PIN_BRG_D = PLANET_BRG_ID              # pin runs through the 693 bearings

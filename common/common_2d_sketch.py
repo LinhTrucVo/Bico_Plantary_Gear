@@ -257,7 +257,7 @@ def cap_top(s):
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
-        ("6.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6007 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
+        ("6.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
         ("6.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
         ("6.04", f"Hoc {DIA}{RECESS_D:g} sau 6 nuot dau vanh rang (net khuat)", (-24, -24)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
