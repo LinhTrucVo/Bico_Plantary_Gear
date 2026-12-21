@@ -3,8 +3,8 @@ view too), then ONE PAGE PER PART (2D drawing + image of the 3D body).
 
     python build_enviroment\\build_bom.py                       # uses the current .FCStd files
     python build_enviroment\\build_bom.py --rebuild             # runs build_all.py first
-    python build_enviroment\\build_bom.py --exploded            # page 2 also shows the exploded view (exploded_3d.FCStd)
-    python build_enviroment\\build_bom.py --rebuild --exploded  # rebuild incl. exploded_3d.FCStd, then both views
+    python build_enviroment\\build_bom.py --exploded            # page 2 also shows the exploded view (native Exploded View of the assembly)
+    python build_enviroment\\build_bom.py --rebuild --exploded  # rebuild the model, then both views
 
 Needs FreeCAD (GUI) because the 3D image is a real viewport screenshot.  If FreeCAD is already running with the
 FreeCADMCP RPC server (port 9875) the work happens in that window, otherwise FreeCAD is started and closes by itself.
@@ -233,7 +233,7 @@ def _close_unmodified(prefix=""):
 
 def _overview_shots(tmp, exploded):
     """{variant: [assembled.png (+ exploded.png)]}.  Assembled comes from the native assembly_<variant>.FCStd;
-    exploded (only with --exploded) from exploded_3d.FCStd (Control.Factor 1)."""
+    exploded (only with --exploded) from the assembly's native Exploded View, applied only for the screenshot."""
     import FreeCADGui as Gui
     out = {}
     keep = []                                    # assembly docs stay open so their shared linked docs stay loaded
@@ -272,30 +272,20 @@ def _overview_shots(tmp, exploded):
         view.saveImage(png, 1600, 1200, "White")
         time.sleep(0.5)
         files.append(png)
-        if exploded:
-            doc, opened = _open(os.path.join(ROOT, exp_rel))
-            ctl = doc.getObject("Control")
-            old = ctl.Factor
-            App.setActiveDocument(doc.Name)
-            gdoc = Gui.getDocument(doc.Name)
-            Gui.ActiveDocument = gdoc
-            view = _view(gdoc)
-            for o in doc.Objects:                # labels and the dashed axis line are not wanted in the overview
-                if (o.Name == "Line" or o.Name.startswith("Text")) and o.ViewObject:
-                    o.ViewObject.Visibility = False
-            ctl.Factor = 1.0
-            doc.recompute()
+        if exploded:                             # native Exploded View of the assembly, applied only for the screenshot
+            ev = next(o for o in doc.Objects if hasattr(getattr(o, "Proxy", None), "saveAssemblyAndExplode"))
+            ev.Proxy.saveAssemblyAndExplode(ev)
+            Gui.updateGui()
+            time.sleep(1.5)
             view.viewIsometric()
             view.fitAll()
             Gui.updateGui()
             png = os.path.join(tmp, "ov_%s_exp.png" % var)
             view.saveImage(png, 1600, 1600, "White")
-            time.sleep(1.5)
+            time.sleep(0.5)
             files.append(png)
-            ctl.Factor = old
+            ev.Proxy.restoreAssembly(ev)
             doc.recompute()
-            if opened:
-                App.closeDocument(doc.Name)
         out[var] = files
     return out
 
@@ -467,7 +457,7 @@ def launch():
     rpc = os.environ.get("FREECAD_RPC", "http://localhost:9875")
     script = os.path.join(HERE, "build_bom.py")
     if "--rebuild" in sys.argv:
-        cmd = [sys.executable, os.path.join(HERE, "build_all.py")] + (["--exploded"] if EXPLODED else [])
+        cmd = [sys.executable, os.path.join(HERE, "build_all.py")]
         if subprocess.run(cmd).returncode != 0:
             sys.exit("build_all.py failed")
     if os.path.exists(LOG):
