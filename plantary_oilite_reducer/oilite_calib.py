@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\common")
 from common_calib import *
 
-OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H = 44, OUT_SHAFT_NOM_D, 13     # output bronze bushing 40x44x13
+OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H = 44, OUT_SHAFT_NOM_D, 12     # output bronze bushing 40x44x12
 SLEEVE_OD = OUT_SEAT_D + DELTA_SLEEVE_OD   # printed sleeve OD (slides into the cap bore)
 SLEEVE_ID = OUT_BUSH_OD + DELTA_SLEEVE_BUSH
 SLEEVE_H = OUT_BUSH_H

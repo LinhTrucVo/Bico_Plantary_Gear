@@ -26,7 +26,7 @@ DELTA_SLEEVE_BUSH = 0.0             # printed sleeve ID vs bronze bushing OD (bu
 DELTA_RING_SEAT = 0.25              # plate / cap recess diameter vs ring OD (65)
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
-DELTA_SEAT_H = 1.0                  # cap seat height minus 6908 height (axial play)
+DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)
 DELTA_CAVITY_D = 1.0                # cap carrier cavity minus carrier disc diameter
 DELTA_CAVITY_TOP_Z = 0.6            # cavity roof above the carrier disc top
 DELTA_CARRIER_GAP_Z = 0.6           # carrier disc above the gear tops
@@ -91,7 +91,7 @@ CARRIER_DISC_TOP_Z = CARRIER_Z0 + CARRIER_DISC_T
 OUT_SHAFT_NOM_D = 40                   # bore of the bearing / bushing on the output shaft
 OUT_SEAT_D = 60                        # nominal OD of the 6908
 OUT_BEARING_H = 12                     # 6908 height
-OUT_SEAT_H = OUT_BEARING_H + DELTA_SEAT_H   # seat height in the cap (= 13 = bronze bushing height)
+OUT_SEAT_H = OUT_BEARING_H + DELTA_SEAT_H   # seat height in the cap (= 12 = bronze bushing height)
 SHAFT_CLEAR = -DELTA_OUT_SHAFT
 OUT_SHAFT_D = OUT_SHAFT_NOM_D + DELTA_OUT_SHAFT
 CAP_CAVITY_D = CARRIER_DISC_D + DELTA_CAVITY_D   # carrier disc cavity

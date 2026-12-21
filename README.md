@@ -61,7 +61,7 @@ Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
 | `DELTA_RING_SEAT` | T?m ?? + N?p (? ring) | +0.25 | Ổ chứa vành ring Ø65 trên plate và nắp (to hơn vành) | Chặt: +0.35 |
 | `DELTA_PILOT` | T?m ?? (l? g? motor) | +0.3 | Lỗ plate Ø22.3 cho gờ định tâm motor Ø22 | Rơ: +0.2 |
 | `DELTA_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
-| `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | +1.0 | Ổ vòng bi sâu hơn 6908 (12) 1 mm: bù cho cả bạc đồng cao 13 | – |
+| `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | 0.0 | Ổ vòng bi sâu bằng 6908 (12) và bạc đồng cao 12 | – |
 | `DELTA_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
 | `DELTA_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
 | `DELTA_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |

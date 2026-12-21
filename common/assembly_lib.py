@@ -50,8 +50,8 @@ def part_table(variant, c):
             ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), c["PLANET_Z0"], 5, "planets"),
             ("9 Pin 6x15", "pin_6x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), c["PLANET_Z0"], 6, "planets"),
             ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), c["CARRIER_Z0"], 6, None),
-            ("7 Bushing 40x44x13", "bushing_40x44x13.FCStd", (0.8, 0.6, 0.2), c["OUT_Z0"], 7, None),
-            ("7S Sleeve 60x44x13", "sleeve_60x44x13.FCStd", (0.35, 0.8, 0.8), c["OUT_Z0"], 7, None),
+            ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), c["OUT_Z0"], 7, None),
+            ("7S Sleeve 60x44x12", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), c["OUT_Z0"], 7, None),
         ]
     else:
         pz, ph, bh = c["PLANET_Z0"], c["PLANET_GEAR_HEIGHT_MM"], c["PLANET_BRG_H"]

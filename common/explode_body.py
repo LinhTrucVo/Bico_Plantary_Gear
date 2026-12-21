@@ -62,11 +62,11 @@ if VARIANT == "oilite":
         ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), PLANET_Z0, 5, "planets"),
         ("9 Pin 6x15", "pin_6x%g.FCStd" % PIN_L, (0.8, 0.8, 0.85), PLANET_Z0, 6, "planets"),
         ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), CARRIER_Z0, 6, None),
-        ("7 Bushing 40x44x13", "bushing_40x44x13.FCStd", (0.8, 0.6, 0.2), OUT_Z0, 7, None),
-        ("7S Sleeve 60/44", "sleeve_60x44x13.FCStd", (0.35, 0.8, 0.8), OUT_Z0, 7, None),
+        ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), OUT_Z0, 7, None),
+        ("7S Sleeve 60/44", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), OUT_Z0, 7, None),
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
-             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 40x44x13 + 7S Sleeve",
+             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 40x44x12 + 7S Sleeve",
              "6 Cap", "Screws M3x32 x4"]
     zl = [-20, 2.5, 10, 9, 8, 11, 19, 29, 26, 40]
 else:
