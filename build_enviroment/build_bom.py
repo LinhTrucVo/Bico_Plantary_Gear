@@ -237,8 +237,13 @@ def _overview_shots(tmp, exploded):
     import FreeCADGui as Gui
     out = {}
     keep = []                                    # assembly docs stay open so their shared linked docs stay loaded
-    for _v, asm_rel, _e in OVERVIEW:             # warm-up: the first open of an assembly leaves its external links unresolved             # warm-up: the first open of an assembly leaves its external links unresolved
+    for _v, asm_rel, _e in OVERVIEW:             # external links are not always auto-loaded: open every part file explicitly
         d0, op0 = _open(os.path.join(ROOT, asm_rel))
+        for dd in (os.path.dirname(os.path.join(ROOT, asm_rel)), os.path.join(ROOT, "common")):
+            for fn in sorted(os.listdir(dd)):
+                if fn.endswith(".FCStd") and not any(s in fn for s in ("2d_sketch", "exploded", "assembly")):
+                    _open(os.path.join(dd, fn))
+        d0.recompute()
         for _ in range(10):
             Gui.updateGui()
             time.sleep(0.3)
