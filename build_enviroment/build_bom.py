@@ -1,8 +1,10 @@
-"""Builds BOM.pdf: a bill-of-materials page, an overview page (both variants, assembled + exploded), then ONE PAGE PER PART
-(2D drawing + image of the 3D body).
+"""Builds BOM.pdf: a bill-of-materials page, an overview page (both variants, assembled; add --exploded for the exploded
+view too), then ONE PAGE PER PART (2D drawing + image of the 3D body).
 
-    python build_enviroment\\build_bom.py            # uses the current .FCStd files
-    python build_enviroment\\build_bom.py --rebuild  # runs build_all.py first
+    python build_enviroment\\build_bom.py                       # uses the current .FCStd files
+    python build_enviroment\\build_bom.py --rebuild             # runs build_all.py first
+    python build_enviroment\\build_bom.py --exploded            # page 2 also shows the exploded view (exploded_3d.FCStd)
+    python build_enviroment\\build_bom.py --rebuild --exploded  # rebuild incl. exploded_3d.FCStd, then both views
 
 Needs FreeCAD (GUI) because the 3D image is a real viewport screenshot.  If FreeCAD is already running with the
 FreeCADMCP RPC server (port 9875) the work happens in that window, otherwise FreeCAD is started and closes by itself.
@@ -12,6 +14,7 @@ Part list / part type / quantity: edit the PARTS table below.
 import os
 import subprocess
 import sys
+import threading
 import time
 import traceback
 
@@ -19,6 +22,12 @@ HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "D:/learn/freeC
 ROOT = os.path.dirname(HERE)
 OUT_PDF = os.path.join(ROOT, "BOM.pdf")
 LOG = os.path.join(HERE, "bom.log")
+
+
+def _prog(done, total, msg):
+    """Append a progress line to bom.log; the launcher prints it live."""
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write("[%3d%%] %s\n" % (100 * done / total, msg))
 
 # (id, 2D group in sketch file, 3D file, name, qty, type, variant)
 COMMON_2D = "common/common_2d_sketch.FCStd"
@@ -43,11 +52,14 @@ PARTS = [
     ("B4", BEARING_2D, "GB_B4_Pin3", "plantary_bearing_reducer/pin_3x15.1.FCStd", "Chốt thép Ø3x15", 3, BUY, "Bearing"),
     ("B5", BEARING_2D, "GB_B5_PinSleeve", "plantary_bearing_reducer/pin_sleeve_3x6x4.5.FCStd", "Ống lót chốt 3/6x4.5", 3, PRINT, "Bearing"),
 ]
-OVERVIEW = [("oilite", "plantary_oilite_reducer/exploded_3d.FCStd"), ("bearing", "plantary_bearing_reducer/exploded_3d.FCStd")]
+OVERVIEW = [("oilite", "plantary_oilite_reducer/assembly_oilite.FCStd", "plantary_oilite_reducer/exploded_3d.FCStd"),
+            ("bearing", "plantary_bearing_reducer/assembly_bearing.FCStd", "plantary_bearing_reducer/exploded_3d.FCStd")]
 OVERVIEW_TITLES = [("oilite", "Oilite (ống lót đồng)"), ("bearing", "Bearing (vòng bi)")]
 EXTRA_BOM = [("—", "Bulong M3 x32 (nắp → tấm đế, xuyên suốt)", 4, BUY, "Chung"),
              ("—", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
              ("—", "Vít M3 x10 đầu trụ (tấm đế → motor)", 4, BUY, "Chung")]
+
+EXPLODED = bool(globals().get("EXPLODED", "--exploded" in sys.argv[1:]))   # also show the exploded view on page 2
 
 try:
     import FreeCAD as App
@@ -209,37 +221,82 @@ def _page_2d(ax, data, box, W, H):
             ax.text(pos[0], pos[1] - i * 1.25 * f, l, fontsize=f * k, ha="left", va="baseline", color="#000000")
 
 
-def _overview_shots(tmp):
-    """{variant: (assembled.png, exploded.png)} from exploded_3d.FCStd (Control.Factor 0 = assembled, 1 = exploded)."""
+def _close_unmodified(prefix=""):
+    """Documents loaded earlier only as assembly links have no 3D view; close them so they reopen fresh (unsaved ones are kept)."""
+    for d in list(App.listDocuments().values()):
+        if d.Name.startswith(prefix) and d.FileName and not d.Restoring and not any('Touched' in o.State for o in d.Objects):
+            try:
+                App.closeDocument(d.Name)
+            except Exception:
+                pass
+
+
+def _overview_shots(tmp, exploded):
+    """{variant: [assembled.png (+ exploded.png)]}.  Assembled comes from the native assembly_<variant>.FCStd;
+    exploded (only with --exploded) from exploded_3d.FCStd (Control.Factor 1)."""
     import FreeCADGui as Gui
     out = {}
-    for var, rel in OVERVIEW:
-        doc, opened = _open(os.path.join(ROOT, rel))
-        ctl = doc.getObject("Control")
-        old = ctl.Factor
+    keep = []                                    # assembly docs stay open so their shared linked docs stay loaded
+    for _v, asm_rel, _e in OVERVIEW:             # warm-up: the first open of an assembly leaves its external links unresolved             # warm-up: the first open of an assembly leaves its external links unresolved
+        d0, op0 = _open(os.path.join(ROOT, asm_rel))
+        for _ in range(10):
+            Gui.updateGui()
+            time.sleep(0.3)
+        keep.append(d0.Name)
+    for var, asm_rel, exp_rel in OVERVIEW:
+        files = []
+        doc, opened = _open(os.path.join(ROOT, asm_rel))
         App.setActiveDocument(doc.Name)
         gdoc = Gui.getDocument(doc.Name)
         Gui.ActiveDocument = gdoc
         view = _view(gdoc)
-        for o in doc.Objects:                    # labels and the dashed axis line are not wanted in the overview
-            if (o.Name == "Line" or o.Name.startswith("Text")) and o.ViewObject:
-                o.ViewObject.Visibility = False
-        files = []
-        for tag, factor in (("asm", 0.0), ("exp", 1.0)):
-            ctl.Factor = factor
+        for o in doc.Objects:
+            vo = getattr(o, "ViewObject", None)
+            if vo is None:
+                continue
+            if o.TypeId in ("App::Origin", "App::Line", "App::Plane", "App::Point"):
+                vo.Visibility = False
+            elif o.TypeId == "App::Link":
+                vo.Visibility = True
+        for _ in range(40):                      # external links resolve lazily; wait until all loaded
+            doc.recompute()
+            Gui.updateGui()
+            if all(o.LinkedObject is not None for o in doc.Objects if o.TypeId == "App::Link"):
+                break
+            time.sleep(0.5)
+        time.sleep(1.5)
+        view.viewIsometric()
+        view.fitAll()
+        Gui.updateGui()
+        png = os.path.join(tmp, "ov_%s_asm.png" % var)
+        view.saveImage(png, 1600, 1200, "White")
+        time.sleep(0.5)
+        files.append(png)
+        if exploded:
+            doc, opened = _open(os.path.join(ROOT, exp_rel))
+            ctl = doc.getObject("Control")
+            old = ctl.Factor
+            App.setActiveDocument(doc.Name)
+            gdoc = Gui.getDocument(doc.Name)
+            Gui.ActiveDocument = gdoc
+            view = _view(gdoc)
+            for o in doc.Objects:                # labels and the dashed axis line are not wanted in the overview
+                if (o.Name == "Line" or o.Name.startswith("Text")) and o.ViewObject:
+                    o.ViewObject.Visibility = False
+            ctl.Factor = 1.0
             doc.recompute()
             view.viewIsometric()
             view.fitAll()
             Gui.updateGui()
-            png = os.path.join(tmp, "ov_%s_%s.png" % (var, tag))
-            view.saveImage(png, 1600, 1600 if tag == "exp" else 1200, "White")
+            png = os.path.join(tmp, "ov_%s_exp.png" % var)
+            view.saveImage(png, 1600, 1600, "White")
             time.sleep(1.5)
             files.append(png)
-        ctl.Factor = old
-        doc.recompute()
+            ctl.Factor = old
+            doc.recompute()
+            if opened:
+                App.closeDocument(doc.Name)
         out[var] = files
-        if opened:
-            App.closeDocument(doc.Name)
     return out
 
 
@@ -247,13 +304,14 @@ def _overview_page(fig, shots, page, total):
     fig.text(0.03, 0.965, "Hình tổng thể – 2 biến thể", fontsize=22, weight="bold", va="center")
     fig.text(0.97, 0.965, "Trang %d/%d" % (page, total), fontsize=10, ha="right", va="center", color="#444")
     fig.add_artist(__import__("matplotlib.lines", fromlist=["Line2D"]).Line2D([0.03, 0.97], [0.94, 0.94], color="k", lw=1.2))
-    for r, (var, title) in enumerate(OVERVIEW_TITLES):
-        for c, (tag, png) in enumerate(zip(("Đã ráp", "Bung"), shots[var])):
-            ax = fig.add_axes([0.03 + c * 0.485, 0.50 - r * 0.46, 0.46, 0.40])
+    rows = len(next(iter(shots.values())))
+    h = 0.82 / rows
+    for c, (var, title) in enumerate(OVERVIEW_TITLES):
+        for r, (tag, png) in enumerate(zip(("Đã ráp", "Bung"), shots[var])):
+            ax = fig.add_axes([0.03 + c * 0.485, 0.94 - (r + 1) * h + 0.02, 0.46, h - 0.06])
             ax.imshow(_crop(png))
             ax.axis("off")
             ax.set_title("%s – %s" % (title, tag), fontsize=13, weight="bold")
-
 
 def _bom_page(fig):
     ax = fig.add_axes([0.04, 0.04, 0.92, 0.9])
@@ -292,24 +350,23 @@ def build():
     from matplotlib.backends.backend_pdf import PdfPages
     import tempfile
 
-    # documents loaded earlier only as assembly links have no 3D view; reopen them fresh (unsaved ones are kept)
-    for d in list(App.listDocuments().values()):
-        if d.FileName and not d.Restoring and not any('Touched' in o.State for o in d.Objects):
-            try:
-                App.closeDocument(d.Name)
-            except Exception:
-                pass
+    _close_unmodified("assembly_")
     tmp = tempfile.mkdtemp(prefix="bom_")
     A3 = (16.54, 11.69)
     t0 = time.time()
     n = len(PARTS)
+    total = n + 2
+    _prog(0, total, "BOM page")
     with PdfPages(OUT_PDF) as pdf:
         fig = Figure(figsize=A3[::-1])
         _bom_page(fig)
         pdf.savefig(fig)
+        _prog(1, total, "overview page (3D screenshots)")
         fig = Figure(figsize=A3[::-1])
-        _overview_page(fig, _overview_shots(tmp), 2, n + 2)
+        _overview_page(fig, _overview_shots(tmp, EXPLODED), 2, n + 2)
         pdf.savefig(fig)
+        _close_unmodified()                      # documents opened as assembly links have no 3D view
+        _prog(2, total, "part pages")
         for i, (pid, f2d, grp, f3d, name, qty, kind, variant) in enumerate(PARTS):
             d2, o2 = _open(os.path.join(ROOT, f2d))
             group = d2.getObject(grp)
@@ -368,7 +425,7 @@ def build():
                 App.closeDocument(d3.Name)
             if o2:
                 App.closeDocument(d2.Name)
-            print("page %d/%d [%s] %.0fs img=%s" % (i + 3, n + 2, pid, time.time() - t0, img.shape))
+            _prog(i + 3, total, "page %d/%d [%s] %s" % (i + 3, total, pid, name))
     for fn in os.listdir(tmp):
         os.remove(os.path.join(tmp, fn))
     os.rmdir(tmp)
@@ -385,7 +442,7 @@ def run_in_freecad():
             ok = True
         except Exception:
             traceback.print_exc(file=buf)
-    with open(LOG, "w", encoding="utf-8") as f:
+    with open(LOG, "a", encoding="utf-8") as f:
         f.write(buf.getvalue() + ("\nBOM_RESULT OK\n" if ok else "\nBOM_RESULT FAILED\n"))
 
 
@@ -395,7 +452,7 @@ import FreeCAD, FreeCADGui
 from PySide import QtCore
 def _run():
     try:
-        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}"}})
+        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}", "EXPLODED": {exploded}}})
     finally:
         FreeCADGui.getMainWindow().close()
 QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s crashed FreeCAD)
@@ -404,33 +461,73 @@ QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s cr
 
 def launch():
     import xmlrpc.client
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     exe = os.environ.get("FREECAD_EXE", r"C:\Program Files\FreeCAD 1.1\bin\FreeCAD.exe")
     rpc = os.environ.get("FREECAD_RPC", "http://localhost:9875")
     script = os.path.join(HERE, "build_bom.py")
     if "--rebuild" in sys.argv:
-        if subprocess.run([sys.executable, os.path.join(HERE, "build_all.py")]).returncode != 0:
+        cmd = [sys.executable, os.path.join(HERE, "build_all.py")] + (["--exploded"] if EXPLODED else [])
+        if subprocess.run(cmd).returncode != 0:
             sys.exit("build_all.py failed")
     if os.path.exists(LOG):
         os.remove(LOG)
     t0 = time.time()
+
+    def tail(target):
+        err = []
+
+        def work():
+            try:
+                target()
+            except SystemExit as e:
+                err.append(e)
+        th = threading.Thread(target=work)
+        th.start()
+        pos = 0
+        while True:
+            alive = th.is_alive()
+            if os.path.exists(LOG):
+                with open(LOG, encoding="utf-8", errors="replace") as f:
+                    f.seek(pos)
+                    new = f.read()
+                    pos = f.tell()
+                for line in new.splitlines():
+                    if line.strip():
+                        print("[%3.0fs] %s" % (time.time() - t0, line), flush=True)
+            if not alive:
+                break
+            time.sleep(1)
+        if err:
+            raise err[0]
+
+    def in_gui():
+        res = proxy.execute_code('exec(compile(open(r"%s", encoding="utf-8").read(), r"%s", "exec"), '
+                                 '{"__name__": "__main__", "__file__": r"%s", "EXPLODED": %s})' % (script, script, script, EXPLODED))
+        if not res.get("success"):
+            sys.exit("RPC error: %s" % (res.get("error") or res.get("message")))
+
+    def new_gui():
+        if not os.path.exists(exe):
+            sys.exit("FreeCAD not found: %s  (set FREECAD_EXE)" % exe)
+        print("Starting FreeCAD (it closes itself when done; the GUI needs ~15 s to start) ...")
+        wrapper = os.path.join(os.environ.get("TEMP", HERE), "bom_wrapper.py")
+        with open(wrapper, "w", encoding="utf-8") as f:
+            f.write(QUIT_WRAPPER.format(script=script, exploded=EXPLODED))
+        subprocess.run([exe, wrapper], check=False)
+
     try:
         proxy = xmlrpc.client.ServerProxy(rpc, allow_none=True)
         proxy.ping()
-        print("FreeCAD is running -> building BOM in the open window ...")
-        res = proxy.execute_code('exec(compile(open(r"%s", encoding="utf-8").read(), r"%s", "exec"), '
-                                 '{"__name__": "__main__", "__file__": r"%s"})' % (script, script, script))
-        if not res.get("success"):
-            sys.exit("RPC error: %s" % (res.get("error") or res.get("message")))
+        running = True
     except (ConnectionError, OSError):
-        if not os.path.exists(exe):
-            sys.exit("FreeCAD not found: %s  (set FREECAD_EXE)" % exe)
-        print("Starting FreeCAD (it closes itself when done) ...")
-        wrapper = os.path.join(os.environ.get("TEMP", HERE), "bom_wrapper.py")
-        with open(wrapper, "w", encoding="utf-8") as f:
-            f.write(QUIT_WRAPPER.format(script=script))
-        subprocess.run([exe, wrapper], check=False)
+        running = False
+    if running:
+        print("FreeCAD is running -> building BOM in the open window ...")
+        tail(in_gui)
+    else:
+        tail(new_gui)
     log = open(LOG, encoding="utf-8").read() if os.path.exists(LOG) else ""
-    print(log)
     ok = "BOM_RESULT OK" in log
     print("DONE in %.0fs: %s" % (time.time() - t0, OUT_PDF if ok else "FAILED - see bom.log"))
     sys.exit(0 if ok else 1)

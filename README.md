@@ -23,9 +23,11 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
   Nếu không, script tự mở FreeCAD, build, rồi tự đóng (~2 phút).
 * FreeCAD không ở đường dẫn mặc định: đặt `FREECAD_EXE` (vd. `$env:FREECAD_EXE="D:\FreeCAD\bin\FreeCAD.exe"`).
 * Kết quả: `build_enviroment\build.log` (dòng cuối `BUILD_RESULT OK`), lỗi sẽ in traceback và lệnh trả exit code 1.
-* Build ra: `common\*.FCStd`, 2 thư mục variant (thân 3D từng chi tiết, `exploded_3d.FCStd`),
+* Build ra: `common\*.FCStd`, 2 thư mục variant (thân 3D từng chi tiết, assembly native),
   và 3 file bản vẽ `common_2d_sketch`, `oilite_2d_sketch`, `bearing_2d_sketch`.
   Màu / kiểu nét chỉ lưu khi build trong GUI nên lệnh này luôn dùng GUI.
+* Mặc định **không** build exploded 3D (`exploded_3d.FCStd`, `Toggle_Explode.FCMacro`) để tiết kiệm thời gian.
+  Cần thì thêm cờ: `python build_enviroment\build_all.py --exploded`.
 
 ## 2. Bố cục file
 
@@ -36,7 +38,7 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 | `common\gear_profile.py` | Sinh biên dạng răng (có bù backlash) |
 | `common\parts_bodies.py` | Dựng thân 3D mọi chi tiết |
 | `common\explode_body.py` | Exploded 3D (có màu) |
-| `common\sketch_lib.py`, `exploded_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
+| `common\sketch_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
 | `build_enviroment\build_gui.py`, `build_all.py`, `requirements.txt`, setup_*.ps1 | Build 1 lệnh |
 
 ## 3. Bảng delta
@@ -92,8 +94,9 @@ Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
 
     python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_bom.py
 
-- Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp/bung, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
+- Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể (lấy từ assembly, đã ráp), rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
 - Sau khi sửa kích thước/delta: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
+- Thêm hình bung (từ `exploded_3d.FCStd`) vào trang 2: `build_bom.py --exploded` (kết hợp được với `--rebuild`, khi đó build_all cũng chạy với `--exploded`).
 - Nếu FreeCAD chưa mở, script tự mở và tự đóng. Log: `build_enviroment\bom.log`.
 - Sửa danh sách chi tiết, số lượng, loại (in/mua): bảng `PARTS` trong `build_bom.py`.
 - Cần Python có `matplotlib`, `numpy`.

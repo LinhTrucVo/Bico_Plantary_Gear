@@ -31,9 +31,4 @@ pin_part("B4", "Pin3", "Chot thep 3x15 (bearing, x3)", PIN_BRG_D, 3, 21.5, CARRI
 tube_part("B5", "PinSleeve", "Ong lot chot 3/6 x 4.5 (bearing, x3)", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H, 3,
           f"Ong lot chot, ep vao carrier [5] lo {DIA}{CARRIER_PIN_HOLE:g}", 22.5)
 
-# ---------- Exploded view ----------
-import exploded_lib
-exploded_lib.build(doc, 1050, "bearing", globals())
-
-
 finish(doc, r"D:\learn\freeCAD\plantary_reducer\plantary_bearing_reducer\bearing_2d_sketch.FCStd")

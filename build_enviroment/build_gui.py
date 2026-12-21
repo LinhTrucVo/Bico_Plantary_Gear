@@ -1,4 +1,5 @@
-"""Runs INSIDE the FreeCAD GUI: rebuilds every 3D body, both exploded views, both native Assemblies and all three 2D sketch files.
+"""Runs INSIDE the FreeCAD GUI: rebuilds every 3D body, both native Assemblies and all three 2D sketch files
+(plus both exploded_3d files when EXPLODED is true, i.e. build_all.py --exploded).
 Use build_all.py instead of calling this directly.  Colours / line styles are only saved when built in the GUI."""
 import os
 import sys
@@ -12,7 +13,8 @@ for p in (COMMON, OIL, BRG):
     if p not in sys.path:
         sys.path.append(p)
 
-CACHED = ("sketch_lib", "exploded_lib", "assembly_lib", "gear_profile", "common_calib", "oilite_calib", "bearing_calib")
+CACHED = ("sketch_lib", "assembly_lib", "gear_profile", "common_calib", "oilite_calib", "bearing_calib")
+EXPLODED = bool(globals().get("EXPLODED", False))
 LOG = HERE.replace("\\", "/") + "/build.log"
 
 
@@ -80,22 +82,27 @@ def step_2d(name, rel):
 
 STEPS = [
     ("3D bodies", step_bodies),
-    ("exploded 3D oilite", lambda: step_explode("oilite")),
-    ("exploded 3D bearing", lambda: step_explode("bearing")),
     ("assembly oilite", lambda: step_assembly("oilite")),
     ("assembly bearing", lambda: step_assembly("bearing")),
     ("2D common", lambda: step_2d("common_2d_sketch", "common/common_2d_sketch.py")),
     ("2D oilite", lambda: step_2d("oilite_2d_sketch", "plantary_oilite_reducer/oilite_2d_sketch.py")),
     ("2D bearing", lambda: step_2d("bearing_2d_sketch", "plantary_bearing_reducer/bearing_2d_sketch.py")),
 ]
+WEIGHTS = {"3D bodies": 30, "exploded 3D oilite": 8, "exploded 3D bearing": 8, "assembly oilite": 12, "assembly bearing": 12}
+if EXPLODED:
+    STEPS[1:1] = [("exploded 3D oilite", lambda: step_explode("oilite")),
+                  ("exploded 3D bearing", lambda: step_explode("bearing"))]
 
 
 def main():
     open(LOG, "w").close()
     close_docs(lambda n: App.getDocument(n).FileName.replace("\\", "/").startswith(ROOT))
     failed = []
+    total, done = float(sum(WEIGHTS.get(n, 5) for n, _ in STEPS)), 0
     for name, fn in STEPS:
-        log("== " + name)
+        w = WEIGHTS.get(name, 5)   # rough relative duration
+        log("== [%3d%%] %s" % (100 * done / total, name))
+        done += w
         try:
             fn()
             log("   ok")
@@ -106,6 +113,7 @@ def main():
         for f in files:
             if f.endswith(".FCBak"):
                 os.remove(os.path.join(root, f))
+    log("== [100%] finished")
     log("BUILD_RESULT " + ("FAILED: " + ", ".join(failed) if failed else "OK"))
     return not failed
 
