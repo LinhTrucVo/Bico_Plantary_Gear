@@ -94,9 +94,9 @@ Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
 
     python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_bom.py
 
-- Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể lấy từ assembly, đã ráp, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
+- Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp + bung lấy từ assembly, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
 - Sau khi sửa kích thước/delta: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
-- Thêm hình bung vào trang 2: `build_bom.py --exploded` (dùng Exploded View có sẵn trong assembly, không cần build `exploded_3d.FCStd`; kết hợp được với `--rebuild`).
+- Trang 2 luôn có cả hình đã ráp và hình bung, cùng lấy từ assembly (Exploded View có sẵn, không cần `exploded_3d.FCStd`). `--exploded` chỉ có ở `build_all.py`.
 - Nếu FreeCAD chưa mở, script tự mở và tự đóng. Log: `build_enviroment\bom.log`.
 - Sửa danh sách chi tiết, số lượng, loại (in/mua): bảng `PARTS` trong `build_bom.py`.
 - Cần Python có `matplotlib`, `numpy`.

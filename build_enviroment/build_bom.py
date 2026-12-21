@@ -1,10 +1,7 @@
-"""Builds BOM.pdf: a bill-of-materials page, an overview page (both variants, assembled; add --exploded for the exploded
-view too), then ONE PAGE PER PART (2D drawing + image of the 3D body).
+"""Builds BOM.pdf: a bill-of-materials page, an overview page (both variants, assembled + exploded), then ONE PAGE PER PART (2D drawing + image of the 3D body).
 
     python build_enviroment\\build_bom.py                       # uses the current .FCStd files
     python build_enviroment\\build_bom.py --rebuild             # runs build_all.py first
-    python build_enviroment\\build_bom.py --exploded            # page 2 also shows the exploded view (native Exploded View of the assembly)
-    python build_enviroment\\build_bom.py --rebuild --exploded  # rebuild the model, then both views
 
 Needs FreeCAD (GUI) because the 3D image is a real viewport screenshot.  If FreeCAD is already running with the
 FreeCADMCP RPC server (port 9875) the work happens in that window, otherwise FreeCAD is started and closes by itself.
@@ -59,7 +56,6 @@ EXTRA_BOM = [("—", "Bulong M3 x32 (nắp → tấm đế, xuyên suốt)", 4, 
              ("—", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
              ("—", "Vít M3 x10 đầu trụ (tấm đế → motor)", 4, BUY, "Chung")]
 
-EXPLODED = bool(globals().get("EXPLODED", "--exploded" in sys.argv[1:]))   # also show the exploded view on page 2
 
 try:
     import FreeCAD as App
@@ -231,9 +227,9 @@ def _close_unmodified(prefix=""):
                 pass
 
 
-def _overview_shots(tmp, exploded):
+def _overview_shots(tmp):
     """{variant: [assembled.png (+ exploded.png)]}.  Assembled comes from the native assembly_<variant>.FCStd;
-    exploded (only with --exploded) from the assembly's native Exploded View, applied only for the screenshot."""
+    exploded from the assembly's native Exploded View, applied only for the screenshot."""
     import FreeCADGui as Gui
     out = {}
     keep = []                                    # assembly docs stay open so their shared linked docs stay loaded
@@ -277,7 +273,7 @@ def _overview_shots(tmp, exploded):
         view.saveImage(png, 1600, 1200, "White")
         time.sleep(0.5)
         files.append(png)
-        if exploded:                             # native Exploded View of the assembly, applied only for the screenshot
+        if True:                                 # native Exploded View of the assembly, applied only for the screenshot
             ev = next(o for o in doc.Objects if hasattr(getattr(o, "Proxy", None), "saveAssemblyAndExplode"))
             ev.Proxy.saveAssemblyAndExplode(ev)
             Gui.updateGui()
@@ -358,7 +354,7 @@ def build():
         pdf.savefig(fig)
         _prog(1, total, "overview page (3D screenshots)")
         fig = Figure(figsize=A3[::-1])
-        _overview_page(fig, _overview_shots(tmp, EXPLODED), 2, n + 2)
+        _overview_page(fig, _overview_shots(tmp), 2, n + 2)
         pdf.savefig(fig)
         _close_unmodified()                      # documents opened as assembly links have no 3D view
         _prog(2, total, "part pages")
@@ -447,7 +443,7 @@ import FreeCAD, FreeCADGui
 from PySide import QtCore
 def _run():
     try:
-        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}", "EXPLODED": {exploded}}})
+        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}"}})
     finally:
         FreeCADGui.getMainWindow().close()
 QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s crashed FreeCAD)
@@ -498,7 +494,7 @@ def launch():
 
     def in_gui():
         res = proxy.execute_code('exec(compile(open(r"%s", encoding="utf-8").read(), r"%s", "exec"), '
-                                 '{"__name__": "__main__", "__file__": r"%s", "EXPLODED": %s})' % (script, script, script, EXPLODED))
+                                 '{"__name__": "__main__", "__file__": r"%s"})' % (script, script, script))
         if not res.get("success"):
             sys.exit("RPC error: %s" % (res.get("error") or res.get("message")))
 
@@ -508,7 +504,7 @@ def launch():
         print("Starting FreeCAD (it closes itself when done; the GUI needs ~15 s to start) ...")
         wrapper = os.path.join(os.environ.get("TEMP", HERE), "bom_wrapper.py")
         with open(wrapper, "w", encoding="utf-8") as f:
-            f.write(QUIT_WRAPPER.format(script=script, exploded=EXPLODED))
+            f.write(QUIT_WRAPPER.format(script=script))
         subprocess.run([exe, wrapper], check=False)
 
     try:
