@@ -16,15 +16,25 @@ DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.
 DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
 # Which parts are 3D printed.  A part with printable = False is a bought / machined part at exact size,
 # so all its compensation is 0 (e.g. set planet to False for a metal planet gear).
-PRINT_PARTS = [
-    {"part_name": "plate", "printable": True},
-    {"part_name": "cap", "printable": True},
-    {"part_name": "washer", "printable": True},
-    {"part_name": "sun", "printable": True},
-    {"part_name": "planet", "printable": True},
-    {"part_name": "carrier", "printable": True},
-    {"part_name": "sleeve", "printable": True},       # oilite variant
-    {"part_name": "pin_sleeve", "printable": True},   # bearing variant
+PRINT_PARTS = [  # bottom to top of the assembly
+    {"part_name": "motor", "printable": False},          # Motor NEMA17 42x40
+    {"part_name": "plate", "printable": True},           # Tấm đế motor
+    {"part_name": "ring", "printable": True},            # Vành răng Ring 56T
+    {"part_name": "sun", "printable": True},             # Bánh răng Sun 16T
+    {"part_name": "planet", "printable": True},          # Bánh răng Planet 20T
+    {"part_name": "planet_bushing", "printable": False}, # Ống lót đồng planet 8x6x10 (oilite)
+    {"part_name": "pin_6", "printable": False},          # Chốt thép Ø6x15 (oilite)
+    {"part_name": "bearing_693", "printable": False},    # Vòng bi 693 (3x8x4) (bearing)
+    {"part_name": "spacer", "printable": True},          # Ống cách giữa 2 bi 693 (bearing)
+    {"part_name": "pin_3", "printable": False},          # Chốt thép Ø3x15 (bearing)
+    {"part_name": "pin_sleeve", "printable": True},      # Ống lót chốt 3/6x4.5 (bearing)
+    {"part_name": "carrier", "printable": True},         # Carrier (giá hành tinh)
+    {"part_name": "cap", "printable": True},             # Nắp
+    {"part_name": "washer", "printable": True},          # Vòng đệm nắp
+    {"part_name": "bushing_40", "printable": False},     # Ống lót đồng 40x44x12 (oilite)
+    {"part_name": "sleeve", "printable": True},          # Ống lót nhựa 60/44x12 (oilite)
+    {"part_name": "bearing_6908", "printable": False},   # Vòng bi 6908 (40x60x12) (bearing)
+    {"part_name": "screw_m3", "printable": False},       # Vít M3x32 giữ nắp
 ]
 
 
