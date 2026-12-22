@@ -13,18 +13,17 @@ DELTA_M3_CLEAR = 0.4                # clearance holes for M3 (cap screw holes, m
 DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0.2)
 DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
 DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
-DELTA_TOOTH = 0.06                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
+DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
 DELTA_SUN_BORE = 0.15               # sun bore vs motor shaft (printed hole shrinks)
 DELTA_PLANET_BORE = 0.05            # planet bore vs bushing / 693 OD (light press fit)
 DELTA_OUT_SHAFT = -0.15             # carrier output shaft vs bore of the 6908 / bushing (40)
 DELTA_PIN_HOLE = 0.05               # carrier pin hole vs pin 6 / pin sleeve (press fit after shrink)
 DELTA_PIN_SLEEVE_OD = -0.1          # printed pin sleeve OD vs nominal carrier pin hole (bearing variant)
 DELTA_PIN_SLEEVE_ID = 0.2           # printed pin sleeve bore vs the 3 mm steel pin
-DELTA_CAP_BORE = 0.1                # cap bore vs 6908 OD (light press)
-DELTA_SLEEVE_OD = -0.15             # printed outer sleeve OD vs nominal seat (oilite variant)
-DELTA_SLEEVE_BUSH = 0.0             # printed sleeve ID vs bronze bushing OD (bushing OD 44 is pressed in)
-DELTA_RING_SEAT = 0.25              # plate / cap recess diameter vs ring OD (65)
-DELTA_WASHER_OD = -0.15            # cap washer OD vs cap bore (slides in)
+DELTA_CAP_BORE = 0.15               # washer bearing seat vs 6908 OD (static fit: gap goes on the OUTER part inner face)
+DELTA_SLEEVE_OD = 0.0               # printed sleeve OD = nominal seat (the washer seat carries the gap)
+DELTA_SLEEVE_BUSH = 0.15            # printed sleeve ID vs bronze bushing OD 44 (gap on the outer part inner face)
+DELTA_RING_SEAT = 0.15              # plate / cap bore vs ring OD 65 and washer OD 65 (gap on the outer part inner face)
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
 DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)
@@ -155,7 +154,7 @@ HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
 # cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
 CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (RECESS_R, OUT_TOP_Z), (RECESS_R, CAP_Z0)]
-WASHER_OD = RECESS_D + DELTA_WASHER_OD
+WASHER_OD = RING_GEAR_OUT_DIA_MM          # nominal; the cap bore (RECESS_D) carries the gap
 WASHER_R = WASHER_OD / 2
 WASHER_Z0 = GEAR_TOP_Z                      # sits on top of the ring
 WASHER_H = OUT_TOP_Z - WASHER_Z0

@@ -55,11 +55,10 @@ Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
 | `DELTA_PIN_HOLE` | Carrier (l? ch?t) | +0.05 | Lỗ carrier Ø6 ép chốt thép Ø6 (lỗ co lại → ép chặt) | Không vào: +0.1 |
 | `DELTA_PIN_SLEEVE_OD` | ?ng l?t ch?t (b?n bearing) | −0.1 | Ống lót chốt (bản bearing) ngoài vào lỗ carrier | Chặt: −0.15 |
 | `DELTA_PIN_SLEEVE_ID` | ?ng l?t ch?t (b?n bearing) | +0.2 | Lỗ ống lót cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
-| `DELTA_CAP_BORE` | N?p (l? v?ng bi 6007) | +0.1 | Lỗ vòng đệm nắp Ø60 ép nhẹ vòng bi 6908 | Không vào: +0.15 |
-| `DELTA_SLEEVE_OD` | ?ng nh?a ngo?i (b?n oilite) | −0.15 | Ống nhựa ngoài (bản oilite) trượt vào lỗ nắp | Chặt: −0.2 |
-| `DELTA_SLEEVE_BUSH` | ?ng nh?a ngo?i (b?n oilite) | 0 | Lỗ ống nhựa Ø44 ép bạc đồng Ø44 (ép chặt có chủ đích) | Không vào: +0.1 |
-| `DELTA_RING_SEAT` | T?m ?? + N?p (? ring) | +0.25 | Ổ chứa vành ring Ø65 trên plate và nắp (to hơn vành) | Chặt: +0.35 |
-| `DELTA_WASHER_OD` | Vòng đệm nắp (OD) | −0.15 | Vòng đệm nắp (Ø65 − 0.15) lọt vào lỗ trơn Ø65.25 của nắp | Chặt: −0.2. Rơ: −0.1 |
+| `DELTA_CAP_BORE` | Vòng đệm nắp (ổ vòng bi) | +0.15 | Ổ Ø60 của vòng đệm nắp so với vòng bi 6908 (khe tĩnh, cộng vào mặt trong của chi tiết ngoài) | Không vào: +0.2 |
+| `DELTA_SLEEVE_OD` | Ống nhựa ngoài (bản oilite) | 0 | Ống nhựa OD = Ø60 danh nghĩa, khe nằm ở ổ của vòng đệm nắp | – |
+| `DELTA_SLEEVE_BUSH` | Ống nhựa ngoài (bản oilite) | +0.15 | Lỗ ống nhựa Ø44.15 so với bạc đồng Ø44 (khe tĩnh, mặt trong chi tiết ngoài) | Không vào: +0.2 |
+| `DELTA_RING_SEAT` | Tấm đế + Nắp (lỗ ring) | +0.15 | Lỗ Ø65.15 trên plate và nắp so với vành ring và vòng đệm nắp Ø65 | Chặt: +0.2 |
 | `DELTA_PILOT` | T?m ?? (l? g? motor) | +0.3 | Lỗ plate Ø22.3 cho gờ định tâm motor Ø22 | Rơ: +0.2 |
 | `DELTA_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
 | `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | 0.0 | Ổ vòng bi sâu bằng 6908 (12) và bạc đồng cao 12 | – |
