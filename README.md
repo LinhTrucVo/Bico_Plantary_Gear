@@ -27,7 +27,7 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
   và 3 file bản vẽ `common_2d_sketch`, `oilite_2d_sketch`, `bearing_2d_sketch`.
   Màu / kiểu nét chỉ lưu khi build trong GUI nên lệnh này luôn dùng GUI.
 * Mặc định **không** build exploded 3D (`exploded_3d.FCStd`, `Toggle_Explode.FCMacro`) để tiết kiệm thời gian.
-  Cần thì thêm cờ: `python build_enviroment\build_all.py --exploded`.
+  Cần thì thêm cờ: `python build_enviroment\build_all.py --exploded-included` (build thêm hai file exploded) hoặc `--exploded-only` (chỉ build hai file exploded).
 
 ## 2. Bố cục file
 
@@ -97,7 +97,7 @@ Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
 
 - Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp + bung lấy từ assembly, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
 - Sau khi sửa kích thước/delta: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
-- Trang 2 luôn có cả hình đã ráp và hình bung, cùng lấy từ assembly (Exploded View có sẵn, không cần `exploded_3d.FCStd`). `--exploded` chỉ có ở `build_all.py`.
+- Trang 2 luôn có cả hình đã ráp và hình bung, cùng lấy từ assembly (Exploded View có sẵn, không cần `exploded_3d.FCStd`). `--exploded-included` / `--exploded-only` chỉ có ở `build_all.py`.
 - Nếu FreeCAD chưa mở, script tự mở và tự đóng. Log: `build_enviroment\bom.log`.
 - Sửa danh sách chi tiết, số lượng, loại (in/mua): bảng `PARTS` trong `build_bom.py`.
 - Cần Python có `matplotlib`, `numpy`.

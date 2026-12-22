@@ -1,5 +1,6 @@
 """Runs INSIDE the FreeCAD GUI: rebuilds every 3D body, both native Assemblies and all three 2D sketch files
-(plus both exploded_3d files when EXPLODED is true, i.e. build_all.py --exploded).
+(plus both exploded_3d files when EXPLODED == "included", i.e. build_all.py --exploded-included; with "only"
+(--exploded-only) just the two exploded_3d files).
 Use build_all.py instead of calling this directly.  Colours / line styles are only saved when built in the GUI."""
 import os
 import sys
@@ -14,7 +15,7 @@ for p in (COMMON, OIL, BRG):
         sys.path.append(p)
 
 CACHED = ("sketch_lib", "assembly_lib", "gear_profile", "common_calib", "oilite_calib", "bearing_calib")
-EXPLODED = bool(globals().get("EXPLODED", False))
+EXPLODED = globals().get("EXPLODED", "") or ""
 LOG = HERE.replace("\\", "/") + "/build.log"
 
 
@@ -89,7 +90,10 @@ STEPS = [
     ("2D bearing", lambda: step_2d("bearing_2d_sketch", "plantary_bearing_reducer/bearing_2d_sketch.py")),
 ]
 WEIGHTS = {"3D bodies": 30, "exploded 3D oilite": 8, "exploded 3D bearing": 8, "assembly oilite": 12, "assembly bearing": 12}
-if EXPLODED:
+if EXPLODED == "only":
+    STEPS = [("exploded 3D oilite", lambda: step_explode("oilite")),
+             ("exploded 3D bearing", lambda: step_explode("bearing"))]
+elif EXPLODED == "included":
     STEPS[1:1] = [("exploded 3D oilite", lambda: step_explode("oilite")),
                   ("exploded 3D bearing", lambda: step_explode("bearing"))]
 

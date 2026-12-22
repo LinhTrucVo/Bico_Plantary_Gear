@@ -1,7 +1,8 @@
 """ONE command rebuilds every 3D part, both native assemblies and all 2D sketch files:
 
     python build_enviroment\build_all.py              # default: no exploded_3d.FCStd (saves time)
-    python build_enviroment\build_all.py --exploded   # also rebuild the old exploded_3d.FCStd of both variants
+    python build_enviroment\build_all.py --exploded-included   # also rebuild the old exploded_3d.FCStd of both variants
+    python build_enviroment\build_all.py --exploded-only       # rebuild ONLY the two exploded_3d.FCStd files
 
 If FreeCAD is already running with the FreeCADMCP RPC server (port 9875) the build runs inside that window, so the
 open documents refresh live.  Otherwise FreeCAD is started, builds everything and closes by itself.
@@ -21,14 +22,17 @@ LOG = os.path.join(HERE, "build.log")
 FREECAD_EXE = os.environ.get("FREECAD_EXE", r"C:\Program Files\FreeCAD 1.1\bin\FreeCAD.exe")
 RPC = os.environ.get("FREECAD_RPC", "http://localhost:9875")
 
-EXPLODED = "--exploded" in sys.argv[1:]
+ARGS = sys.argv[1:]
+if len(ARGS) > 1 or any(a not in ("--exploded-included", "--exploded-only") for a in ARGS):
+    sys.exit("Usage: build_all.py [--exploded-included | --exploded-only]   (got: %s)" % " ".join(ARGS))
+EXPLODED = "included" if "--exploded-included" in ARGS else "only" if "--exploded-only" in ARGS else ""
 
 QUIT_WRAPPER = """
 import FreeCAD, FreeCADGui
 from PySide import QtCore
 def _run():
     try:
-        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}", "EXPLODED": {exploded}}})
+        exec(compile(open(r"{script}", encoding="utf-8").read(), r"{script}", "exec"), {{"__name__": "__main__", "__file__": r"{script}", "EXPLODED": {exploded!r}}})
     finally:
         FreeCADGui.getMainWindow().close()
 QtCore.QTimer.singleShot(15000, _run)   # wait until the GUI is fully up (3 s crashed FreeCAD)
@@ -45,7 +49,7 @@ def rpc_available():
 
 def build_in_running_gui():
     code = ('exec(compile(open(r"%s", encoding="utf-8").read(), r"%s", "exec"), '
-            '{"__name__": "__main__", "__file__": r"%s", "EXPLODED": %s})' % (SCRIPT, SCRIPT, SCRIPT, EXPLODED))
+            '{"__name__": "__main__", "__file__": r"%s", "EXPLODED": %r})' % (SCRIPT, SCRIPT, SCRIPT, EXPLODED))
     res = xmlrpc.client.ServerProxy(RPC, allow_none=True).execute_code(code)
     if not res.get("success"):
         sys.exit("RPC error: %s" % res.get("error") or res.get("message"))
