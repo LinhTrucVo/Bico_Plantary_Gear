@@ -41,24 +41,26 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 | `common\sketch_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
 | `build_enviroment\build_gui.py`, `build_all.py`, `requirements.txt`, setup_*.ps1 | Build 1 lệnh |
 
-## 3. Bảng delta
+## 3. Bảng bù (compensation) và delta
 
 Mô hình máy: lỗ in ra **nhỏ hơn 0.10–0.15 mm**, mặt ngoài **lớn hơn 0–0.10 mm**, chiều Z theo bội số 0.2.
-Delta âm = chặt hơn danh nghĩa, dương = rộng hơn.
+Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng `HOLE_COMP` / `CONTOUR_COMP` mặc định, trừ khi có override riêng.
 
 | Macro | Bộ phận | Giá trị | Ý nghĩa / lý do | Nếu lắp… |
 |---|---|---|---|---|
 | `DELTA_TOOTH` | Sun, Planet, Ring (r?ng) | 0.06 | Mỗi sườn răng mỏng đi 0.06 mm (mọi bánh: sun, planet, ring). Mỗi cặp ăn khớp có hở ≈ 4×0.06 = 0.24 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
-| `DELTA_SUN_BORE` | Sun (l? tr?c) | +0.15 | Lỗ sun Ø5 trên trục motor Ø5 (lỗ in nhỏ lại ~0.1) | Chặt: +0.2. Lỏng: +0.1 |
-| `DELTA_PLANET_BORE` | Planet (l? b?c/693) | +0.05 | Lỗ planet Ø8 ép nhẹ bạc 8x6x10 / vòng bi 693 | Không vào: +0.1. Rơ: 0 |
-| `DELTA_OUT_SHAFT` | Carrier (tr?c ra ?35) | −0.15 | Trục ra Ø40 lắp vào bạc / vòng bi Ø40 (mặt ngoài in to ra) | Chặt: −0.2. Rơ: −0.1 |
-| `DELTA_PIN_HOLE` | Carrier (l? ch?t) | +0.05 | Lỗ carrier Ø6 ép chốt thép Ø6 (lỗ co lại → ép chặt) | Không vào: +0.1 |
-| `DELTA_PIN_SLEEVE_OD` | ?ng l?t ch?t (b?n bearing) | −0.1 | Ống lót chốt (bản bearing) ngoài vào lỗ carrier | Chặt: −0.15 |
-| `DELTA_PIN_SLEEVE_ID` | ?ng l?t ch?t (b?n bearing) | +0.2 | Lỗ ống lót cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
-| `DELTA_CAP_BORE` | Vòng đệm nắp (ổ vòng bi) | +0.15 | Ổ Ø60 của vòng đệm nắp so với vòng bi 6908 (khe tĩnh, cộng vào mặt trong của chi tiết ngoài) | Không vào: +0.2 |
-| `DELTA_SLEEVE_OD` | Ống nhựa ngoài (bản oilite) | 0 | Ống nhựa OD = Ø60 danh nghĩa, khe nằm ở ổ của vòng đệm nắp | – |
-| `DELTA_SLEEVE_BUSH` | Ống nhựa ngoài (bản oilite) | +0.15 | Lỗ ống nhựa Ø44.15 so với bạc đồng Ø44 (khe tĩnh, mặt trong chi tiết ngoài) | Không vào: +0.2 |
-| `DELTA_RING_SEAT` | Tấm đế + Nắp (lỗ ring) | +0.15 | Lỗ Ø65.15 trên plate và nắp so với vành ring và vòng đệm nắp Ø65 | Chặt: +0.2 |
+| `HOLE_COMP` | Mặc định cho mọi lỗ | +0.15 | Bù lỗ kiểu slicer (cộng vào đường kính lỗ). Mối ghép tĩnh: khe nằm ở mặt trong của chi tiết ngoài; kích thước danh nghĩa là kích thước lắp thật (Ø5, Ø44, Ø60, Ø65…) | Chặt: +0.2. Lỏng: +0.1 |
+| `CONTOUR_COMP` | Mặc định cho mọi biên ngoài | 0 | Bù biên ngoài kiểu slicer (cộng vào đường kính ngoài) | – |
+| `PLATE_HOLE_COMP` / `CAP_HOLE_COMP` | Tấm đế / Nắp (lỗ ring Ø65) | = `HOLE_COMP` | Lỗ Ø65.15 chứa vành ring và vòng đệm nắp Ø65 | – |
+| `WASHER_HOLE_COMP` / `WASHER_CONTOUR_COMP` | Vòng đệm nắp (ổ 6908 / OD) | = `HOLE_COMP` / = `CONTOUR_COMP` | Ổ Ø60.15 cho vòng bi 6908; OD Ø65 danh nghĩa | – |
+| `SUN_HOLE_COMP` | Sun (lỗ trục) | = `HOLE_COMP` | Lỗ sun Ø5.15 trên trục motor Ø5 | Chặt: +0.2 |
+| `PLANET_HOLE_COMP` | Planet (lỗ bạc/693) | +0.05 (override) | Lỗ planet Ø8 ép nhẹ bạc 8x6x10 / vòng bi 693 | Không vào: +0.1. Rơ: 0 |
+| `CARRIER_CONTOUR_COMP` | Carrier (trục ra Ø40) | −0.15 (override) | Trục ra Ø40 lắp vào bạc / vòng bi Ø40 (biên ngoài in to ra) | Chặt: −0.2. Rơ: −0.1 |
+| `CARRIER_HOLE_COMP` | Carrier (lỗ chốt) | +0.05 (override) | Lỗ carrier Ø6 ép chốt thép Ø6 (lỗ co lại → ép chặt) | Không vào: +0.1 |
+| `SLEEVE_CONTOUR_COMP` / `SLEEVE_HOLE_COMP` | Ống nhựa ngoài (bản oilite) | = `CONTOUR_COMP` / = `HOLE_COMP` | OD Ø60 danh nghĩa; lỗ Ø44.15 so với bạc đồng Ø44 | – |
+| `PIN_SLEEVE_CONTOUR_COMP` | Ống lót chốt (bản bearing) | −0.1 (override) | OD ống lót vào lỗ carrier | Chặt: −0.15 |
+| `PIN_SLEEVE_HOLE_COMP` | Ống lót chốt (bản bearing) | +0.2 (override) | Lỗ cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
+| *Khe chức năng* | | | Các `DELTA_*` bên dưới là khe thiết kế, không phải bù máy in | |
 | `DELTA_PILOT` | T?m ?? (l? g? motor) | +0.3 | Lỗ plate Ø22.3 cho gờ định tâm motor Ø22 | Rơ: +0.2 |
 | `DELTA_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
 | `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | 0.0 | Ổ vòng bi sâu bằng 6908 (12) và bạc đồng cao 12 | – |
@@ -76,7 +78,7 @@ Quy tắc chỉnh: đổi **một** delta, chạy `build_enviroment\build_all.py
 
 ## 4. Giả định cần kiểm tra
 
-* Vật liệu **PLA** và chốt planet là **thép mua sẵn** (nếu in chốt, tăng `DELTA_PIN_HOLE`).
+* Vật liệu **PLA** và chốt planet là **thép mua sẵn** (nếu in chốt, tăng `CARRIER_HOLE_COMP`).
 * Độ co/giãn lỗ trên chỉ là kinh nghiệm chung, chưa hiệu chuẩn trên máy của bạn: in thử một tấm có các lỗ Ø5, 6, 8, 40, 60
   rồi đo để chỉnh các delta tương ứng.
 * Chiều dài chốt tự tính = `PIN_L` (15.1) – dùng chốt thép 15 mm.

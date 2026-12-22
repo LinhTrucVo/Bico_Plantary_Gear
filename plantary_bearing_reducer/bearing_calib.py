@@ -7,8 +7,8 @@ OUT_BEARING_OD, OUT_BEARING_ID = OUT_SEAT_D, OUT_SHAFT_NOM_D   # 6908 (height OU
 PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H = PLANET_BORE_NOM, 3, 4                              # 693
 PLANET_SPACER_OD, PLANET_SPACER_H = 5, PLANET_GEAR_HEIGHT_MM - 2 * PLANET_BRG_H
 PIN_BRG_D = PLANET_BRG_ID              # pin runs through the 693 bearings
-BRG_SLEEVE_OD = CARRIER_PIN_D + DELTA_PIN_SLEEVE_OD   # sleeve fills the common carrier hole
-PIN_SLEEVE_ID = PIN_BRG_D + DELTA_PIN_SLEEVE_ID         # sleeve bore around the 3 mm pin
+BRG_SLEEVE_OD = CARRIER_PIN_D + PIN_SLEEVE_CONTOUR_COMP   # sleeve fills the common carrier hole
+PIN_SLEEVE_ID = PIN_BRG_D + PIN_SLEEVE_HOLE_COMP         # sleeve bore around the 3 mm pin
 BRG_SLEEVE_H = PIN_HOLE_DEPTH          # only as deep as the carrier hole
 
 BRG_HALF = [(OUT_BEARING_ID / 2, OUT_Z0), (OUT_BEARING_OD / 2, OUT_Z0), (OUT_BEARING_OD / 2, OUT_Z0 + OUT_BEARING_H),

@@ -215,7 +215,7 @@ def build_cap():
         circ(sk, x, y, LUG_D)
     feat(b, "Pad", "CapLugPad", sk, CAP_T)
     sk = sketch(b, xy, "Bore")
-    circ(sk, 0, 0, RECESS_D)
+    circ(sk, 0, 0, CAP_RECESS_D)
     feat(b, "Pocket", "BoreF", sk, CAP_T, up=True)
     sk = sketch(b, xy, "ScrewClearance", CAP_T)
     for x, y in SCREWS:

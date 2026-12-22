@@ -5,7 +5,7 @@ import math
 
 # ---------- Clearances / fits (delta, mm) ----------
 # Nominal sizes below are exact standard numbers.  Every allowance that keeps FDM parts from binding lives
-# in this one group:  actual size = nominal + DELTA_*  (negative = interference / tight, 0 = nominal fit).
+# in this one group:  actual size = nominal + *_COMP / DELTA_*  (negative = interference / tight, 0 = nominal fit).
 M3_D = 3.0                          # M3 screw nominal diameter
 # Printer model (Sparkx i7, 0.4 mm nozzle, 0.2 mm layer, default profile, PLA) - see README.md.
 # Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
@@ -14,16 +14,24 @@ DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0
 DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
 DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
 DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
-DELTA_SUN_BORE = 0.15               # sun bore vs motor shaft (printed hole shrinks)
-DELTA_PLANET_BORE = 0.05            # planet bore vs bushing / 693 OD (light press fit)
-DELTA_OUT_SHAFT = -0.15             # carrier output shaft vs bore of the 6908 / bushing (40)
-DELTA_PIN_HOLE = 0.05               # carrier pin hole vs pin 6 / pin sleeve (press fit after shrink)
-DELTA_PIN_SLEEVE_OD = -0.1          # printed pin sleeve OD vs nominal carrier pin hole (bearing variant)
-DELTA_PIN_SLEEVE_ID = 0.2           # printed pin sleeve bore vs the 3 mm steel pin
-DELTA_CAP_BORE = 0.15               # washer bearing seat vs 6908 OD (static fit: gap goes on the OUTER part inner face)
-DELTA_SLEEVE_OD = 0.0               # printed sleeve OD = nominal seat (the washer seat carries the gap)
-DELTA_SLEEVE_BUSH = 0.15            # printed sleeve ID vs bronze bushing OD 44 (gap on the outer part inner face)
-DELTA_RING_SEAT = 0.15              # plate / cap bore vs ring OD 65 and washer OD 65 (gap on the outer part inner face)
+# Slicer-style compensation: HOLE_COMP is added to every hole diameter, CONTOUR_COMP to every outer diameter.
+# Nominal sizes are the real mating sizes (shaft 5, bearing 60, ring 65...), so for a static fit the gap is
+# (hole part HOLE_COMP) - (contour part CONTOUR_COMP).  Each part takes the global default unless overridden.
+HOLE_COMP = 0.15                    # default hole compensation (static gap goes on the inner face of the OUTER part)
+CONTOUR_COMP = 0.0                  # default contour compensation
+PLATE_HOLE_COMP = HOLE_COMP         # plate ring seat (vs ring OD 65)
+CAP_HOLE_COMP = HOLE_COMP           # cap bore (vs ring OD 65 and washer OD 65)
+WASHER_HOLE_COMP = HOLE_COMP        # washer bearing seat (vs 6908 OD)
+WASHER_CONTOUR_COMP = CONTOUR_COMP  # washer OD (vs cap bore)
+SUN_HOLE_COMP = HOLE_COMP           # sun bore vs motor shaft
+PLANET_HOLE_COMP = 0.05             # planet bore vs bushing / 693 OD (override: light press fit)
+CARRIER_CONTOUR_COMP = -0.15        # carrier output shaft vs bore of the 6908 / bushing (override: slides in)
+CARRIER_HOLE_COMP = 0.05            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
+SLEEVE_CONTOUR_COMP = CONTOUR_COMP  # oilite variant: printed sleeve OD (vs washer seat)
+SLEEVE_HOLE_COMP = HOLE_COMP        # oilite variant: printed sleeve bore vs bronze bushing OD 44
+PIN_SLEEVE_CONTOUR_COMP = -0.1      # bearing variant: pin sleeve OD vs carrier pin hole (override)
+PIN_SLEEVE_HOLE_COMP = 0.2          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
+# Functional clearances (design allowances, not printer compensation):
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
 DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)
@@ -42,18 +50,19 @@ MOTOR_HOLE_PITCH = 31                  # NEMA17 hole grid
 # ---------- Gears ----------
 GEAR_MODULE = 1
 SUN_GEAR_NUM = 16
-SUN_GEAR_IN_DIA_MM = STEPPER_SHAFT_D + DELTA_SUN_BORE
+SUN_GEAR_IN_DIA_MM = STEPPER_SHAFT_D + SUN_HOLE_COMP
 SUN_GEAR_HUB_DIA_MM = 12
 SUN_GEAR_HEIGHT_MM = 10
 SUN_SET_SCREW_TAP_D = M3_D + DELTA_M3_TAP                      # M3 tap drill, radial grub screws
 SUN_SET_SCREW_ANGLES = (0, 90)                 # deg from +x, 2 holes
 PLANET_GEAR_NUM = 20
 PLANET_BORE_NOM = 8                    # = OD of the planet bushing / 693 bearing
-PLANET_GEAR_IN_DIA_MM = PLANET_BORE_NOM + DELTA_PLANET_BORE
+PLANET_GEAR_IN_DIA_MM = PLANET_BORE_NOM + PLANET_HOLE_COMP
 PLANET_GEAR_HEIGHT_MM = 10
 RING_GEAR_NUM = 56
 RING_GEAR_OUT_DIA_MM = 65
-RECESS_D = RING_GEAR_OUT_DIA_MM + DELTA_RING_SEAT   # recess in plate / cap that holds the ring
+RECESS_D = RING_GEAR_OUT_DIA_MM + PLATE_HOLE_COMP   # recess in the plate that holds the ring
+CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the cap (ring + washer)
 RING_GEAR_HEIGHT_MM = 12
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
@@ -92,19 +101,19 @@ OUT_SHAFT_NOM_D = 40                   # bore of the bearing / bushing on the ou
 OUT_SEAT_D = 60                        # nominal OD of the 6908
 OUT_BEARING_H = 12                     # 6908 height
 OUT_SEAT_H = OUT_BEARING_H + DELTA_SEAT_H   # seat height in the cap (= 12 = bronze bushing height)
-SHAFT_CLEAR = -DELTA_OUT_SHAFT
-OUT_SHAFT_D = OUT_SHAFT_NOM_D + DELTA_OUT_SHAFT
+SHAFT_CLEAR = -CARRIER_CONTOUR_COMP
+OUT_SHAFT_D = OUT_SHAFT_NOM_D + CARRIER_CONTOUR_COMP
 CAP_CAVITY_D = CARRIER_DISC_D + DELTA_CAVITY_D   # carrier disc cavity
 CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + DELTA_CAVITY_TOP_Z
-CAP_BORE_D = OUT_SEAT_D + DELTA_CAP_BORE
+CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
 OUT_TOP_Z = CAP_CAVITY_TOP_Z + OUT_SEAT_H   # cap top = carrier shaft top
 SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4
 
 # ---------- Carrier pins (common carrier, hole sized for the 6 mm pin / pin sleeve) ----------
 PIN_PCD_R = 18                         # = centre distance
 CARRIER_PIN_D = 6
-PIN_PRESS = -DELTA_PIN_HOLE
-CARRIER_PIN_HOLE = CARRIER_PIN_D + DELTA_PIN_HOLE
+PIN_PRESS = -CARRIER_HOLE_COMP
+CARRIER_PIN_HOLE = CARRIER_PIN_D + CARRIER_HOLE_COMP
 PIN_HOLE_DEPTH = 4.5
 PIN_END_Z = CARRIER_Z0 + PIN_HOLE_DEPTH
 PIN_L = PIN_END_Z - PLANET_Z0
@@ -148,13 +157,14 @@ CAP_R = P["od"] / 2
 CAP_Z0 = PLATE_WALL_TOP_Z
 CAP_T = OUT_TOP_Z - CAP_Z0
 RECESS_R = RECESS_D / 2
+CAP_RECESS_R = CAP_RECESS_D / 2
 CAV_R = CAP_CAVITY_D / 2
 BORE_CAP_R = CAP_BORE_D / 2
 HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
 # cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
-CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (RECESS_R, OUT_TOP_Z), (RECESS_R, CAP_Z0)]
-WASHER_OD = RING_GEAR_OUT_DIA_MM          # nominal; the cap bore (RECESS_D) carries the gap
+CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (CAP_RECESS_R, OUT_TOP_Z), (CAP_RECESS_R, CAP_Z0)]
+WASHER_OD = RING_GEAR_OUT_DIA_MM + WASHER_CONTOUR_COMP   # nominal 65; the cap bore carries the gap
 WASHER_R = WASHER_OD / 2
 WASHER_Z0 = GEAR_TOP_Z                      # sits on top of the ring
 WASHER_H = OUT_TOP_Z - WASHER_Z0
@@ -194,5 +204,5 @@ def _clean(v):
 # derived sizes print as 15 instead of 15.0 in drawing labels
 for _n in ("SUN_GEAR_IN_DIA_MM", "PLANET_GEAR_IN_DIA_MM", "PLATE_BOSS_TOP_Z", "MOTOR_CSK_D", "MOTOR_CSK_H",
            "MOTOR_THR_D", "CAP_SCREW_TAP_D", "CAP_SCREW_CLEAR_D", "OUT_SEAT_H", "OUT_SHAFT_D", "CAP_CAVITY_D",
-           "CAP_BORE_D", "WASHER_OD", "WASHER_H", "CARRIER_PIN_HOLE", "RECESS_D", "PLATE_BORE_D", "SUN_GEAR_HUB_HEIGHT_MM", "SUN_SET_SCREW_Z", "SUN_GEAR_TOTAL_HEIGHT_MM", "SUN_HUB_Z0", "CAP_SCREW_HEAD_D", "CARRIER_Z0", "GEAR_TOP_Z", "PIN_PRESS", "SUN_SET_SCREW_TAP_D", "SHAFT_CLEAR"):
+           "CAP_BORE_D", "CAP_RECESS_D", "WASHER_OD", "WASHER_H", "CARRIER_PIN_HOLE", "RECESS_D", "PLATE_BORE_D", "SUN_GEAR_HUB_HEIGHT_MM", "SUN_SET_SCREW_Z", "SUN_GEAR_TOTAL_HEIGHT_MM", "SUN_HUB_Z0", "CAP_SCREW_HEAD_D", "CARRIER_Z0", "GEAR_TOP_Z", "PIN_PRESS", "SUN_SET_SCREW_TAP_D", "SHAFT_CLEAR"):
     globals()[_n] = _clean(globals()[_n])

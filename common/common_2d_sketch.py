@@ -249,13 +249,13 @@ def ring_front(s, side=False):
 
 def cap_top(s):
     s.lug_outline(CAP_R)
-    s.circle(0, 0, RECESS_D)
+    s.circle(0, 0, CAP_RECESS_D)
     for k, (x, y) in enumerate(SCREW_XY):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
-        ("6.02", f"Lo tron {DIA}{RECESS_D:g} xuyen suot: chua vanh rang va vong dem nap [6W]", (0, -RECESS_R)),
+        ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} xuyen suot: chua vanh rang va vong dem nap [6W]", (0, -CAP_RECESS_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
     ], 42, 36, 6)
     s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
@@ -277,7 +277,7 @@ def cap_front(s, side=False):
         return
     s.dim((-SECTION_R, CAP_Z0), (SECTION_R, CAP_Z0), (0, CAP_Z0 - 5), "6.07")
     s.dim((-SECTION_R, CAP_Z0), (-SECTION_R, OUT_TOP_Z), (-SECTION_R - 8, 0), "6.08")
-    s.dim((-RECESS_R, OUT_TOP_Z), (RECESS_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6.09", DIA)
+    s.dim((-CAP_RECESS_R, OUT_TOP_Z), (CAP_RECESS_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6.09", DIA)
     s.dim((SCR_R - CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R, OUT_TOP_Z + 9), "6.15", DIA)
     s.dim((SCR_R + CAP_SCREW_HEAD_D / 2, HEAD_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + 12, 0), "6.16")
 
