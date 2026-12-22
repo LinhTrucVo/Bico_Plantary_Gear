@@ -22,16 +22,16 @@ PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "ring", "printable": True},            # Vành răng Ring 56T
     {"part_name": "sun", "printable": True},             # Bánh răng Sun 16T
     {"part_name": "planet", "printable": True},          # Bánh răng Planet 20T
-    {"part_name": "planet_bushing", "printable": False}, # Ống lót đồng planet 8x6x10 (oilite)
-    {"part_name": "pin_6", "printable": False},          # Chốt thép Ø6x15 (oilite)
+    {"part_name": "planet_bushing", "printable": True}, # Ống lót đồng planet 8x6x10 (oilite)
+    {"part_name": "pin_6", "printable": True},          # Chốt thép Ø6x15 (oilite)
     {"part_name": "bearing_693", "printable": False},    # Vòng bi 693 (3x8x4) (bearing)
     {"part_name": "spacer", "printable": True},          # Ống cách giữa 2 bi 693 (bearing)
-    {"part_name": "pin_3", "printable": False},          # Chốt thép Ø3x15 (bearing)
+    {"part_name": "pin_3", "printable": True},          # Chốt thép Ø3x15 (bearing)
     {"part_name": "pin_sleeve", "printable": True},      # Ống lót chốt 3/6x4.5 (bearing)
     {"part_name": "carrier", "printable": True},         # Carrier (giá hành tinh)
     {"part_name": "cap", "printable": True},             # Nắp
     {"part_name": "washer", "printable": True},          # Vòng đệm nắp
-    {"part_name": "bushing_40", "printable": False},     # Ống lót đồng 40x44x12 (oilite)
+    {"part_name": "bushing_40", "printable": True},     # Ống lót đồng 40x44x12 (oilite)
     {"part_name": "sleeve", "printable": True},          # Ống lót nhựa 60/44x12 (oilite)
     {"part_name": "bearing_6908", "printable": False},   # Vòng bi 6908 (40x60x12) (bearing)
     {"part_name": "screw_m3", "printable": False},       # Vít M3x32 giữ nắp
@@ -59,6 +59,9 @@ CARRIER_CONTOUR_COMP = _comp("carrier", -0.15)        # carrier output shaft vs 
 CARRIER_HOLE_COMP = _comp("carrier", 0.05)            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
 SLEEVE_CONTOUR_COMP = _comp("sleeve", CONTOUR_COMP)  # oilite variant: printed sleeve OD (vs washer seat)
 SLEEVE_HOLE_COMP = _comp("sleeve", HOLE_COMP)        # oilite variant: printed sleeve bore vs bronze bushing OD 44
+RING_CONTOUR_COMP = _comp("ring", CONTOUR_COMP)      # ring outer diameter (vs plate / cap bore)
+SPACER_CONTOUR_COMP = _comp("spacer", CONTOUR_COMP) # bearing variant: spacer OD between the 693 inner rings
+SPACER_HOLE_COMP = _comp("spacer", HOLE_COMP)       # bearing variant: spacer bore vs 3 mm pin
 PIN_SLEEVE_CONTOUR_COMP = _comp("pin_sleeve", -0.1)      # bearing variant: pin sleeve OD vs carrier pin hole (override)
 PIN_SLEEVE_HOLE_COMP = _comp("pin_sleeve", 0.2)          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
 # Functional clearances (design allowances, not printer compensation):
@@ -90,7 +93,8 @@ PLANET_BORE_NOM = 8                    # = OD of the planet bushing / 693 bearin
 PLANET_GEAR_IN_DIA_MM = PLANET_BORE_NOM + PLANET_HOLE_COMP
 PLANET_GEAR_HEIGHT_MM = 10
 RING_GEAR_NUM = 56
-RING_GEAR_OUT_DIA_MM = 65
+RING_GEAR_OUT_DIA_MM = 65              # nominal ring OD (mating size)
+RING_OD = RING_GEAR_OUT_DIA_MM + RING_CONTOUR_COMP   # printed ring OD
 RECESS_D = RING_GEAR_OUT_DIA_MM + PLATE_HOLE_COMP   # recess in the plate that holds the ring
 CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the cap (ring + washer)
 RING_GEAR_HEIGHT_MM = 12
@@ -214,7 +218,7 @@ HOLE_XY = [(round(x, 6), round(y, 6)) for x, y in HOLE_XY]
 PL_X = a * math.cos(math.radians(30))
 PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
               (BOSS_R, BT), (BORE_R, BT)]
-RING_OUT_R = RING_GEAR_OUT_DIA_MM / 2
+RING_OUT_R = RING_OD / 2
 RING_HALF = [(m * (zr - 2) / 2, FL), (RING_OUT_R, FL), (RING_OUT_R, GEAR_TOP_Z), (m * (zr - 2) / 2, GEAR_TOP_Z)]
 CARRIER_HALF = [(0, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_DISC_TOP_Z),
                 (SHAFT_R, CARRIER_DISC_TOP_Z), (SHAFT_R, OUT_TOP_Z), (0, OUT_TOP_Z)]

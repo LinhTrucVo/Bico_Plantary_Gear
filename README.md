@@ -65,6 +65,8 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `CARRIER_CONTOUR_COMP` | Carrier (trục ra Ø40) | −0.15 (override) | Trục ra Ø40 lắp vào bạc / vòng bi Ø40 (biên ngoài in to ra) | Chặt: −0.2. Rơ: −0.1 |
 | `CARRIER_HOLE_COMP` | Carrier (lỗ chốt) | +0.05 (override) | Lỗ carrier Ø6 ép chốt thép Ø6 (lỗ co lại → ép chặt) | Không vào: +0.1 |
 | `SLEEVE_CONTOUR_COMP` / `SLEEVE_HOLE_COMP` | Ống nhựa ngoài (bản oilite) | = `CONTOUR_COMP` / = `HOLE_COMP` | OD Ø60 danh nghĩa; lỗ Ø44.15 so với bạc đồng Ø44 | – |
+| `RING_CONTOUR_COMP` | Ring (OD Ø65) | = `CONTOUR_COMP` | OD ring Ø65 danh nghĩa, khe nằm ở lỗ plate/nắp | – |
+| `SPACER_CONTOUR_COMP` / `SPACER_HOLE_COMP` | Ống cách 693 (bản bearing) | = `CONTOUR_COMP` / = `HOLE_COMP` | OD Ø5; lỗ Ø3.15 cho chốt Ø3 | – |
 | `PIN_SLEEVE_CONTOUR_COMP` | Ống lót chốt (bản bearing) | −0.1 (override) | OD ống lót vào lỗ carrier | Chặt: −0.15 |
 | `PIN_SLEEVE_HOLE_COMP` | Ống lót chốt (bản bearing) | +0.2 (override) | Lỗ cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
 | *Khe chức năng* | | | Các `DELTA_*` bên dưới là khe thiết kế, không phải bù máy in | |

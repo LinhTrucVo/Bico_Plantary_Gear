@@ -195,7 +195,7 @@ def build_gears():
     save(doc, b, COMMON + "planet_20T.FCStd", "Planet")
     doc, b, xy = new_body("Ring", "Ring gear 56T")
     sk = sketch(b, xy, "RingOuter")
-    circ(sk, 0, 0, RING_GEAR_OUT_DIA_MM)
+    circ(sk, 0, 0, RING_OD)
     feat(b, "Pad", "RingPad", sk, RING_GEAR_HEIGHT_MM)
     sk = sketch(b, xy, "RingGearCut", RING_GEAR_HEIGHT_MM)
     for g in gear_wire(RING_GEAR_NUM, internal=True):
@@ -276,7 +276,7 @@ tube("PlanetBushing", "Bushing 8x6x10", OIL + "bushing_8x6x10.FCStd", PLANET_BUS
 tube("Pin6", "Pin 6", OIL + f"pin_6x{PIN_L:g}.FCStd", PIN_OIL_D, 0, PIN_L)
 tube("Bearing6908", "Bearing 6908", BRG + "bearing_6908.FCStd", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H)
 tube("Bearing693", "Bearing 693", BRG + "bearing_693.FCStd", PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H)
-tube("Spacer", "Spacer 3/5x2", BRG + "spacer_5x3x2.FCStd", PLANET_SPACER_OD, PLANET_BRG_ID, PLANET_SPACER_H)
+tube("Spacer", "Spacer 3/5x2", BRG + "spacer_5x3x2.FCStd", PLANET_SPACER_OD, PLANET_SPACER_ID, PLANET_SPACER_H)
 tube("Pin3", "Pin 3", BRG + f"pin_3x{PIN_L:g}.FCStd", PIN_BRG_D, 0, PIN_L)
 tube("PinSleeve", "Pin sleeve 3/6x4.5", BRG + "pin_sleeve_3x6x4.5.FCStd", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H)
 print("BASE_Z", BASE_Z, "PIN_L", PIN_L, "OUT_TOP_Z", OUT_TOP_Z)

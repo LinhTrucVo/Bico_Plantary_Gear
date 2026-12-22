@@ -226,17 +226,17 @@ def planet_front(s, side=False):
     s.note("3.08", "Khe 0.5 mm voi carrier, 1 mm voi tam de", (ra, W), (14, 20))
 
 def ring_top(s):
-    s.circle(0, 0, RING_GEAR_OUT_DIA_MM, pos=True)
+    s.circle(0, 0, RING_OD, pos=True)
     s.gear(zr, internal=True)
     s.notes([
-        ("4.01", f"Vanh ring ngoai {DIA}{RING_GEAR_OUT_DIA_MM} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
+        ("4.01", f"Vanh ring ngoai {DIA}{RING_OD:g} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
         ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
         ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
     ], 42, 34, 6)
     s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -40), "4.04", DIA)
 
 def ring_front(s, side=False):
-    s.rect(-RING_OUT_R, 0, RING_GEAR_OUT_DIA_MM, RING_GEAR_HEIGHT_MM)
+    s.rect(-RING_OUT_R, 0, RING_OD, RING_GEAR_HEIGHT_MM)
     s.vlines([-m * zr / 2, m * zr / 2], 0, RING_GEAR_HEIGHT_MM)
     if side:
         return

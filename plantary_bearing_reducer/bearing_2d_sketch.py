@@ -24,7 +24,7 @@ text(bg, ["BIEN THE BEARING - chi co trong plantary_bearing_reducer",
 tube_part("B1", "Bearing6908", "Vong bi 6908 (40x60x12, x1)", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H, 1,
           "Vong bi 6908", 18.5)
 tube_part("B2", "Bearing693", "Vong bi 693 (3x8x4, x6)", PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H, 6, "Vong bi 693", 19.5)
-tube_part("B3", "Spacer", "Ong cach giua 2 bi 693 (3/5 x 2, x3)", PLANET_SPACER_OD, PLANET_BRG_ID, PLANET_SPACER_H, 3,
+tube_part("B3", "Spacer", "Ong cach giua 2 bi 693 (3/5 x 2, x3)", PLANET_SPACER_OD, PLANET_SPACER_ID, PLANET_SPACER_H, 3,
           "Ong cach", 20.5)
 pin_part("B4", "Pin3", "Chot thep 3x15 (bearing, x3)", PIN_BRG_D, 3, 21.5, CARRIER_PIN_HOLE,
          f"Chot thep {DIA}{PIN_BRG_D} x {PIN_L:g}; dau tren nam trong ong lot B5, cung mat voi dau chot oilite")
