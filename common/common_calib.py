@@ -64,7 +64,17 @@ SPACER_CONTOUR_COMP = _comp("spacer", CONTOUR_COMP) # bearing variant: spacer OD
 SPACER_HOLE_COMP = _comp("spacer", HOLE_COMP)       # bearing variant: spacer bore vs 3 mm pin
 PIN_SLEEVE_CONTOUR_COMP = _comp("pin_sleeve", -0.1)      # bearing variant: pin sleeve OD vs carrier pin hole (override)
 PIN_SLEEVE_HOLE_COMP = _comp("pin_sleeve", 0.2)          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
-# Functional clearances (design allowances, not printer compensation):
+# Bought parts are exact (compensation 0) unless marked printable; then they follow the same global defaults.
+BUSHING_40_CONTOUR_COMP = _comp("bushing_40", CONTOUR_COMP)      # oilite variant: bushing 40x44x12 OD
+BUSHING_40_HOLE_COMP = _comp("bushing_40", HOLE_COMP)            # ... and bore
+PLANET_BUSHING_CONTOUR_COMP = _comp("planet_bushing", CONTOUR_COMP)  # oilite variant: bushing 8x6x10 OD
+PLANET_BUSHING_HOLE_COMP = _comp("planet_bushing", HOLE_COMP)        # ... and bore
+PIN_6_CONTOUR_COMP = _comp("pin_6", CONTOUR_COMP)                # oilite variant: pin 6 diameter
+BEARING_693_CONTOUR_COMP = _comp("bearing_693", CONTOUR_COMP)    # bearing variant: 693 OD
+BEARING_693_HOLE_COMP = _comp("bearing_693", HOLE_COMP)          # ... and bore
+PIN_3_CONTOUR_COMP = _comp("pin_3", CONTOUR_COMP)                # bearing variant: pin 3 diameter
+BEARING_6908_CONTOUR_COMP = _comp("bearing_6908", CONTOUR_COMP)  # bearing variant: 6908 OD
+BEARING_6908_HOLE_COMP = _comp("bearing_6908", HOLE_COMP)        # ... and bore# Functional clearances (design allowances, not printer compensation):
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
 DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)

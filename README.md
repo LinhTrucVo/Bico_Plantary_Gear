@@ -67,6 +67,7 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `SLEEVE_CONTOUR_COMP` / `SLEEVE_HOLE_COMP` | Ống nhựa ngoài (bản oilite) | = `CONTOUR_COMP` / = `HOLE_COMP` | OD Ø60 danh nghĩa; lỗ Ø44.15 so với bạc đồng Ø44 | – |
 | `RING_CONTOUR_COMP` | Ring (OD Ø65) | = `CONTOUR_COMP` | OD ring Ø65 danh nghĩa, khe nằm ở lỗ plate/nắp | – |
 | `SPACER_CONTOUR_COMP` / `SPACER_HOLE_COMP` | Ống cách 693 (bản bearing) | = `CONTOUR_COMP` / = `HOLE_COMP` | OD Ø5; lỗ Ø3.15 cho chốt Ø3 | – |
+| `<PART>_CONTOUR_COMP` / `<PART>_HOLE_COMP` | Chi tiết mua sẵn: `BUSHING_40`, `PLANET_BUSHING`, `PIN_6`, `PIN_3`, `BEARING_693`, `BEARING_6908` | = mặc định nếu `printable = True`, ngược lại 0 | Chi tiết mua sẵn đúng kích thước danh nghĩa; nếu đánh dấu in được thì nhận bù như mọi chi tiết in | – |
 | `PIN_SLEEVE_CONTOUR_COMP` | Ống lót chốt (bản bearing) | −0.1 (override) | OD ống lót vào lỗ carrier | Chặt: −0.15 |
 | `PIN_SLEEVE_HOLE_COMP` | Ống lót chốt (bản bearing) | +0.2 (override) | Lỗ cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
 | *Khe chức năng* | | | Các `DELTA_*` bên dưới là khe thiết kế, không phải bù máy in | |
