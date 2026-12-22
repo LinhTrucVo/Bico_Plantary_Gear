@@ -19,7 +19,7 @@ from oilite_calib import *
 from bearing_calib import *
 D = ROOT + ("plantary_oilite_reducer/" if VARIANT == "oilite" else "plantary_bearing_reducer/")
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "carrier.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd"}
 GAP = 30.0
 A = PIN_PCD_R
 ANG = [90, 210, 330]
@@ -84,9 +84,10 @@ else:
              "B1 Bearing 6908", "6 Cap", "Screws M3x32 x4"]
     zl = [-20, 2.5, 10, 9, 8, 10, 14, 16, 19, 29, 26, 40]
 last = max(it[4] for it in mid if it[4] != "top") + 1
-mid = [it[:4] + (last + 1,) + it[5:] if it[4] == "top" else it for it in mid]
-items = common_lo + mid + [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), CAP_Z0, last, None)]
-SCREW_K = last + 2
+mid = [it[:4] + (last + 2,) + it[5:] if it[4] == "top" else it for it in mid]
+items = common_lo + mid + [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), CAP_Z0, last, None),
+                           ("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), WASHER_Z0, last + 1, None)]
+SCREW_K = last + 3
 names, zl = names, zl
 for label, fn, col, z0, k, pos in items:
     sh = load(fn)

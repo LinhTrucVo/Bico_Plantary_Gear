@@ -24,6 +24,7 @@ DELTA_CAP_BORE = 0.1                # cap bore vs 6908 OD (light press)
 DELTA_SLEEVE_OD = -0.15             # printed outer sleeve OD vs nominal seat (oilite variant)
 DELTA_SLEEVE_BUSH = 0.0             # printed sleeve ID vs bronze bushing OD (bushing OD 44 is pressed in)
 DELTA_RING_SEAT = 0.25              # plate / cap recess diameter vs ring OD (65)
+DELTA_WASHER_OD = -0.15            # cap washer OD vs cap bore (slides in)
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
 DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)
@@ -152,8 +153,14 @@ CAV_R = CAP_CAVITY_D / 2
 BORE_CAP_R = CAP_BORE_D / 2
 HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
-CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, CAP_CAVITY_TOP_Z),
-            (CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, GEAR_TOP_Z), (RECESS_R, GEAR_TOP_Z), (RECESS_R, CAP_Z0)]
+# cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
+CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (RECESS_R, OUT_TOP_Z), (RECESS_R, CAP_Z0)]
+WASHER_OD = RECESS_D + DELTA_WASHER_OD
+WASHER_R = WASHER_OD / 2
+WASHER_Z0 = GEAR_TOP_Z                      # sits on top of the ring
+WASHER_H = OUT_TOP_Z - WASHER_Z0
+WASHER_HALF = [(BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, CAP_CAVITY_TOP_Z), (CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, GEAR_TOP_Z),
+               (WASHER_R, GEAR_TOP_Z), (WASHER_R, OUT_TOP_Z)]
 SCREW_XY = [(SCR_R * math.cos(math.radians(90 * k)), SCR_R * math.sin(math.radians(90 * k))) for k in range(CAP_SCREW_N)]
 SCREW_XY = [(round(x, 6), round(y, 6)) for x, y in SCREW_XY]
 
@@ -188,5 +195,5 @@ def _clean(v):
 # derived sizes print as 15 instead of 15.0 in drawing labels
 for _n in ("SUN_GEAR_IN_DIA_MM", "PLANET_GEAR_IN_DIA_MM", "PLATE_BOSS_TOP_Z", "MOTOR_CSK_D", "MOTOR_CSK_H",
            "MOTOR_THR_D", "CAP_SCREW_TAP_D", "CAP_SCREW_CLEAR_D", "OUT_SEAT_H", "OUT_SHAFT_D", "CAP_CAVITY_D",
-           "CAP_BORE_D", "CARRIER_PIN_HOLE", "RECESS_D", "PLATE_BORE_D", "SUN_GEAR_HUB_HEIGHT_MM", "SUN_SET_SCREW_Z", "SUN_GEAR_TOTAL_HEIGHT_MM", "SUN_HUB_Z0", "CAP_SCREW_HEAD_D", "CARRIER_Z0", "GEAR_TOP_Z", "PIN_PRESS", "SUN_SET_SCREW_TAP_D", "SHAFT_CLEAR"):
+           "CAP_BORE_D", "WASHER_OD", "WASHER_H", "CARRIER_PIN_HOLE", "RECESS_D", "PLATE_BORE_D", "SUN_GEAR_HUB_HEIGHT_MM", "SUN_SET_SCREW_Z", "SUN_GEAR_TOTAL_HEIGHT_MM", "SUN_HUB_Z0", "CAP_SCREW_HEAD_D", "CARRIER_Z0", "GEAR_TOP_Z", "PIN_PRESS", "SUN_SET_SCREW_TAP_D", "SHAFT_CLEAR"):
     globals()[_n] = _clean(globals()[_n])

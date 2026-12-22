@@ -20,7 +20,7 @@ COMMON = ROOT + "common/"
 GAP = 30.0
 ANG = [90, 210, 330]
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "carrier.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd"}
 
 
 def _import_calibs():
@@ -65,10 +65,11 @@ def part_table(variant, c):
             ("B1 Bearing 6908", "bearing_6908.FCStd", (0.55, 0.65, 0.8), c["OUT_Z0"], "top", None),
         ]
     last = max(i[4] for i in mid if i[4] != "top") + 1
-    cap = [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), c["CAP_Z0"], last, None)]
+    cap = [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), c["CAP_Z0"], last, None),
+           ("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), c["WASHER_Z0"], last + 1, None)]
     # bearing / bushing / sleeve are pressed in from the top, so they sit above the cap when exploded
-    mid = [i[:4] + (last + 1,) + i[5:] if i[4] == "top" else i for i in mid]
-    return lo + mid + cap, last + 2
+    mid = [i[:4] + (last + 2,) + i[5:] if i[4] == "top" else i for i in mid]
+    return lo + mid + cap, last + 3
 
 
 def build(variant):

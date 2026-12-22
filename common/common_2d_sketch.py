@@ -249,17 +249,13 @@ def ring_front(s, side=False):
 
 def cap_top(s):
     s.lug_outline(CAP_R)
-    s.circle(0, 0, CAP_BORE_D)
-    s.circle(0, 0, CAP_CAVITY_D, hidden=True)
-    s.circle(0, 0, RECESS_D, hidden=True)
+    s.circle(0, 0, RECESS_D)
     for k, (x, y) in enumerate(SCREW_XY):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
-        ("6.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
-        ("6.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
-        ("6.04", f"Hoc {DIA}{RECESS_D:g} sau 6 nuot dau vanh rang (net khuat)", (-24, -24)),
+        ("6.02", f"Lo tron {DIA}{RECESS_D:g} xuyen suot: chua vanh rang va vong dem nap [6W]", (0, -RECESS_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
     ], 42, 36, 6)
     s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
@@ -281,14 +277,34 @@ def cap_front(s, side=False):
         return
     s.dim((-SECTION_R, CAP_Z0), (SECTION_R, CAP_Z0), (0, CAP_Z0 - 5), "6.07")
     s.dim((-SECTION_R, CAP_Z0), (-SECTION_R, OUT_TOP_Z), (-SECTION_R - 8, 0), "6.08")
-    s.dim((-BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6.09", DIA)
-    s.dim((-CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, CAP_CAVITY_TOP_Z), (0, CAP_CAVITY_TOP_Z - 3), "6.10", DIA)
-    s.dim((-RECESS_R, GEAR_TOP_Z), (RECESS_R, GEAR_TOP_Z), (0, GEAR_TOP_Z + 2), "6.11", DIA)
-    s.dim((SECTION_R, CAP_Z0), (SECTION_R, GEAR_TOP_Z), (SECTION_R + 6, 0), "6.12")
-    s.dim((SECTION_R, GEAR_TOP_Z), (SECTION_R, CAP_CAVITY_TOP_Z), (SECTION_R + 12, 0), "6.13")
-    s.dim((SECTION_R, CAP_CAVITY_TOP_Z), (SECTION_R, OUT_TOP_Z), (SECTION_R + 18, 0), "6.14")
+    s.dim((-RECESS_R, OUT_TOP_Z), (RECESS_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6.09", DIA)
     s.dim((SCR_R - CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R, OUT_TOP_Z + 9), "6.15", DIA)
     s.dim((SCR_R + CAP_SCREW_HEAD_D / 2, HEAD_Z), (SCR_R + CAP_SCREW_HEAD_D / 2, OUT_TOP_Z), (SCR_R + 12, 0), "6.16")
+
+
+def washer_top(s):
+    s.circle(0, 0, WASHER_OD)
+    s.circle(0, 0, CAP_BORE_D)
+    s.circle(0, 0, CAP_CAVITY_D, hidden=True)
+    s.notes([
+        ("6W.01", f"Vong dem nap {DIA}{WASHER_OD:g} x {WASHER_H:g}, in PETG, SL 1, long vao nap [6] tu duoi len, nam tren vanh rang", (WASHER_R, WASHER_R)),
+        ("6W.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
+        ("6W.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
+    ], 42, 36, 6)
+
+
+def washer_front(s, side=False):
+    """Axial section (solid) of the cap washer."""
+    for sg in (1, -1):
+        poly(s, [(sg * x, y) for x, y in WASHER_HALF])
+    if side:
+        return
+    s.dim((-WASHER_R, WASHER_Z0), (WASHER_R, WASHER_Z0), (0, WASHER_Z0 - 5), "6W.04", DIA)
+    s.dim((-WASHER_R, WASHER_Z0), (-WASHER_R, OUT_TOP_Z), (-WASHER_R - 8, 0), "6W.05")
+    s.dim((-BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, OUT_TOP_Z), (0, OUT_TOP_Z + 5), "6W.06", DIA)
+    s.dim((-CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, CAP_CAVITY_TOP_Z), (0, CAP_CAVITY_TOP_Z - 3), "6W.07", DIA)
+    s.dim((WASHER_R, WASHER_Z0), (WASHER_R, CAP_CAVITY_TOP_Z), (WASHER_R + 6, 0), "6W.08")
+    s.dim((WASHER_R, CAP_CAVITY_TOP_Z), (WASHER_R, OUT_TOP_Z), (WASHER_R + 12, 0), "6W.09")
 
 
 def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
@@ -347,6 +363,7 @@ part(2, "Sun", "Banh rang Sun 16T (lo tron)", sun_front, sun_top, lambda s: sun_
 part(3, "Planet", "Banh rang Planet 20T x3 (lo 8)", planet_front, planet_top, lambda s: planet_front(s, True), col=4)
 part(5, "Carrier", "Carrier (dung chung, lo chot 5.9)", carrier_front, carrier_top, lambda s: carrier_front(s, True), col=7)
 part(6, "HousingCap", "Nap (dung chung)", cap_front, cap_top, lambda s: cap_front(s, True), col=8)
+part("6W", "CapWasher", "Vong dem nap (dung chung)", washer_front, washer_top, lambda s: washer_front(s, True), col=6)
 
 # ---------- 12. NEMA 17 motor (symbolic) ----------
 def motor_top(s):

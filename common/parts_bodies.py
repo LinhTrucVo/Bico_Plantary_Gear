@@ -32,7 +32,7 @@ TOPHOLES = [(SHAFT_HOLE_PCD / 2 * math.cos(math.radians(90 * k)),
              SHAFT_HOLE_PCD / 2 * math.sin(math.radians(90 * k))) for k in range(SHAFT_HOLE_N)]
 PINS = [(PIN_PCD_R * math.cos(math.radians(g)), PIN_PCD_R * math.sin(math.radians(g))) for g in (90, 210, 330)]
 BASE_Z = {"motor": 0, "plate": 0, "ring": PLATE_FLOOR_T, "sun": SUN_HUB_Z0, "planet": PLANET_Z0,
-          "carrier": CARRIER_Z0, "cap": CAP_Z0, "out": CAP_CAVITY_TOP_Z}
+          "carrier": CARRIER_Z0, "cap": CAP_Z0, "washer": GEAR_TOP_Z, "out": CAP_CAVITY_TOP_Z}
 
 
 def gear_wire(z, internal=False):
@@ -214,13 +214,9 @@ def build_cap():
     for x, y in SCREWS:
         circ(sk, x, y, LUG_D)
     feat(b, "Pad", "CapLugPad", sk, CAP_T)
-    z1 = GEAR_TOP_Z - CAP_Z0
-    z2 = CAP_CAVITY_TOP_Z - CAP_Z0
-    for name, z, d, h in (("Recess", 0, RECESS_D, z1), ("Cavity", z1, CAP_CAVITY_D, z2 - z1),
-                          ("OutputSeat", z2, CAP_BORE_D, CAP_T - z2)):
-        sk = sketch(b, xy, name, z)
-        circ(sk, 0, 0, d)
-        feat(b, "Pocket", name + "F", sk, h, up=True)
+    sk = sketch(b, xy, "Bore")
+    circ(sk, 0, 0, RECESS_D)
+    feat(b, "Pocket", "BoreF", sk, CAP_T, up=True)
     sk = sketch(b, xy, "ScrewClearance", CAP_T)
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_CLEAR_D)
@@ -230,6 +226,22 @@ def build_cap():
         circ(sk, x, y, CAP_SCREW_HEAD_D)
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
+
+
+# ---------- Cap washer: ring stop + carrier cavity + bearing seat ----------
+def build_washer():
+    doc, b, xy = new_body("CapWasher", "Cap washer")
+    sk = sketch(b, xy, "Disc")
+    circ(sk, 0, 0, WASHER_OD)
+    feat(b, "Pad", "DiscPad", sk, WASHER_H)
+    z2 = CAP_CAVITY_TOP_Z - WASHER_Z0
+    sk = sketch(b, xy, "Cavity")
+    circ(sk, 0, 0, CAP_CAVITY_D)
+    feat(b, "Pocket", "CavityF", sk, z2, up=True)
+    sk = sketch(b, xy, "Seat", z2)
+    circ(sk, 0, 0, CAP_BORE_D)
+    feat(b, "Pocket", "SeatF", sk, WASHER_H - z2, up=True)
+    save(doc, b, COMMON + "cap_washer.FCStd", "Cap washer")
 
 
 # ---------- Carrier (per variant pin-hole diameter) ----------
@@ -256,6 +268,7 @@ build_motor()
 build_plate()
 build_gears()
 build_cap()
+build_washer()
 build_carrier(COMMON + "carrier.FCStd", PIN_OIL_D)
 tube("OutBushing", "Bushing 40x44x12", OIL + "bushing_40x44x12.FCStd", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H)
 tube("OutSleeve", "Printed sleeve 60/44x12", OIL + "sleeve_60x44x12.FCStd", SLEEVE_OD, SLEEVE_ID, SLEEVE_H)
