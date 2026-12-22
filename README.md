@@ -43,6 +43,13 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 
 ## 3. Bảng bù (compensation) và delta
 
+**Quy tắc bù (compensation):**
+
+1. Kích thước danh nghĩa là kích thước lắp thật của chi tiết đối tác (trục Ø5, vòng bi Ø60, ring Ø65…).
+2. `HOLE_COMP` cộng vào đường kính lỗ, `CONTOUR_COMP` cộng vào đường kính biên ngoài, giống compensation trong slicer. Mặc định toàn cục `HOLE_COMP = 0.15`, `CONTOUR_COMP = 0`; từng chi tiết có thể ghi đè bằng `<PART>_HOLE_COMP` / `<PART>_CONTOUR_COMP`.
+3. Mối ghép tĩnh (plate–ring, cap–ring, cap–đệm, đệm–vòng bi, ống nhựa–bạc đồng): khe chỉ 0.15 mm và nằm ở **mặt trong của chi tiết bên ngoài**; chi tiết bên trong giữ nguyên danh nghĩa. Khe thực = `HOLE_COMP` của chi tiết ngoài − `CONTOUR_COMP` của chi tiết trong.
+4. Mối ghép chuyển động hoặc ép (planet, carrier, ống lót chốt) dùng giá trị override riêng.
+5. Chi tiết không in (`printable = False` trong `PRINT_PARTS`, ví dụ planet kim loại) có mọi compensation = 0, đúng kích thước danh nghĩa.
 Mô hình máy: lỗ in ra **nhỏ hơn 0.10–0.15 mm**, mặt ngoài **lớn hơn 0–0.10 mm**, chiều Z theo bội số 0.2.
 Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng `HOLE_COMP` / `CONTOUR_COMP` mặc định, trừ khi có override riêng.
 
