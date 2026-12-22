@@ -14,23 +14,43 @@ DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0
 DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
 DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
 DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
+# Which parts are 3D printed.  A part with printable = False is a bought / machined part at exact size,
+# so all its compensation is 0 (e.g. set planet to False for a metal planet gear).
+PRINT_PARTS = [
+    {"part_name": "plate", "printable": True},
+    {"part_name": "cap", "printable": True},
+    {"part_name": "washer", "printable": True},
+    {"part_name": "sun", "printable": True},
+    {"part_name": "planet", "printable": True},
+    {"part_name": "carrier", "printable": True},
+    {"part_name": "sleeve", "printable": True},       # oilite variant
+    {"part_name": "pin_sleeve", "printable": True},   # bearing variant
+]
+
+
+def _comp(part_name, value):
+    for d in PRINT_PARTS:
+        if d["part_name"] == part_name:
+            return value if d["printable"] else 0.0
+    raise KeyError(part_name)
+
 # Slicer-style compensation: HOLE_COMP is added to every hole diameter, CONTOUR_COMP to every outer diameter.
 # Nominal sizes are the real mating sizes (shaft 5, bearing 60, ring 65...), so for a static fit the gap is
 # (hole part HOLE_COMP) - (contour part CONTOUR_COMP).  Each part takes the global default unless overridden.
 HOLE_COMP = 0.15                    # default hole compensation (static gap goes on the inner face of the OUTER part)
 CONTOUR_COMP = 0.0                  # default contour compensation
-PLATE_HOLE_COMP = HOLE_COMP         # plate ring seat (vs ring OD 65)
-CAP_HOLE_COMP = HOLE_COMP           # cap bore (vs ring OD 65 and washer OD 65)
-WASHER_HOLE_COMP = HOLE_COMP        # washer bearing seat (vs 6908 OD)
-WASHER_CONTOUR_COMP = CONTOUR_COMP  # washer OD (vs cap bore)
-SUN_HOLE_COMP = HOLE_COMP           # sun bore vs motor shaft
-PLANET_HOLE_COMP = 0.05             # planet bore vs bushing / 693 OD (override: light press fit)
-CARRIER_CONTOUR_COMP = -0.15        # carrier output shaft vs bore of the 6908 / bushing (override: slides in)
-CARRIER_HOLE_COMP = 0.05            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
-SLEEVE_CONTOUR_COMP = CONTOUR_COMP  # oilite variant: printed sleeve OD (vs washer seat)
-SLEEVE_HOLE_COMP = HOLE_COMP        # oilite variant: printed sleeve bore vs bronze bushing OD 44
-PIN_SLEEVE_CONTOUR_COMP = -0.1      # bearing variant: pin sleeve OD vs carrier pin hole (override)
-PIN_SLEEVE_HOLE_COMP = 0.2          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
+PLATE_HOLE_COMP = _comp("plate", HOLE_COMP)         # plate ring seat (vs ring OD 65)
+CAP_HOLE_COMP = _comp("cap", HOLE_COMP)           # cap bore (vs ring OD 65 and washer OD 65)
+WASHER_HOLE_COMP = _comp("washer", HOLE_COMP)        # washer bearing seat (vs 6908 OD)
+WASHER_CONTOUR_COMP = _comp("washer", CONTOUR_COMP)  # washer OD (vs cap bore)
+SUN_HOLE_COMP = _comp("sun", HOLE_COMP)           # sun bore vs motor shaft
+PLANET_HOLE_COMP = _comp("planet", 0.05)             # planet bore vs bushing / 693 OD (override: light press fit)
+CARRIER_CONTOUR_COMP = _comp("carrier", -0.15)        # carrier output shaft vs bore of the 6908 / bushing (override: slides in)
+CARRIER_HOLE_COMP = _comp("carrier", 0.05)            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
+SLEEVE_CONTOUR_COMP = _comp("sleeve", CONTOUR_COMP)  # oilite variant: printed sleeve OD (vs washer seat)
+SLEEVE_HOLE_COMP = _comp("sleeve", HOLE_COMP)        # oilite variant: printed sleeve bore vs bronze bushing OD 44
+PIN_SLEEVE_CONTOUR_COMP = _comp("pin_sleeve", -0.1)      # bearing variant: pin sleeve OD vs carrier pin hole (override)
+PIN_SLEEVE_HOLE_COMP = _comp("pin_sleeve", 0.2)          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
 # Functional clearances (design allowances, not printer compensation):
 DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
 DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)

@@ -74,6 +74,8 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `DELTA_CAP_HEAD_D` | N?p (l? ch?m ??u v?t) | +0.2 | Lỗ chìm đầu vít nắp Ø5.2 | – |
 | `DELTA_MOTOR_CSK` | T?m ?? (l? ch?m v?t motor) | 0 | Lỗ chìm vít motor Ø5.6×3.1 là mức tối đa theo yêu cầu | – |
 
+Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `DELTA_TOOTH` (backlash) không đổi.
+
 Quy tắc chỉnh: đổi **một** delta, chạy `build_enviroment\build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
 
 ## 4. Giả định cần kiểm tra
