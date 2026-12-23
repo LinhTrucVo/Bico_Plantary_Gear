@@ -173,6 +173,16 @@ def build_plate():
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
 
+# ---------- M3 hex nut (vertex on +x; thread drawn as a plain hole) ----------
+def build_nut():
+    doc, b, xy = new_body("NutM3", "M3 hex nut")
+    sk = sketch(b, xy, "Hex")
+    hexagon(sk, 0, 0, NUT_AF, 0)
+    circ(sk, 0, 0, NUT_BORE_D)
+    feat(b, "Pad", "HexPad", sk, NUT_M3_H)
+    save(doc, b, COMMON + "nut_m3.FCStd", "M3 nut")
+
+
 # ---------- Gears ----------
 def build_gears():
     for name, round_bore in (("sun_16T", True),):
@@ -279,6 +289,7 @@ def build_carrier(path, pin_d):
 
 build_motor()
 build_plate()
+build_nut()
 build_gears()
 build_cap()
 build_washer()

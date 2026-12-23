@@ -62,7 +62,7 @@ def plate_top(s):
         ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} cho go dinh tam motor {DIA}{MOTOR_PILOT_D}", (8.13, 8.13)),
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
-        ("1.30", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
+        ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
         ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3x35 + dai oc)", (SCR_R, 1.4)),
     ], 42, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
@@ -409,6 +409,32 @@ def motor_front(s, side=False):
 
 part(12, "Motor", "Motor NEMA17 42x40 (tuong duong)", motor_front, motor_top, lambda s: motor_front(s, True),
      "Chi la khoi tuong duong de bo tri, khong co cuon day/ranh/day dien", col=9)
+
+
+def nut_top(s):
+    a, b = NUT_AC / 2, NUT_AF / 2
+    poly(s, [(a, 0), (a / 2, b), (-a / 2, b), (-a, 0), (-a / 2, -b), (a / 2, -b)])
+    s.circle(0, 0, NUT_BORE_D)
+    s.notes([
+        ("13.01", f"Dai oc luc giac M3: {NUT_AF:g} (hai canh) x {NUT_M3_H:g} day, SL 4, hang mua san", (a, 0)),
+        ("13.02", f"Lo ren {DIA}{NUT_BORE_D:g}", (NUT_BORE_D / 2, 0)),
+    ], 8, 10, 5)
+    s.dim((a / 2, -b), (a / 2, b), (a + 4, 0), "13.03")
+    s.dim((-a, 0), (a, 0), (0, -b - 4), "13.04")
+
+
+def nut_front(s, side=False):
+    w = NUT_AF if side else NUT_AC
+    s.rect(-w / 2, 0, w, NUT_M3_H)
+    s.dashed(-NUT_BORE_D / 2, 0, -NUT_BORE_D / 2, NUT_M3_H, 1.0, 0.6)
+    s.dashed(NUT_BORE_D / 2, 0, NUT_BORE_D / 2, NUT_M3_H, 1.0, 0.6)
+    if side:
+        return
+    s.dim((-w / 2, 0), (w / 2, 0), (0, -4), "13.05")
+    s.dim((w / 2, 0), (w / 2, NUT_M3_H), (w / 2 + 4, 0), "13.06")
+
+
+part(13, "NutM3", "Dai oc M3 (x4, duoi tai tam de)", nut_front, nut_top, lambda s: nut_front(s, True), col=10)
 
 
 finish(doc, COMMON + r"\common_2d_sketch.FCStd")

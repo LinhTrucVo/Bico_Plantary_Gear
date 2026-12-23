@@ -19,6 +19,7 @@ DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (
 PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "motor", "printable": False},          # Motor NEMA17 42x40
     {"part_name": "plate", "printable": True},           # Tấm đế motor
+    {"part_name": "nut_m3", "printable": False},         # Đai ốc M3 (đáy tấm đế)
     {"part_name": "ring", "printable": True},            # Vành răng Ring 56T
     {"part_name": "sun", "printable": True},             # Bánh răng Sun 16T
     {"part_name": "planet", "printable": True},          # Bánh răng Planet 20T
@@ -131,6 +132,9 @@ CAP_SCREW_TAP_DEPTH = 8
 CAP_SCREW_CLEAR_D = M3_D + DELTA_M3_CLEAR                # clearance hole in the cap
 NUT_POCKET_AF = NUT_M3_AF + PLATE_HOLE_COMP         # hex pocket under each plate lug (across flats)
 NUT_POCKET_H = NUT_M3_H + DELTA_NUT_POCKET_Z
+NUT_AF = NUT_M3_AF + _comp("nut_m3", CONTOUR_COMP)      # the nut itself (bought: exact unless marked printable)
+NUT_AC = NUT_AF * 2 / 3 ** 0.5                            # across corners
+NUT_BORE_D = M3_D + _comp("nut_m3", HOLE_COMP)
 CAP_SCREW_HEAD_D, CAP_SCREW_HEAD_H = 5.0 + DELTA_CAP_HEAD_D, 3.1
 
 # ---------- Stack-up ----------

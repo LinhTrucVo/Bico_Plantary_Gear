@@ -19,7 +19,7 @@ from oilite_calib import *
 from bearing_calib import *
 D = ROOT + ("plantary_oilite_reducer/" if VARIANT == "oilite" else "plantary_bearing_reducer/")
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd"}
 GAP = 30.0
 A = PIN_PCD_R
 ANG = [90, 210, 330]
@@ -119,6 +119,18 @@ for i in range(4):
     if o.ViewObject:
         o.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
 doc.recompute()
+
+# M3 hex nuts in the pockets under the plate lugs (layer -1: drop below the plate)
+nut = load("nut_m3.FCStd")
+for i in range(4):
+    x, y = SCR_R * math.cos(math.radians(90 * i)), SCR_R * math.sin(math.radians(90 * i))
+    o = doc.addObject("Part::Feature", "Nut_M3")
+    o.Label = "Nut M3 #%d" % (i + 1)
+    o.Shape = nut
+    o.Placement = App.Placement(V(x, y, -GAP), App.Rotation(V(0, 0, 1), 90 * i))
+    o.setExpression("Placement.Base.z", "-1 * Control.Gap * Control.Factor")
+    if o.ViewObject:
+        o.ViewObject.ShapeColor = (0.75, 0.75, 0.78)
 
 # M3x10 motor screws: head sunk in the boss counterbore
 mscrew = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))

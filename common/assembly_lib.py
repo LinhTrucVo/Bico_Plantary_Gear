@@ -20,7 +20,7 @@ COMMON = ROOT + "common/"
 GAP = 30.0
 ANG = [90, 210, 330]
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd"}
 
 
 def _import_calibs():
@@ -130,6 +130,17 @@ def build(variant):
         parts.append((lk, screw_layer, V(x, y, c["OUT_TOP_Z"]), (0.05, 0.05, 0.05)))
     doc.recompute()
 
+    # M3 hex nuts seated in the pockets under the plate lugs, vertex pointing radially (layer -1: they drop below the plate)
+    NUT_COL = (0.75, 0.75, 0.78)
+    nb = body("nut_m3.FCStd")
+    for i in range(4):
+        x, y = SCR_R * math.cos(math.radians(90 * i)), SCR_R * math.sin(math.radians(90 * i))
+        lk = asm.newObject("App::Link", "Nut_M3_%d" % (i + 1))
+        lk.LinkedObject = nb
+        lk.Label = "Nut M3 #%d" % (i + 1)
+        parts.append((lk, -1, App.Placement(V(x, y, 0.0), App.Rotation(V(0, 0, 1), 90 * i)), NUT_COL))
+    doc.recompute()
+
     # M3x10 cap screws: plate -> motor, head sunk in the boss counterbore (head top flush with the boss top)
     ms = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
     HPm = c["MOTOR_HOLE_PITCH"] / 2
@@ -157,7 +168,7 @@ def build(variant):
         JointObject.Joint(j, 0)           # 0 = Fixed
         JointObject.ViewProviderJoint(j.ViewObject)
         j.Proxy.setJointConnectors(j, [[motor, ["", ""]], [lk, ["", ""]]])
-        j.Offset1 = App.Placement(pos, App.Rotation())
+        j.Offset1 = pos if isinstance(pos, App.Placement) else App.Placement(pos, App.Rotation())
     doc.recompute()
     asm.solve()
     # Colours live on the source Bodies (saved in their own files): a Link then shows them after every reload.
@@ -170,6 +181,9 @@ def build(variant):
             done.add(fname)
     if s0.ViewObject:
         s0.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
+    if nb.ViewObject:
+        nb.ViewObject.ShapeColor = NUT_COL
+        nb.Document.save()
     if m0.ViewObject:
         m0.ViewObject.ShapeColor = (0.05, 0.05, 0.05)
     for o in jg.Group:                    # hide the joint coordinate-system gizmos
@@ -182,7 +196,7 @@ def build(variant):
     CommandCreateView.ExplodedView(ev)
     CommandCreateView.ViewProviderExplodedView(ev.ViewObject)
     moves = []
-    for k in sorted({p[1] for p in parts if p[1] > 0}):
+    for k in sorted({p[1] for p in parts if p[1] != 0}):
         mv = asm.newObject("App::FeaturePython", "Move_layer_%02d" % int(k * 10))
         CommandCreateView.ExplodedViewStep(mv, 0)
         CommandCreateView.ViewProviderExplodedViewStep(mv.ViewObject)

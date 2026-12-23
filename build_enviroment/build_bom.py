@@ -40,6 +40,7 @@ PARTS = [
     ("6", COMMON_2D, "GB_6_HousingCap", "common/housing_cap.FCStd", "Nắp", 1, PRINT, "Chung"),
     ("6W", COMMON_2D, "GB_6W_CapWasher", "common/cap_washer.FCStd", "Vòng đệm nắp", 1, PRINT, "Chung"),
     ("12", COMMON_2D, "GB_12_Motor", "common/nema17_motor.FCStd", "Motor NEMA17 42x40", 1, BUY, "Chung"),
+    ("13", COMMON_2D, "GB_13_NutM3", "common/nut_m3.FCStd", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
     ("7", OILITE_2D, "GB_7_Bushing40", "plantary_oilite_reducer/bushing_40x44x12.FCStd", "Ống lót đồng 40x44x12", 1, BUY, "Oilite"),
     ("7S", OILITE_2D, "GB_7S_Sleeve60", "plantary_oilite_reducer/sleeve_60x44x12.FCStd", "Ống lót nhựa 60/44x12", 1, PRINT, "Oilite"),
     ("9", OILITE_2D, "GB_9_Pin6", "plantary_oilite_reducer/pin_6x15.1.FCStd", "Chốt thép Ø6x15", 3, BUY, "Oilite"),
@@ -54,7 +55,6 @@ OVERVIEW = [("oilite", "plantary_oilite_reducer/assembly_oilite.FCStd", "plantar
             ("bearing", "plantary_bearing_reducer/assembly_bearing.FCStd", "plantary_bearing_reducer/exploded_3d.FCStd")]
 OVERVIEW_TITLES = [("oilite", "Oilite (ống lót đồng)"), ("bearing", "Bearing (vòng bi)")]
 EXTRA_BOM = [("—", "Bulong M3 x35 (nắp → tấm đế, xuyên suốt)", 4, BUY, "Chung"),
-             ("—", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
              ("—", "Vít M3 x10 đầu trụ (tấm đế → motor)", 4, BUY, "Chung")]
 
 
