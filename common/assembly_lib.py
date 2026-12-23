@@ -132,13 +132,14 @@ def build(variant):
 
     # M3 hex nuts seated in the pockets under the plate lugs, vertex pointing radially (layer -1: they drop below the plate)
     NUT_COL = (0.75, 0.75, 0.78)
+    NUT_DROP = 5.0
     nb = body("nut_m3.FCStd")
     for i in range(4):
         x, y = SCR_R * math.cos(math.radians(90 * i)), SCR_R * math.sin(math.radians(90 * i))
         lk = asm.newObject("App::Link", "Nut_M3_%d" % (i + 1))
         lk.LinkedObject = nb
         lk.Label = "Nut M3 #%d" % (i + 1)
-        parts.append((lk, -1, App.Placement(V(x, y, 0.0), App.Rotation(V(0, 0, 1), 90 * i)), NUT_COL))
+        parts.append((lk, -NUT_DROP / GAP, App.Placement(V(x, y, 0.0), App.Rotation(V(0, 0, 1), 90 * i)), NUT_COL))
     doc.recompute()
 
     # M3x10 cap screws: plate -> motor, head sunk in the boss counterbore (head top flush with the boss top)

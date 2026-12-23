@@ -127,8 +127,8 @@ for i in range(4):
     o = doc.addObject("Part::Feature", "Nut_M3")
     o.Label = "Nut M3 #%d" % (i + 1)
     o.Shape = nut
-    o.Placement = App.Placement(V(x, y, -GAP), App.Rotation(V(0, 0, 1), 90 * i))
-    o.setExpression("Placement.Base.z", "-1 * Control.Gap * Control.Factor")
+    o.Placement = App.Placement(V(x, y, -5.0), App.Rotation(V(0, 0, 1), 90 * i))
+    o.setExpression("Placement.Base.z", "-5 mm * Control.Factor")
     if o.ViewObject:
         o.ViewObject.ShapeColor = (0.75, 0.75, 0.78)
 
