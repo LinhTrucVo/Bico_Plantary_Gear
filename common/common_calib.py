@@ -28,17 +28,15 @@ PRINT_PARTS = [  # bottom to top of the assembly
 ]
 
 
-# ---------- Clearances / fits (delta, mm) ----------
+# ---------- Fits and compensation ----------
 # Nominal sizes below are exact standard numbers.  Every allowance that keeps FDM parts from binding lives
-# in this one group:  actual size = nominal + *_COMP / DELTA_*  (negative = interference / tight, 0 = nominal fit).
+# in this one group:  actual size = nominal + *_COMP  (negative = interference / tight, 0 = nominal fit).
 M3_D = 3.0                          # M3 screw nominal diameter
 # Printer model (Sparkx i7, 0.4 mm nozzle, 0.2 mm layer, default profile, PLA) - see README.md.
 # Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
-DELTA_M3_CLEAR = 0.4                # clearance holes for M3 (cap screw holes, motor screw thread hole)
-DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0.2)
-DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
-DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
-DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
+SELF_TAP_D = 2.8                    # drill size of the self-tapping hole in the plate wall (nominal, no compensation)
+SUN_TAP_D = 2.6                     # drill size for the sun grub screws (nominal, no compensation)
+CLEARANCE_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
 
 
 
@@ -78,15 +76,14 @@ BEARING_693_CONTOUR_COMP = _comp("bearing_693", CONTOUR_COMP)    # bearing varia
 BEARING_693_HOLE_COMP = _comp("bearing_693", HOLE_COMP)          # ... and bore
 PIN_3_CONTOUR_COMP = _comp("pin_3", CONTOUR_COMP)                # bearing variant: pin 3 diameter
 BEARING_6908_CONTOUR_COMP = _comp("bearing_6908", CONTOUR_COMP)  # bearing variant: 6908 OD
-BEARING_6908_HOLE_COMP = _comp("bearing_6908", HOLE_COMP)        # ... and bore# Functional clearances (design allowances, not printer compensation):
-DELTA_PILOT = 0.3                   # plate bore diameter vs motor pilot (22)
-DELTA_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
-DELTA_SEAT_H = 0.0                  # cap seat height minus 6908 height (axial play)
-DELTA_CAVITY_D = 1.0                # cap carrier cavity minus carrier disc diameter
-DELTA_CAVITY_TOP_Z = 0.6            # cavity roof above the carrier disc top
-DELTA_CARRIER_GAP_Z = 0.6           # carrier disc above the gear tops
-DELTA_BOSS_BELOW_PLANET = 0.6       # plate boss top below the planet bottom
-DELTA_MOTOR_CSK = 0.0               # motor-screw countersink diameter / depth vs max head (5.6 x 3.1)
+BEARING_6908_HOLE_COMP = _comp("bearing_6908", HOLE_COMP)        # ... and bore
+# ---------- Intentional clearances (design gaps / backlash, not printer compensation) ----------
+
+CLEARANCE_SUN_Z = 0.4                   # gap between the sun hub and the motor pilot top (hub must not rub)
+CLEARANCE_CAVITY_D = 1.0                # cap carrier cavity minus carrier disc diameter
+CLEARANCE_CAVITY_TOP_Z = 0.6            # cavity roof above the carrier disc top
+CLEARANCE_CARRIER_GAP_Z = 0.6           # carrier disc above the gear tops
+CLEARANCE_BOSS_BELOW_PLANET = 0.6       # plate boss top below the planet bottom
 # ---------- Motor ----------
 STEPPER_SIZE_MM = 42
 STEPPER_SHAFT_D = 5                    # motor shaft, round
@@ -100,7 +97,7 @@ SUN_GEAR_NUM = 16
 SUN_GEAR_IN_DIA_MM = STEPPER_SHAFT_D + SUN_HOLE_COMP
 SUN_GEAR_HUB_DIA_MM = 12
 SUN_GEAR_HEIGHT_MM = 10
-SUN_SET_SCREW_TAP_D = M3_D + DELTA_M3_TAP                      # M3 tap drill, radial grub screws
+SUN_SET_SCREW_TAP_D = SUN_TAP_D                      # M3 tap drill, radial grub screws
 SUN_SET_SCREW_ANGLES = (0, 90)                 # deg from +x, 2 holes
 PLANET_GEAR_NUM = 20
 PLANET_BORE_NOM = 8                    # = OD of the planet bushing / 693 bearing
@@ -118,13 +115,13 @@ RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring gro
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
-PLATE_BORE_D = MOTOR_PILOT_D + DELTA_PILOT   # through bore in the motor plate (pilot clearance)
+PLATE_BORE_D = MOTOR_PILOT_D + PLATE_HOLE_COMP   # through bore in the motor plate (pilot clearance)
 PLATE_FLOOR_T = 8                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
-PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - DELTA_BOSS_BELOW_PLANET   # 9.5
+PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 9.5
 PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
-MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + DELTA_MOTOR_CSK, 3.1 + DELTA_MOTOR_CSK   # max screw head 5.6 x 3.1
-MOTOR_THR_D = M3_D + DELTA_M3_CLEAR
+MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + PLATE_HOLE_COMP, 3.1   # max screw head 5.6 x 3.1
+MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
 
 # ---------- Cap screws ----------
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
@@ -132,25 +129,24 @@ LUG_D = 10                            # diameter of each screw lug (round boss o
 CAP_SCREW_N = 4
 CAP_SCREW_L = 35                       # M3x35: head in the cap counterbore, tip reaches the nut at the plate bottom
 NUT_M3_AF, NUT_M3_H = 5.5, 2.4         # M3 hex nut: across flats, thickness
-DELTA_NUT_POCKET_Z = 0.2               # nut pocket deeper than the nut (axial play)
-CAP_SCREW_TAP_D = M3_D + DELTA_M3_SELF_TAP                  # self-tapping hole in the plate wall
+CAP_SCREW_TAP_D = SELF_TAP_D                  # self-tapping hole in the plate wall
 CAP_SCREW_TAP_DEPTH = 8
-CAP_SCREW_CLEAR_D = M3_D + DELTA_M3_CLEAR                # clearance hole in the cap
+CAP_SCREW_CLEAR_D = M3_D + CAP_HOLE_COMP                # clearance hole in the cap
 NUT_POCKET_AF = NUT_M3_AF + PLATE_HOLE_COMP         # hex pocket under each plate lug (across flats)
-NUT_POCKET_H = NUT_M3_H + DELTA_NUT_POCKET_Z
+NUT_POCKET_H = NUT_M3_H + PLATE_HOLE_COMP
 NUT_AF = NUT_M3_AF + _comp("nut_m3", CONTOUR_COMP)      # the nut itself (bought: exact unless marked printable)
 NUT_AC = NUT_AF * 2 / 3 ** 0.5                            # across corners
 NUT_BORE_D = M3_D + _comp("nut_m3", HOLE_COMP)
-CAP_SCREW_HEAD_D, CAP_SCREW_HEAD_H = 5.0 + DELTA_CAP_HEAD_D, 3.1
+CAP_SCREW_HEAD_D, CAP_SCREW_HEAD_H = 5.0 + CAP_HOLE_COMP, 3.1
 
 # ---------- Stack-up ----------
 GEAR_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM    # ring / sun / planet tops
 PLANET_Z0 = GEAR_TOP_Z - PLANET_GEAR_HEIGHT_MM
-SUN_HUB_Z0 = MOTOR_PILOT_H + DELTA_SUN_Z
+SUN_HUB_Z0 = MOTOR_PILOT_H + CLEARANCE_SUN_Z
 SUN_GEAR_HUB_HEIGHT_MM = PLANET_Z0 - SUN_HUB_Z0   # hub fills the space under the gear
 SUN_SET_SCREW_Z = SUN_GEAR_HUB_HEIGHT_MM / 2   # grub screw centre height above the hub face
 SUN_GEAR_TOTAL_HEIGHT_MM = SUN_GEAR_HEIGHT_MM + SUN_GEAR_HUB_HEIGHT_MM
-CARRIER_GAP = DELTA_CARRIER_GAP_Z
+CARRIER_GAP = CLEARANCE_CARRIER_GAP_Z
 CARRIER_DISC_D, CARRIER_DISC_T = 56, 5
 CARRIER_Z0 = GEAR_TOP_Z + CARRIER_GAP
 CARRIER_DISC_TOP_Z = CARRIER_Z0 + CARRIER_DISC_T
@@ -159,11 +155,11 @@ CARRIER_DISC_TOP_Z = CARRIER_Z0 + CARRIER_DISC_T
 OUT_SHAFT_NOM_D = 40                   # bore of the bearing / bushing on the output shaft
 OUT_SEAT_D = 60                        # nominal OD of the 6908
 OUT_BEARING_H = 12                     # 6908 height
-OUT_SEAT_H = OUT_BEARING_H + DELTA_SEAT_H   # seat height in the cap (= 12 = bronze bushing height)
+OUT_SEAT_H = OUT_BEARING_H   # seat height in the cap (= 12 = bronze bushing height)
 SHAFT_CLEAR = -CARRIER_CONTOUR_COMP
 OUT_SHAFT_D = OUT_SHAFT_NOM_D + CARRIER_CONTOUR_COMP
-CAP_CAVITY_D = CARRIER_DISC_D + DELTA_CAVITY_D   # carrier disc cavity
-CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + DELTA_CAVITY_TOP_Z
+CAP_CAVITY_D = CARRIER_DISC_D + CLEARANCE_CAVITY_D   # carrier disc cavity
+CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + CLEARANCE_CAVITY_TOP_Z
 CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
 OUT_TOP_Z = CAP_CAVITY_TOP_Z + OUT_SEAT_H   # cap top = carrier shaft top
 SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4

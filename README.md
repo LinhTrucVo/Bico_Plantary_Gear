@@ -1,12 +1,12 @@
-# Planetary reducer – dung sai in 3D (delta) và cách build lại
+# Planetary reducer – dung sai in 3D (compensation) và cách build lại
 
 Máy in: **Sparkx i7**, profile mặc định, layer **0.2 mm**, đầu in **0.4 mm**, vật liệu giả định **PLA**.
 Mọi số nằm trong `common\common_calib.py` (nhóm `Clearances / fits`). Kích thước danh nghĩa là số chuẩn
-(vòng bi 6908 = 60, trục 40, chốt 6…), **kích thước thực vẽ ra = danh nghĩa + DELTA**.
+(vòng bi 6908 = 60, trục 40, chốt 6…), **kích thước thực vẽ ra = danh nghĩa + COMP**.
 
 ## 0. Quy ước đơn vị (hệ SI)
 
-* **Chiều dài: mm** – mọi kích thước, tọa độ, delta, đường kính, khoảng cách (z = 0 là mặt motor, trục z hướng lên).
+* **Chiều dài: mm** – mọi kích thước, tọa độ, đường kính, khoảng cách (z = 0 là mặt motor, trục z hướng lên).
 * **Góc: độ (°)** – góc áp lực 20°, góc đặt chốt / vít / lỗ vít chặn sun. Code tự đổi sang radian khi gọi hàm toán.
 * **Thể tích: mm³** (log build).
 * **Không đơn vị:** số răng, số lượng, môđun bánh răng `GEAR_MODULE = 1` (hiểu là 1 mm).
@@ -33,7 +33,7 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 
 | File | Vai trò |
 |---|---|
-| `common\common_calib.py` | Thông số chung + toàn bộ delta |
+| `common\common_calib.py` | Thông số chung + compensation + clearance |
 | `plantary_oilite_reducer\oilite_calib.py`, `plantary_bearing_reducer\bearing_calib.py` | Thông số riêng từng variant |
 | `common\gear_profile.py` | Sinh biên dạng răng (có bù backlash) |
 | `common\parts_bodies.py` | Dựng thân 3D mọi chi tiết |
@@ -41,7 +41,7 @@ python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
 | `common\sketch_lib.py`, `*_2d_sketch.py` | Bản vẽ 2D |
 | `build_enviroment\build_gui.py`, `build_all.py`, `requirements.txt`, setup_*.ps1 | Build 1 lệnh |
 
-## 3. Bảng bù (compensation) và delta
+## 3. Bảng bù (compensation) và khe hở chủ ý (clearance)
 
 **Quy tắc bù (compensation):**
 
@@ -55,7 +55,7 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 
 | Macro | Bộ phận | Giá trị | Ý nghĩa / lý do | Nếu lắp… |
 |---|---|---|---|---|
-| `DELTA_TOOTH` | Sun, Planet, Ring (r?ng) | 0.06 | Mỗi sườn răng mỏng đi 0.06 mm (mọi bánh: sun, planet, ring). Mỗi cặp ăn khớp có hở ≈ 4×0.06 = 0.24 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
+| `CLEARANCE_TOOTH` | Sun, Planet, Ring (r?ng) | 0.06 | Mỗi sườn răng mỏng đi 0.06 mm (mọi bánh: sun, planet, ring). Mỗi cặp ăn khớp có hở ≈ 4×0.06 = 0.24 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
 | `HOLE_COMP` | Mặc định cho mọi lỗ | +0.15 | Bù lỗ kiểu slicer (cộng vào đường kính lỗ). Mối ghép tĩnh: khe nằm ở mặt trong của chi tiết ngoài; kích thước danh nghĩa là kích thước lắp thật (Ø5, Ø44, Ø60, Ø65…) | Chặt: +0.2. Lỏng: +0.1 |
 | `CONTOUR_COMP` | Mặc định cho mọi biên ngoài | 0 | Bù biên ngoài kiểu slicer (cộng vào đường kính ngoài) | – |
 | `PLATE_HOLE_COMP` / `CAP_HOLE_COMP` | Tấm đế / Nắp (lỗ ring Ø65) | = `HOLE_COMP` | Lỗ Ø65.15 chứa vành ring và vòng đệm nắp Ø65 | – |
@@ -70,29 +70,22 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `<PART>_CONTOUR_COMP` / `<PART>_HOLE_COMP` | Chi tiết mua sẵn: `BUSHING_40`, `PLANET_BUSHING`, `PIN_6`, `PIN_3`, `BEARING_693`, `BEARING_6908` | = mặc định nếu `printable = True`, ngược lại 0 | Chi tiết mua sẵn đúng kích thước danh nghĩa; nếu đánh dấu in được thì nhận bù như mọi chi tiết in | – |
 | `PIN_SLEEVE_CONTOUR_COMP` | Ống lót chốt (bản bearing) | −0.1 (override) | OD ống lót vào lỗ carrier | Chặt: −0.15 |
 | `PIN_SLEEVE_HOLE_COMP` | Ống lót chốt (bản bearing) | +0.2 (override) | Lỗ cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
-| *Khe chức năng* | | | Các `DELTA_*` bên dưới là khe thiết kế, không phải bù máy in | |
-| `DELTA_PILOT` | T?m ?? (l? g? motor) | +0.3 | Lỗ plate Ø22.3 cho gờ định tâm motor Ø22 | Rơ: +0.2 |
-| `DELTA_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
-| `DELTA_SEAT_H` | N?p (? v?ng bi, chi?u Z) | 0.0 | Ổ vòng bi sâu bằng 6908 (12) và bạc đồng cao 12 | – |
-| `DELTA_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
-| `DELTA_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
-| `DELTA_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
-| `DELTA_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
-| `DELTA_M3_CLEAR` | N?p (l? v?t), T?m ?? (l? v?t motor) | +0.4 | Lỗ M3 xuyên (Ø3.4) | – |
-| `DELTA_M3_SELF_TAP` | T?m ?? (l? v?t n?p) | −0.2 | (không còn dùng cho tấm đế: 4 lỗ tai nay xuyên suốt Ø3.4) | Vít khó vào: −0.1 |
-| `DELTA_M3_TAP` | Sun (l? ren v?t ch?n) | −0.4 | Lỗ ren vít chặn sun (Ø2.6) | Nứt: −0.3 |
-| `DELTA_CAP_HEAD_D` | N?p (l? ch?m ??u v?t) | +0.2 | Lỗ chìm đầu vít nắp Ø5.2 | – |
-| `DELTA_MOTOR_CSK` | T?m ?? (l? ch?m v?t motor) | 0 | Lỗ chìm vít motor Ø5.6×3.1 là mức tối đa theo yêu cầu | – |
+| *Khe chức năng* | | | Các `CLEARANCE_*` bên dưới là khe hở chủ ý (khe thiết kế), không phải bù máy in; lắp kẹt/lỏng do máy in do `*_COMP` đảm nhận | |
+| `CLEARANCE_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
+| `CLEARANCE_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
+| `CLEARANCE_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
+| `CLEARANCE_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
+| `CLEARANCE_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
 
-Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `DELTA_TOOTH` (backlash) không đổi.
+Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `CLEARANCE_TOOTH` (backlash) không đổi.
 
-Quy tắc chỉnh: đổi **một** delta, chạy `build_enviroment\build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
+Quy tắc chỉnh: đổi **một** thông số, chạy `build_enviroment\build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
 
 ## 4. Giả định cần kiểm tra
 
 * Vật liệu **PLA** và chốt planet là **thép mua sẵn** (nếu in chốt, tăng `CARRIER_HOLE_COMP`).
 * Độ co/giãn lỗ trên chỉ là kinh nghiệm chung, chưa hiệu chuẩn trên máy của bạn: in thử một tấm có các lỗ Ø5, 6, 8, 40, 60
-  rồi đo để chỉnh các delta tương ứng.
+  rồi đo để chỉnh các thông số tương ứng.
 * Chiều dài chốt tự tính = `PIN_L` (15.1) – dùng chốt thép 15 mm.
 * Thành nắp tại vị trí vít M3 vẫn bằng 0 mm; counterbore lớn hơn (5.2) có thể hơi lẹm mép nắp.
 
@@ -109,7 +102,7 @@ Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
     python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_bom.py
 
 - Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp + bung lấy từ assembly, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
-- Sau khi sửa kích thước/delta: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
+- Sau khi sửa kích thước/thông số: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).
 - Trang 2 luôn có cả hình đã ráp và hình bung, cùng lấy từ assembly (Exploded View có sẵn, không cần `exploded_3d.FCStd`). `--exploded-included` / `--exploded-only` chỉ có ở `build_all.py`.
 - Nếu FreeCAD chưa mở, script tự mở và tự đóng. Log: `build_enviroment\bom.log`.
 - Sửa danh sách chi tiết, số lượng, loại (in/mua): bảng `PARTS` trong `build_bom.py`.

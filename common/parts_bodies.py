@@ -36,7 +36,7 @@ BASE_Z = {"motor": 0, "plate": 0, "ring": PLATE_FLOOR_T, "sun": SUN_HUB_Z0, "pla
 
 
 def gear_wire(z, internal=False):
-    return gear_geometry(M, z, 20.0, internal, DELTA_TOOTH)
+    return gear_geometry(M, z, 20.0, internal, CLEARANCE_TOOTH)
 
 
 def new_body(name, label):

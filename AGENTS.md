@@ -30,7 +30,7 @@ Hộp số hành tinh cho NEMA17, thiết kế bằng FreeCAD 1.1.1, in FDM. Hai
 - Phần bù nằm ở **mặt trong của chi tiết bên ngoài**: gap = hole comp của chi tiết ngoài trừ contour comp của chi tiết trong.
 - `PRINT_PARTS` là danh sách `{part_name, printable}`, xếp từ dưới lên (plate, ring, gear...), kèm chú thích tiếng Việt. Chi tiết `printable=False` thì mọi compensation bằng 0 (đúng kích thước mua sẵn).
 - Chi tiết mới phải có mục trong `PRINT_PARTS` và dùng `_comp(part_name, giá_trị)`.
-- Gap chức năng (`DELTA_*`: pilot, khe Z, M3...) không phải compensation máy in, giữ riêng. `DELTA_TOOTH` (backlash) không bị `PRINT_PARTS` ảnh hưởng.
+- `CLEARANCE_*` (khe Z, khoang carrier, backlash răng) chỉ dành cho khe hở chủ ý, không bị `PRINT_PARTS` ảnh hưởng. Mọi lo lắng lắp kẹt do máy in phải dùng `*_COMP`, không thêm DELTA/CLEARANCE mới. Lỗ ren (`SELF_TAP_D`, `SUN_TAP_D`) là size mũi khoan danh nghĩa.
 
 ## Quy ước thiết kế
 - Mặt trong của nắp là mặt trơn Ø65 + compensation (dễ in). Phần chặn ring, vòng bi nằm ở vòng đệm nắp (`cap_washer`).
