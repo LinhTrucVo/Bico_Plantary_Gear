@@ -44,6 +44,11 @@ def plate_top(s):
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
+    for x, y in [(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]:
+        rc, a0 = NUT_POCKET_AF / math.sqrt(3), math.atan2(y, x)
+        for k in range(6):
+            p0, p1 = a0 + math.radians(60 * k), a0 + math.radians(60 * (k + 1))
+            s.line(x + rc * math.cos(p0), y + rc * math.sin(p0), x + rc * math.cos(p1), y + rc * math.sin(p1), True)
     for y in (hp, 0):
         s.line(-RING_SEAT_R - 8, y, RING_SEAT_R + 8, y, True)
     text(s.g, "A", s.ox - RING_SEAT_R - 14, s.oy + hp - 1, 2.2)
@@ -57,7 +62,8 @@ def plate_top(s):
         ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} cho go dinh tam motor {DIA}{MOTOR_PILOT_D}", (8.13, 8.13)),
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
-        ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3 + dai oc)", (SCR_R, 1.4)),
+        ("1.30", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
+        ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3x35 + dai oc)", (SCR_R, 1.4)),
     ], 42, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
     s.dim((-hp, -hp), (-hp, hp), (-42, 0), "1.09")

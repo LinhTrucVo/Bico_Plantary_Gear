@@ -67,7 +67,7 @@ if VARIANT == "oilite":
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
              "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 40x44x12 + 7S Sleeve",
-             "6 Cap", "Screws M3x32 x4"]
+             "6 Cap", "Screws M3x35 x4"]
     zl = [-20, 2.5, 10, 9, 8, 11, 19, 29, 26, 40]
 else:
     mid = [
@@ -81,7 +81,7 @@ else:
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
              "B2 Bearing 693 x3", "B3 Spacer x3",              "B2 Bearing 693 x3", "5 Carrier + B4 Pin 3x15 + B5 sleeve x3",
-             "B1 Bearing 6908", "6 Cap", "Screws M3x32 x4"]
+             "B1 Bearing 6908", "6 Cap", "Screws M3x35 x4"]
     zl = [-20, 2.5, 10, 9, 8, 10, 14, 16, 19, 29, 26, 40]
 last = max(it[4] for it in mid if it[4] != "top") + 1
 mid = [it[:4] + (last + 2,) + it[5:] if it[4] == "top" else it for it in mid]
@@ -105,13 +105,13 @@ for label, fn, col, z0, k, pos in items:
         if o.ViewObject:
             o.ViewObject.ShapeColor = col
 
-# M3x32 screws (head 5.0 x 3.1, shank 3) from the cap top down into the plate wall
+# M3x35 screws (head 5.0 x 3.1, shank 3) from the cap top down into the plate wall
 import Part
-screw = Part.makeCylinder(1.5, 32.0, V(0, 0, -35.1)).fuse(Part.makeCylinder(2.5, CAP_SCREW_HEAD_H, V(0, 0, -CAP_SCREW_HEAD_H)))
+screw = Part.makeCylinder(1.5, CAP_SCREW_L, V(0, 0, -CAP_SCREW_HEAD_H - CAP_SCREW_L)).fuse(Part.makeCylinder(2.5, CAP_SCREW_HEAD_H, V(0, 0, -CAP_SCREW_HEAD_H)))
 for i in range(4):
     x, y = SCR_R * math.cos(math.radians(90 * i)), SCR_R * math.sin(math.radians(90 * i))
-    o = doc.addObject("Part::Feature", "Screw_M3x32")
-    o.Label = "Screw M3x32 #%d" % (i + 1)
+    o = doc.addObject("Part::Feature", "Screw_M3x35")
+    o.Label = "Screw M3x35 #%d" % (i + 1)
     o.Shape = screw
     base = OUT_TOP_Z  # head top at z = cap top (head recess 3.1 deep -> head top flush)
     o.Placement = App.Placement(V(x, y, base + SCREW_K * GAP), App.Rotation())

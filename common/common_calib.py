@@ -123,9 +123,14 @@ MOTOR_THR_D = M3_D + DELTA_M3_CLEAR
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
 LUG_D = 10                            # diameter of each screw lug (round boss on plate and cap)
 CAP_SCREW_N = 4
+CAP_SCREW_L = 35                       # M3x35: head in the cap counterbore, tip reaches the nut at the plate bottom
+NUT_M3_AF, NUT_M3_H = 5.5, 2.4         # M3 hex nut: across flats, thickness
+DELTA_NUT_POCKET_Z = 0.2               # nut pocket deeper than the nut (axial play)
 CAP_SCREW_TAP_D = M3_D + DELTA_M3_SELF_TAP                  # self-tapping hole in the plate wall
 CAP_SCREW_TAP_DEPTH = 8
 CAP_SCREW_CLEAR_D = M3_D + DELTA_M3_CLEAR                # clearance hole in the cap
+NUT_POCKET_AF = NUT_M3_AF + PLATE_HOLE_COMP         # hex pocket under each plate lug (across flats)
+NUT_POCKET_H = NUT_M3_H + DELTA_NUT_POCKET_Z
 CAP_SCREW_HEAD_D, CAP_SCREW_HEAD_H = 5.0 + DELTA_CAP_HEAD_D, 3.1
 
 # ---------- Stack-up ----------

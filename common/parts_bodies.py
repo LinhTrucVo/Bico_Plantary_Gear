@@ -60,6 +60,15 @@ def circ(sk, x, y, d):
     sk.addGeometry(Part.Circle(V(x, y, 0), V(0, 0, 1), d / 2), False)
 
 
+def hexagon(sk, x, y, af, rot=0.0):
+    rc = af / math.sqrt(3)
+    pts = [(x + rc * math.cos(math.radians(rot + 60 * k)), y + rc * math.sin(math.radians(rot + 60 * k))) for k in range(6)]
+    for k in range(6):
+        sk.addGeometry(Part.LineSegment(V(*pts[k], 0), V(*pts[(k + 1) % 6], 0)), False)
+    for k in range(6):
+        sk.addConstraint(Sketcher.Constraint("Coincident", sk.GeometryCount - 6 + k, 2, sk.GeometryCount - 6 + (k + 1) % 6, 1))
+
+
 def d_bore(sk, d=SUN_GEAR_IN_DIA_MM, flat=4.5):
     r, f = d / 2, flat - d / 2
     t = math.asin(f / r)
@@ -157,6 +166,10 @@ def build_plate():
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_CLEAR_D)
     feat(b, "Pocket", "CapScrewHolesF", sk, WT)
+    sk = sketch(b, xy, "NutPockets", 0)
+    for x, y in SCREWS:
+        hexagon(sk, x, y, NUT_POCKET_AF, math.degrees(math.atan2(y, x)))
+    feat(b, "Pocket", "NutPocketsF", sk, NUT_POCKET_H, up=True)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
 

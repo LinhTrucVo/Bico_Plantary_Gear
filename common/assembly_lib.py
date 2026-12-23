@@ -113,20 +113,20 @@ def build(variant):
             if fname.startswith("nema"):
                 motor = lk
 
-    # M3x32 cap screws: head down to the cap top, shank into the plate wall
-    shaft = Part.makeCylinder(1.5, 32.0, V(0, 0, -35.1))
+    # M3x35 cap screws: head down to the cap top, shank into the plate wall
+    shaft = Part.makeCylinder(1.5, c["CAP_SCREW_L"], V(0, 0, -c["CAP_SCREW_HEAD_H"] - c["CAP_SCREW_L"]))
     screw = shaft.fuse(Part.makeCylinder(2.5, c["CAP_SCREW_HEAD_H"], V(0, 0, -c["CAP_SCREW_HEAD_H"])))
-    s0 = asm.newObject("Part::Feature", "Screw_M3x32_1")
-    s0.Label = "Screw M3x32 #1"
+    s0 = asm.newObject("Part::Feature", "Screw_M3x35_1")
+    s0.Label = "Screw M3x35 #1"
     s0.Shape = screw
     for i in range(4):
         x, y = SCR_R * math.cos(math.radians(90 * i)), SCR_R * math.sin(math.radians(90 * i))
         if i == 0:
             lk = s0
         else:
-            lk = asm.newObject("App::Link", "Screw_M3x32_%d" % (i + 1))
+            lk = asm.newObject("App::Link", "Screw_M3x35_%d" % (i + 1))
             lk.LinkedObject = s0
-            lk.Label = "Screw M3x32 #%d" % (i + 1)
+            lk.Label = "Screw M3x35 #%d" % (i + 1)
         parts.append((lk, screw_layer, V(x, y, c["OUT_TOP_Z"]), (0.05, 0.05, 0.05)))
     doc.recompute()
 
