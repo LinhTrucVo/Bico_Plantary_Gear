@@ -237,7 +237,7 @@ def build_gears():
         sk.addGeometry(g, False)
     feat(b, "Pocket", "RingGearF", sk, RING_GEAR_HEIGHT_MM)
     sk = sketch(b, xy, "RingKey")
-    radial_rect(sk, RING_OD / 2 - RING_KEY_D, RING_OD / 2 + 1, RING_KEY_W, RING_KEY_ANGLE)
+    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), RING_KEY_W)
     feat(b, "Pocket", "RingKeyF", sk, RING_GEAR_HEIGHT_MM, up=True)
     save(doc, b, COMMON + "ring_56T.FCStd", "Ring")
 
@@ -264,7 +264,7 @@ def build_cap():
         circ(sk, x, y, CAP_SCREW_HEAD_D)
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
     sk = sketch(b, xy, "RingKey")
-    radial_rect(sk, CAP_KEY_TIP_R, CAP_RECESS_D / 2 + 0.5, CAP_KEY_W, RING_KEY_ANGLE)
+    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), CAP_KEY_W)
     feat(b, "Pad", "RingKeyPad", sk, CAP_KEY_H)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 

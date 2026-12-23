@@ -3,17 +3,6 @@ Units (SI): lengths in mm, angles in degrees.  Counts and the gear module are di
 z = 0 is the motor face."""
 import math
 
-# ---------- Clearances / fits (delta, mm) ----------
-# Nominal sizes below are exact standard numbers.  Every allowance that keeps FDM parts from binding lives
-# in this one group:  actual size = nominal + *_COMP / DELTA_*  (negative = interference / tight, 0 = nominal fit).
-M3_D = 3.0                          # M3 screw nominal diameter
-# Printer model (Sparkx i7, 0.4 mm nozzle, 0.2 mm layer, default profile, PLA) - see README.md.
-# Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
-DELTA_M3_CLEAR = 0.4                # clearance holes for M3 (cap screw holes, motor screw thread hole)
-DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0.2)
-DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
-DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
-DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
 # Which parts are 3D printed.  A part with printable = False is a bought / machined part at exact size,
 # so all its compensation is 0 (e.g. set planet to False for a metal planet gear).
 PRINT_PARTS = [  # bottom to top of the assembly
@@ -37,6 +26,20 @@ PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "bearing_6908", "printable": False},   # Vòng bi 6908 (40x60x12) (bearing)
     {"part_name": "screw_m3", "printable": False},       # Vít M3x32 giữ nắp
 ]
+
+
+# ---------- Clearances / fits (delta, mm) ----------
+# Nominal sizes below are exact standard numbers.  Every allowance that keeps FDM parts from binding lives
+# in this one group:  actual size = nominal + *_COMP / DELTA_*  (negative = interference / tight, 0 = nominal fit).
+M3_D = 3.0                          # M3 screw nominal diameter
+# Printer model (Sparkx i7, 0.4 mm nozzle, 0.2 mm layer, default profile, PLA) - see README.md.
+# Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
+DELTA_M3_CLEAR = 0.4                # clearance holes for M3 (cap screw holes, motor screw thread hole)
+DELTA_M3_SELF_TAP = -0.2            # self-tapping hole in the plate wall (3 - 0.2)
+DELTA_M3_TAP = -0.4                 # M3 tap drill for the sun grub screws (3 - 0.4 = 2.6)
+DELTA_CAP_HEAD_D = 0.2              # cap screw counterbore diameter vs head (5.0)
+DELTA_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
+
 
 
 def _comp(part_name, value):
@@ -110,6 +113,7 @@ RECESS_D = RING_GEAR_OUT_DIA_MM + PLATE_HOLE_COMP   # recess in the plate that h
 CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the cap (ring + washer)
 RING_GEAR_HEIGHT_MM = 12
 RING_KEY_W, RING_KEY_D = 4.0, 1.5      # anti-rotation groove along the ring OD (full height): width, radial depth
+RING_KEY_CR = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + RING_KEY_W / 2   # groove centre radius (round groove, dia RING_KEY_W)
 RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring groove and the cap key
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
@@ -212,7 +216,7 @@ CAP_R = P["od"] / 2
 CAP_Z0 = PLATE_WALL_TOP_Z
 # cap key: rib in the cap bore that fills the ring groove over the 6 mm of ring inside the cap; the gap goes on the outer part (cap)
 CAP_KEY_W = RING_KEY_W - CAP_HOLE_COMP
-CAP_KEY_TIP_R = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + CAP_HOLE_COMP
+CAP_KEY_TIP_R = RING_KEY_CR - CAP_KEY_W / 2
 CAP_KEY_H = GEAR_TOP_Z - CAP_Z0
 CAP_T = OUT_TOP_Z - CAP_Z0
 RECESS_R = RECESS_D / 2
