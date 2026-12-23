@@ -32,6 +32,7 @@ Một **hộp số giảm tốc hành tinh** gắn trực tiếp lên motor bư�
 ## 3. Có thể tùy chỉnh gì?
 
 Mọi thông số nằm trong `common\common_calib.py` (riêng từng phiên bản: `oilite_calib.py` / `bearing_calib.py`). Đơn vị là mm.
+Khuyến khích tùy chỉnh bằng AI để cho kết quả đầy đủ, chính xác và tối ưu hơn.
 
 | Muốn chỉnh | Sửa ở đâu |
 |---|---|

@@ -62,13 +62,13 @@ if VARIANT == "oilite":
         ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), PLANET_Z0, 5, "planets"),
         ("9 Pin 6x15", "pin_6x%g.FCStd" % PIN_L, (0.8, 0.8, 0.85), PLANET_Z0, 6, "planets"),
         ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), CARRIER_Z0, 6, None),
-        ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), OUT_Z0, "top", None),
+        ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), OUT_Z0, "top2", None),
         ("7S Sleeve 60/44", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), OUT_Z0, "top", None),
     ]
     names = ["Motor NEMA17 42x40", "1 Motor plate", "4 Ring 56T", "2 Sun 16T", "3 Planet 20T x3",
-             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7 Bushing 40x44x12 + 7S Sleeve",
+             "11 Bushing 8x6x10 x3", "5 Carrier + 9 Pin 6x15 x3", "7S Sleeve 60/44", "7 Bushing 40x44x12",
              "6 Cap", "Screws M3x35 x4"]
-    zl = [-20, 2.5, 10, 9, 8, 11, 19, 29, 26, 40]
+    zl = [-20, 2.5, 10, 9, 8, 11, 19, 29, 30, 26, 40]
 else:
     mid = [
         ("B2 Bearing 693 (low)", "bearing_693.FCStd", (0.55, 0.65, 0.8), PLANET_Z0, 5, "planets"),
@@ -83,11 +83,11 @@ else:
              "B2 Bearing 693 x3", "B3 Spacer x3",              "B2 Bearing 693 x3", "5 Carrier + B4 Pin 3x15 + B5 sleeve x3",
              "B1 Bearing 6908", "6 Cap", "Screws M3x35 x4"]
     zl = [-20, 2.5, 10, 9, 8, 10, 14, 16, 19, 29, 26, 40]
-last = max(it[4] for it in mid if it[4] != "top") + 1
-mid = [it[:4] + (last + 2,) + it[5:] if it[4] == "top" else it for it in mid]
+last = max(it[4] for it in mid if it[4] not in ("top", "top2")) + 1
+mid = [it[:4] + (last + 2 + (it[4] == "top2"),) + it[5:] if it[4] in ("top", "top2") else it for it in mid]
 items = common_lo + mid + [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), CAP_Z0, last, None),
                            ("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), WASHER_Z0, last + 1, None)]
-SCREW_K = last + 3
+SCREW_K = last + 4
 names, zl = names, zl
 for label, fn, col, z0, k, pos in items:
     sh = load(fn)
