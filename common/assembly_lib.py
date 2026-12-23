@@ -201,7 +201,7 @@ def build(variant):
         mv = asm.newObject("App::FeaturePython", "Move_layer_%02d" % int(k * 10))
         CommandCreateView.ExplodedViewStep(mv, 0)
         CommandCreateView.ViewProviderExplodedViewStep(mv.ViewObject)
-        mv.MovementTransform = App.Placement(V(0, 0, k * GAP), App.Rotation())
+        mv.MovementTransform = App.Placement(V(0, 0, -5.0 if k == -1 else k * GAP), App.Rotation())
         mv.References = [asm, [p[0].Name + "." for p in parts if p[1] == k]]
         moves.append(mv)
     ev.Group = moves
