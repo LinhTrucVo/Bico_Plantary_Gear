@@ -1,13 +1,23 @@
 # AGENTS.md - plantary_reducer
 
-Hộp số hành tinh cho NEMA17, thiết kế bằng FreeCAD 1.1.1, in FDM. Hai phiên bản: `plantary_oilite_reducer` (ống lót đồng) và `plantary_bearing_reducer` (vòng bi). Chi tiết dùng chung nằm trong `common\`. Xem `README.md` để biết mô hình và bảng kích thước.
+Hộp số hành tinh cho NEMA17, thiết kế bằng FreeCAD 1.1.1, in FDM. Hai phiên bản: `plantary_oilite_reducer` (ống lót đồng) và `plantary_bearing_reducer` (vòng bi). Chi tiết dùng chung nằm trong `common\`. Xem `README.md` (giới thiệu) và `docs\reference.md` (bảng chi tiết).
 
-## Cách làm việc với người dùng
+## Tiếp nhận và xử lý yêu cầu customize
+README.md là tài liệu cho người mới (sản phẩm, thông số chỉnh được, cách build, lấy sản phẩm). File này chỉ chứa luật và phong cách làm việc. Bảng chi tiết compensation ở `docs\reference.md`.
+
+Khi nhận một yêu cầu thay đổi:
+1. Xác định đây là đổi **thông số** (sửa `*_calib.py`) hay đổi **hình dạng** (sửa `parts_bodies.py` và bản vẽ 2D). Không hard-code số ở nơi khác.
+2. Nếu thiếu số liệu (kích thước, vị trí, loại chi tiết) thì hỏi. Số ước lượng từ ảnh phải nói rõ là ước lượng.
+3. Chỉ làm đúng yêu cầu, không tự sửa thêm. Thấy vấn đề khác thì báo, không tự sửa.
+4. Sau khi sửa: build lại, kiểm tra `BUILD_RESULT OK` và chi tiết bị ảnh hưởng có `valid`, không `Invalid`/`Error`.
+5. Cập nhật tài liệu liên quan: README nếu đổi thông số người dùng chỉnh được, `docs\reference.md` nếu đổi quy tắc bù, file này nếu đổi quy ước.
+6. Commit ngắn gọn, mỗi thay đổi một commit.
+
+Phong cách giao tiếp:
 - Người dùng nói tiếng Việt. Trả lời ngắn gọn, bằng tiếng Việt.
-- Không chắc thì hỏi, đừng đoán. Không tự thay đổi ngoài yêu cầu.
+- Không chắc thì hỏi, đừng đoán.
 - Trước khi hỏi bằng form, viết rõ từng lựa chọn và đánh đổi của nó trong câu trả lời.
-- Sau mỗi thay đổi: build lại, kiểm tra.
-- Khi đổi kích thước hoặc quy tắc, cập nhật README liên quan.
+- Nói rõ điều gì chưa kiểm tra.
 
 ## Build
 - `python build_enviroment\build_all.py` build thường.
