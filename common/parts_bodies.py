@@ -69,6 +69,18 @@ def hexagon(sk, x, y, af, rot=0.0):
         sk.addConstraint(Sketcher.Constraint("Coincident", sk.GeometryCount - 6 + k, 2, sk.GeometryCount - 6 + (k + 1) % 6, 1))
 
 
+def radial_rect(sk, r0, r1, w, ang):
+    """Rectangle spanning radius r0..r1, width w, centred on the ray at angle ang (deg)."""
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    pts = [(r0 * c - w / 2 * s, r0 * s + w / 2 * c), (r1 * c - w / 2 * s, r1 * s + w / 2 * c),
+           (r1 * c + w / 2 * s, r1 * s - w / 2 * c), (r0 * c + w / 2 * s, r0 * s - w / 2 * c)]
+    n = sk.GeometryCount
+    for k in range(4):
+        sk.addGeometry(Part.LineSegment(V(*pts[k], 0), V(*pts[(k + 1) % 4], 0)), False)
+    for k in range(4):
+        sk.addConstraint(Sketcher.Constraint("Coincident", n + k, 2, n + (k + 1) % 4, 1))
+
+
 def d_bore(sk, d=SUN_GEAR_IN_DIA_MM, flat=4.5):
     r, f = d / 2, flat - d / 2
     t = math.asin(f / r)
@@ -224,6 +236,9 @@ def build_gears():
     for g in gear_wire(RING_GEAR_NUM, internal=True):
         sk.addGeometry(g, False)
     feat(b, "Pocket", "RingGearF", sk, RING_GEAR_HEIGHT_MM)
+    sk = sketch(b, xy, "RingKey")
+    radial_rect(sk, RING_OD / 2 - RING_KEY_D, RING_OD / 2 + 1, RING_KEY_W, RING_KEY_ANGLE)
+    feat(b, "Pocket", "RingKeyF", sk, RING_GEAR_HEIGHT_MM, up=True)
     save(doc, b, COMMON + "ring_56T.FCStd", "Ring")
 
 
@@ -248,6 +263,9 @@ def build_cap():
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_HEAD_D)
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
+    sk = sketch(b, xy, "RingKey")
+    radial_rect(sk, CAP_KEY_TIP_R, CAP_RECESS_D / 2 + 0.5, CAP_KEY_W, RING_KEY_ANGLE)
+    feat(b, "Pad", "RingKeyPad", sk, CAP_KEY_H)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 
 

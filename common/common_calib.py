@@ -109,6 +109,8 @@ RING_OD = RING_GEAR_OUT_DIA_MM + RING_CONTOUR_COMP   # printed ring OD
 RECESS_D = RING_GEAR_OUT_DIA_MM + PLATE_HOLE_COMP   # recess in the plate that holds the ring
 CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the cap (ring + washer)
 RING_GEAR_HEIGHT_MM = 12
+RING_KEY_W, RING_KEY_D = 4.0, 1.5      # anti-rotation groove along the ring OD (full height): width, radial depth
+RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring groove and the cap key
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
@@ -208,6 +210,10 @@ PLATE_H = WT
 # ---------- 6. Housing cap (common) ----------
 CAP_R = P["od"] / 2
 CAP_Z0 = PLATE_WALL_TOP_Z
+# cap key: rib in the cap bore that fills the ring groove over the 6 mm of ring inside the cap; the gap goes on the outer part (cap)
+CAP_KEY_W = RING_KEY_W - CAP_HOLE_COMP
+CAP_KEY_TIP_R = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + CAP_HOLE_COMP
+CAP_KEY_H = GEAR_TOP_Z - CAP_Z0
 CAP_T = OUT_TOP_Z - CAP_Z0
 RECESS_R = RECESS_D / 2
 CAP_RECESS_R = CAP_RECESS_D / 2

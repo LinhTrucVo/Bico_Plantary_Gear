@@ -231,13 +231,23 @@ def planet_front(s, side=False):
     s.dim((-PLANET_GEAR_IN_DIA_MM / 2, W), (PLANET_GEAR_IN_DIA_MM / 2, W), (0, 14), "3.07", DIA)
     s.note("3.08", "Khe 0.5 mm voi carrier, 1 mm voi tam de", (ra, W), (14, 20))
 
+def _rrect(s, r0, r1, w, ang, dashed=False):
+    c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    p = [(r0 * c - w / 2 * sn, r0 * sn + w / 2 * c), (r1 * c - w / 2 * sn, r1 * sn + w / 2 * c),
+         (r1 * c + w / 2 * sn, r1 * sn - w / 2 * c), (r0 * c + w / 2 * sn, r0 * sn - w / 2 * c)]
+    for a, b in ((0, 1), (1, 2), (2, 3)):
+        s.line(p[a][0], p[a][1], p[b][0], p[b][1], dashed)
+
+
 def ring_top(s):
     s.circle(0, 0, RING_OD, pos=True)
     s.gear(zr, internal=True)
+    _rrect(s, RING_OUT_R - RING_KEY_D, RING_OUT_R, RING_KEY_W, RING_KEY_ANGLE)
     s.notes([
         ("4.01", f"Vanh ring ngoai {DIA}{RING_OD:g} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
         ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
         ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
+        ("4.09", f"1 ranh chong xoay rong {RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua nap [6] nam vao", (RING_OUT_R * 0.707, RING_OUT_R * 0.707)),
     ], 42, 34, 6)
     s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -40), "4.04", DIA)
 
@@ -256,10 +266,12 @@ def ring_front(s, side=False):
 def cap_top(s):
     s.lug_outline(CAP_R)
     s.circle(0, 0, CAP_RECESS_D)
+    _rrect(s, CAP_KEY_TIP_R, CAP_RECESS_R, CAP_KEY_W, RING_KEY_ANGLE)
     for k, (x, y) in enumerate(SCREW_XY):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     s.notes([
+        ("6.17", f"1 chot chong xoay rong {CAP_KEY_W:g} nho {CAP_RECESS_R - CAP_KEY_TIP_R:g} vao lo, cao {CAP_KEY_H:g} (tu mat duoi nap), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", (CAP_RECESS_R * 0.707, CAP_RECESS_R * 0.707)),
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
         ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} xuyen suot: chua vanh rang va vong dem nap [6W]", (0, -CAP_RECESS_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
