@@ -42,7 +42,7 @@ Khuyến khích tùy chỉnh bằng AI để cho kết quả đầy đủ, chín
 | **Số răng, mô-đun** | `SUN_GEAR_NUM`, `PLANET_GEAR_NUM`, `RING_GEAR_NUM`, `GEAR_MODULE` (đổi số răng thì phải kiểm tra lại kích thước ring, carrier) |
 | **Chiều cao bánh răng, độ dày tấm đế / nắp** | `SUN_GEAR_HEIGHT_MM`, `PLANET_GEAR_HEIGHT_MM`, `RING_GEAR_HEIGHT_MM`, `PLATE_FLOOR_T`... |
 | **Vị trí và loại vít giữ nắp** | `CAP_SCREW_PCD`, `LUG_D`, `CAP_SCREW_L` |
-| **Rãnh chống xoay ring - nắp** | `RING_KEY_W`, `RING_KEY_D`, `RING_KEY_ANGLE` |
+| **Rãnh chống xoay ring (chốt nằm ở tấm đế)** | `RING_KEY_W`, `RING_KEY_D`, `RING_KEY_ANGLE` |
 
 Bảng giải thích từng thông số bù: [docs/reference.md](docs/reference.md).
 

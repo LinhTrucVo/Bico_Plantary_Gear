@@ -182,6 +182,9 @@ def build_plate():
     for x, y in SCREWS:
         hexagon(sk, x, y, NUT_POCKET_AF, math.degrees(math.atan2(y, x)))
     feat(b, "Pocket", "NutPocketsF", sk, NUT_POCKET_H, up=True)
+    sk = sketch(b, xy, "RingKey", FL)
+    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
+    feat(b, "Pad", "RingKeyPad", sk, PLATE_KEY_H)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
 
@@ -263,9 +266,6 @@ def build_cap():
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_HEAD_D)
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
-    sk = sketch(b, xy, "RingKey")
-    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), CAP_KEY_W)
-    feat(b, "Pad", "RingKeyPad", sk, CAP_KEY_H)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 
 

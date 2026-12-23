@@ -111,7 +111,7 @@ CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the c
 RING_GEAR_HEIGHT_MM = 12
 RING_KEY_W, RING_KEY_D = 4.0, 1.5      # anti-rotation groove along the ring OD (full height): width, radial depth
 RING_KEY_CR = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + RING_KEY_W / 2   # groove centre radius (round groove, dia RING_KEY_W)
-RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring groove and the cap key
+RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring groove and the plate key
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
@@ -119,7 +119,9 @@ PLATE_BORE_D = MOTOR_PILOT_D + PLATE_HOLE_COMP   # through bore in the motor pla
 PLATE_FLOOR_T = 8                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
 PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 9.5
+PLATE_KEY_W = RING_KEY_W - PLATE_HOLE_COMP   # round key on the plate floor, fits the ring groove
 PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
+PLATE_KEY_H = PLATE_WALL_TOP_Z - PLATE_FLOOR_T   # key runs up the whole ring seat
 MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + PLATE_HOLE_COMP, 3.1   # max screw head 5.6 x 3.1
 MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
 
@@ -211,9 +213,6 @@ PLATE_H = WT
 CAP_R = P["od"] / 2
 CAP_Z0 = PLATE_WALL_TOP_Z
 # cap key: rib in the cap bore that fills the ring groove over the 6 mm of ring inside the cap; the gap goes on the outer part (cap)
-CAP_KEY_W = RING_KEY_W - CAP_HOLE_COMP
-CAP_KEY_TIP_R = RING_KEY_CR - CAP_KEY_W / 2
-CAP_KEY_H = GEAR_TOP_Z - CAP_Z0
 CAP_T = OUT_TOP_Z - CAP_Z0
 RECESS_R = RECESS_D / 2
 CAP_RECESS_R = CAP_RECESS_D / 2

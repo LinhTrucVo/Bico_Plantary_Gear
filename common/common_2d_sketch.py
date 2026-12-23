@@ -44,6 +44,7 @@ def plate_top(s):
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
+    s.circle(RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
     for x, y in [(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]:
         rc, a0 = NUT_POCKET_AF / math.sqrt(3), math.atan2(y, x)
         for k in range(6):
@@ -63,6 +64,7 @@ def plate_top(s):
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
         ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
+        ("1.32", f"1 chot tru tron chong xoay {DIA}{PLATE_KEY_W:g} cao {PLATE_KEY_H:g} (tu day lo z{FL:g}), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7 + 2)),
         ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3x35 + dai oc)", (SCR_R, 1.4)),
     ], 42, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
@@ -247,7 +249,7 @@ def ring_top(s):
         ("4.01", f"Vanh ring ngoai {DIA}{RING_OD:g} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
         ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
         ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
-        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua nap [6] nam vao", (RING_OUT_R * 0.707, RING_OUT_R * 0.707)),
+        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua tam de [1] nam vao", (RING_OUT_R * 0.707, RING_OUT_R * 0.707)),
     ], 42, 34, 6)
     s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -40), "4.04", DIA)
 
@@ -266,12 +268,10 @@ def ring_front(s, side=False):
 def cap_top(s):
     s.lug_outline(CAP_R)
     s.circle(0, 0, CAP_RECESS_D)
-    s.circle(RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), CAP_KEY_W)
     for k, (x, y) in enumerate(SCREW_XY):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     s.notes([
-        ("6.17", f"1 chot tru tron chong xoay {DIA}{CAP_KEY_W:g} nho {CAP_RECESS_R - CAP_KEY_TIP_R:g} vao lo, cao {CAP_KEY_H:g} (tu mat duoi nap), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", (CAP_RECESS_R * 0.707, CAP_RECESS_R * 0.707)),
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
         ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} xuyen suot: chua vanh rang va vong dem nap [6W]", (0, -CAP_RECESS_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
