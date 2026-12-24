@@ -50,6 +50,11 @@ Phong cách giao tiếp:
 - Bản vẽ 2D: đánh số ghi chú theo `<trang>.<số>` (ví dụ 1.31, 13.01), không được trùng số.
 
 ## Chưa giải quyết
-- Vòng đệm nắp chỉ ép chặt, chưa khóa cơ khí.
+- Trong phiên bản oilite, Bushing 40x44x12 và Sleeve 60_44 bị dính nhau khi in, nên tăng khoảng 0.02mm gap thành 0.1mm
+- sun-planet-ring quá chật, cần calib để scale planet gear
+- mặt tiếp xúc của plate với planet gear, nâng độ cao từ 1.4mm lên 2mm, với tham số del ta để có thể tự điều chỉnh thêm
+- điều chỉnh độ sâu lỗ của carrier để lắp pin từ 4.5mm thành 4.4mm, các thành phần lắp vào lỗ này tương ứng giảm độ cao đi 1mm 
+- 
+- Vòng đệm nắp chỉ ép chặt, chưa khóa cơ kh
 - `plate_front` chưa có nét đứt hốc đai ốc.
 - Chưa có mô phỏng quay/va chạm bánh răng (FreeCAD Assembly không có kiểm tra va chạm động).

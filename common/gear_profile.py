@@ -2,6 +2,7 @@
 
 Every flank is offset by `thin` mm: an external gear shrinks inward, an internal ring cavity grows outward.
 Each tooth becomes 2*thin thinner, so a mesh gains about 4*thin of circumferential backlash.
+`tip_cut` shortens every tooth tip radially (external: smaller tip circle, internal: tips point less inward).
 """
 import math
 import Part
@@ -17,11 +18,12 @@ def _geom(e):
     return e.toNurbs().Edges[0].Curve
 
 
-def gear_geometry(module, teeth, pressure_angle_deg, internal=False, thin=0.0):
+def gear_geometry(module, teeth, pressure_angle_deg, internal=False, thin=0.0, tip_cut=0.0):
     """Closed gear outline as a list of sketch-ready Part geometry (centred on the origin)."""
     w = fcgear.FCWireBuilder()
     fn = involute.CreateInternalGear if internal else involute.CreateExternalGear
-    fn(w, module, teeth, math.radians(pressure_angle_deg))
+    add = (0.6 if internal else 1.0) - tip_cut / module
+    fn(w, module, teeth, math.radians(pressure_angle_deg), addCoeff=add)
     geoms = [g.toBSpline() if isinstance(g, Part.BezierCurve) else g for g in w.wire]
     if not thin:
         return geoms

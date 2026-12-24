@@ -57,7 +57,8 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 
 | Macro | Bộ phận | Giá trị | Ý nghĩa / lý do | Nếu lắp… |
 |---|---|---|---|---|
-| `CLEARANCE_TOOTH` | Sun, Planet, Ring (r?ng) | 0.06 | Mỗi sườn răng mỏng đi 0.06 mm (mọi bánh: sun, planet, ring). Mỗi cặp ăn khớp có hở ≈ 4×0.06 = 0.24 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
+| `CLEARANCE_TOOTH_WIDTH` | Sun, Planet, Ring (r?ng) | `HOLE_COMP`/4 = 0.0375 | Mỗi sườn răng mỏng đi 0.0375 mm (mọi bánh). Mỗi cặp ăn khớp có hở ≈ 4× = `HOLE_COMP` = 0.15 mm. Không thể tạo backlash bằng cách dời tâm vì làm kín một bên, hở bên kia | Kẹt/ồn: tăng 0.08–0.10. Rơ: giảm 0.04 |
+| `CLEARANCE_TOOTH_HEIGHT` | Sun, Planet, Ring (r?ng) | `HOLE_COMP`/4 = 0.0375 | Mọi đỉnh răng ngắn đi 0.0375 mm theo bán kính (sun/planet: đường tròn đỉnh nhỏ đi; ring: răng nhô vào ít hơn), tăng khe đỉnh–chân răng | Kẹt: tăng. Yếu/trượt: giảm |
 | `HOLE_COMP` | Mặc định cho mọi lỗ | +0.15 | Bù lỗ kiểu slicer (cộng vào đường kính lỗ). Mối ghép tĩnh: khe nằm ở mặt trong của chi tiết ngoài; kích thước danh nghĩa là kích thước lắp thật (Ø5, Ø44, Ø60, Ø65…) | Chặt: +0.2. Lỏng: +0.1 |
 | `CONTOUR_COMP` | Mặc định cho mọi biên ngoài | 0 | Bù biên ngoài kiểu slicer (cộng vào đường kính ngoài) | – |
 | `PLATE_HOLE_COMP` / `CAP_HOLE_COMP` | Tấm đế / Nắp (lỗ ring Ø65) | = `HOLE_COMP` | Lỗ Ø65.15 chứa vành ring và vòng đệm nắp Ø65 | – |
@@ -79,7 +80,7 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `CLEARANCE_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
 | `CLEARANCE_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
 
-Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `CLEARANCE_TOOTH` (backlash) không đổi.
+Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `CLEARANCE_TOOTH_WIDTH` / `CLEARANCE_TOOTH_HEIGHT` (backlash, độ cao răng) không đổi.
 
 Quy tắc chỉnh: đổi **một** thông số, chạy `build_enviroment\build_all.py`, in thử một chi tiết nhỏ (vd. thử vòng 5 mm) trước khi in cả bộ.
 

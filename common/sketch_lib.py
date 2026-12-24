@@ -54,7 +54,7 @@ def text(group, lines, x, y, size=1.6):
 
 def gear_edges(z, internal=False, rot_deg=0.0):
     out = []
-    for g in gear_geometry(m, z, P["pa"], internal, CLEARANCE_TOOTH):
+    for g in gear_geometry(m, z, P["pa"], internal, CLEARANCE_TOOTH_WIDTH, CLEARANCE_TOOTH_HEIGHT):
         if rot_deg:
             g.rotate(App.Placement(V(), App.Rotation(V(0, 0, 1), rot_deg)))
         out.append(g)

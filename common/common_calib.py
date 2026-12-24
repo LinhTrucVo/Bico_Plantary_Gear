@@ -36,7 +36,6 @@ M3_D = 3.0                          # M3 screw nominal diameter
 # Typical behaviour: holes print 0.10-0.15 mm SMALLER, outer walls 0.00-0.10 mm LARGER, Z follows the layer height.
 SELF_TAP_D = 2.8                    # drill size of the self-tapping hole in the plate wall (nominal, no compensation)
 SUN_TAP_D = 2.6                     # drill size for the sun grub screws (nominal, no compensation)
-CLEARANCE_TOOTH = 0.00                  # each tooth flank is thinned by this much (backlash = 4 x per mesh)
 
 
 
@@ -50,31 +49,33 @@ def _comp(part_name, value):
 # Nominal sizes are the real mating sizes (shaft 5, bearing 60, ring 65...), so for a static fit the gap is
 # (hole part HOLE_COMP) - (contour part CONTOUR_COMP).  Each part takes the global default unless overridden.
 HOLE_COMP = 0.15                    # default hole compensation (static gap goes on the inner face of the OUTER part)
+CLEARANCE_TOOTH_WIDTH = HOLE_COMP / 4     # each tooth flank is thinned by this much (backlash = 4 x per mesh = HOLE_COMP)
+CLEARANCE_TOOTH_HEIGHT = HOLE_COMP / 4    # every tooth tip is shortened by this much (tip-to-root gap grows)
 CONTOUR_COMP = 0.0                  # default contour compensation
-PLATE_HOLE_COMP = _comp("plate", HOLE_COMP)         # plate ring seat (vs ring OD 65)
-CAP_HOLE_COMP = _comp("cap", HOLE_COMP)           # cap bore (vs ring OD 65 and washer OD 65)
-WASHER_HOLE_COMP = _comp("washer", HOLE_COMP)        # washer bearing seat (vs 6908 OD)
-WASHER_CONTOUR_COMP = _comp("washer", CONTOUR_COMP)  # washer OD (vs cap bore)
-SUN_HOLE_COMP = _comp("sun", HOLE_COMP)           # sun bore vs motor shaft
-PLANET_HOLE_COMP = _comp("planet", 0.05)             # planet bore vs bushing / 693 OD (override: light press fit)
-CARRIER_CONTOUR_COMP = _comp("carrier", -0.15)        # carrier output shaft vs bore of the 6908 / bushing (override: slides in)
-CARRIER_HOLE_COMP = _comp("carrier", 0.05)            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
-SLEEVE_CONTOUR_COMP = _comp("sleeve", CONTOUR_COMP)  # oilite variant: printed sleeve OD (vs washer seat)
-SLEEVE_HOLE_COMP = _comp("sleeve", HOLE_COMP)        # oilite variant: printed sleeve bore vs bronze bushing OD 44
-RING_CONTOUR_COMP = _comp("ring", CONTOUR_COMP)      # ring outer diameter (vs plate / cap bore)
-SPACER_CONTOUR_COMP = _comp("spacer", CONTOUR_COMP) # bearing variant: spacer OD between the 693 inner rings
-SPACER_HOLE_COMP = _comp("spacer", HOLE_COMP)       # bearing variant: spacer bore vs 3 mm pin
-PIN_SLEEVE_CONTOUR_COMP = _comp("pin_sleeve", -0.1)      # bearing variant: pin sleeve OD vs carrier pin hole (override)
-PIN_SLEEVE_HOLE_COMP = _comp("pin_sleeve", 0.2)          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
 # Bought parts are exact (compensation 0) unless marked printable; then they follow the same global defaults.
-BUSHING_40_CONTOUR_COMP = _comp("bushing_40", CONTOUR_COMP)      # oilite variant: bushing 40x44x12 OD
-BUSHING_40_HOLE_COMP = _comp("bushing_40", HOLE_COMP)            # ... and bore
+PLATE_HOLE_COMP = _comp("plate", HOLE_COMP)         # plate ring seat (vs ring OD 65)
+RING_CONTOUR_COMP = _comp("ring", CONTOUR_COMP)      # ring outer diameter (vs plate / cap bore)
+SUN_HOLE_COMP = _comp("sun", HOLE_COMP + 0.1)           # sun bore vs motor shaft
+PLANET_HOLE_COMP = _comp("planet", HOLE_COMP)             # planet bore vs bushing / 693 OD (override: light press fit)
 PLANET_BUSHING_CONTOUR_COMP = _comp("planet_bushing", CONTOUR_COMP)  # oilite variant: bushing 8x6x10 OD
 PLANET_BUSHING_HOLE_COMP = _comp("planet_bushing", HOLE_COMP)        # ... and bore
 PIN_6_CONTOUR_COMP = _comp("pin_6", CONTOUR_COMP)                # oilite variant: pin 6 diameter
 BEARING_693_CONTOUR_COMP = _comp("bearing_693", CONTOUR_COMP)    # bearing variant: 693 OD
 BEARING_693_HOLE_COMP = _comp("bearing_693", HOLE_COMP)          # ... and bore
+SPACER_CONTOUR_COMP = _comp("spacer", CONTOUR_COMP) # bearing variant: spacer OD between the 693 inner rings
+SPACER_HOLE_COMP = _comp("spacer", HOLE_COMP)       # bearing variant: spacer bore vs 3 mm pin
 PIN_3_CONTOUR_COMP = _comp("pin_3", CONTOUR_COMP)                # bearing variant: pin 3 diameter
+PIN_SLEEVE_CONTOUR_COMP = _comp("pin_sleeve", CONTOUR_COMP)      # bearing variant: pin sleeve OD vs carrier pin hole (override)
+PIN_SLEEVE_HOLE_COMP = _comp("pin_sleeve", HOLE_COMP)          # bearing variant: pin sleeve bore vs 3 mm pin (override: small hole)
+CARRIER_CONTOUR_COMP = _comp("carrier", CONTOUR_COMP)        # carrier output shaft vs bore of the 6908 / bushing (override: slides in)
+CARRIER_HOLE_COMP = _comp("carrier", HOLE_COMP)            # carrier pin hole vs pin 6 / pin sleeve (override: press fit after shrink)
+CAP_HOLE_COMP = _comp("cap", HOLE_COMP)           # cap bore (vs ring OD 65 and washer OD 65)
+WASHER_HOLE_COMP = _comp("washer", HOLE_COMP)        # washer bearing seat (vs 6908 OD)
+WASHER_CONTOUR_COMP = _comp("washer", CONTOUR_COMP)  # washer OD (vs cap bore)
+BUSHING_40_CONTOUR_COMP = _comp("bushing_40", CONTOUR_COMP)      # oilite variant: bushing 40x44x12 OD
+BUSHING_40_HOLE_COMP = _comp("bushing_40", HOLE_COMP)            # ... and bore
+SLEEVE_CONTOUR_COMP = _comp("sleeve", CONTOUR_COMP)  # oilite variant: printed sleeve OD (vs washer seat)
+SLEEVE_HOLE_COMP = _comp("sleeve", HOLE_COMP)        # oilite variant: printed sleeve bore vs bronze bushing OD 44
 BEARING_6908_CONTOUR_COMP = _comp("bearing_6908", CONTOUR_COMP)  # bearing variant: 6908 OD
 BEARING_6908_HOLE_COMP = _comp("bearing_6908", HOLE_COMP)        # ... and bore
 # ---------- Intentional clearances (design gaps / backlash, not printer compensation) ----------
