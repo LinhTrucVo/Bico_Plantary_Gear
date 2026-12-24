@@ -178,6 +178,16 @@ OUT_TOP_Z = BEARING_TOP_Z + CAP_TOP_EXTRA   # cap top
 CARRIER_SHAFT_EXTRA = 2.0              # carrier output shaft above the cap top
 CARRIER_TOP_Z = OUT_TOP_Z + CARRIER_SHAFT_EXTRA
 SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4
+# centre bore of the carrier output shaft for the 5 mm driven shaft, plus 2 radial M3 x 10 screws to clamp it
+OUT_BORE_NOM_D = 5
+OUT_BORE_D = OUT_BORE_NOM_D + CARRIER_HOLE_COMP
+OUT_BORE_DEPTH = 8
+OUT_SCREW_ANGLES = (45, 135)
+OUT_SCREW_Z = 5                        # screw axis below the carrier top
+OUT_SCREW_L = 10                       # M3 x 10: threaded hole from the 5 mm bore outwards
+OUT_SCREW_HEAD_D = 5                   # head pocket (counterbore) reaches the shaft surface
+OUT_SCREW_TAP_D = SUN_SET_SCREW_TAP_D
+OUT_SCREW_CB_R0 = OUT_BORE_NOM_D / 2 + OUT_SCREW_L   # counterbore starts here (radius) and runs out to the surface
 
 # ---------- Carrier pins (common carrier, hole sized for the 6 mm pin / pin sleeve) ----------
 PIN_PCD_R = 18                         # = centre distance

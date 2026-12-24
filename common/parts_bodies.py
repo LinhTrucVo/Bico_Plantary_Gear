@@ -314,6 +314,37 @@ def build_carrier(path, pin_d):
     for x, y in TOPHOLES:
         circ(sk, x, y, SHAFT_HOLE_D)
     feat(b, "Pocket", "TopHolesF", sk, SHAFT_HOLE_DEPTH)
+    sk = sketch(b, xy, "OutBore", SHAFT_TOP)
+    circ(sk, 0, 0, OUT_BORE_D)
+    feat(b, "Pocket", "OutBoreF", sk, OUT_BORE_DEPTH)
+    zc = SHAFT_TOP - OUT_SCREW_Z
+    pl = [f for f in b.Origin.OriginFeatures if f.Role == "YZ_Plane"][0]
+    for ang in OUT_SCREW_ANGLES:
+        d = V(math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)
+        for tag, dia, r0, r1 in (("Tap", OUT_SCREW_TAP_D, 0, OUT_SCREW_CB_R0), ("Cb", OUT_SCREW_HEAD_D + CARRIER_HOLE_COMP, OUT_SCREW_CB_R0, OUT_SHAFT_D / 2 + 1)):
+            done = False
+            for off, sgn in ((r0, 1), (r0, -1), (-r0, 1), (-r0, -1)):
+                for rev in (False, True):
+                    sk = b.newObject("Sketcher::SketchObject", "Screw%s%d" % (tag, ang))
+                    sk.AttachmentSupport = [(pl, "")]
+                    sk.MapMode = "FlatFace"
+                    sk.AttachmentOffset = App.Placement(V(), App.Rotation(V(0, 1, 0), sgn * ang)).multiply(App.Placement(V(0, 0, off), App.Rotation()))
+                    sk.addGeometry(Part.Circle(V(0, zc, 0), V(0, 0, 1), dia / 2), False)
+                    pk = feat(b, "Pocket", "Screw%sHole%d" % (tag, ang), sk, r1 - r0)
+                    pk.Reversed = rev
+                    doc.recompute()
+                    mid = (r0 + r1) / 2
+                    ok = (b.Shape.isInside(d * mid + V(0, 0, zc), 1e-6, True) is False
+                          and b.Shape.isInside(d * -(mid) + V(0, 0, zc), 1e-6, True) is True)
+                    if ok and pk.isValid():
+                        done = True
+                        break
+                    b.removeObject(pk)
+                    doc.removeObject(sk.Name)
+                    doc.recompute()
+                if done:
+                    break
+            assert done, ("carrier screw hole", tag, ang)
     save(doc, b, path, "Carrier " + path.split("\\")[-2])
 
 

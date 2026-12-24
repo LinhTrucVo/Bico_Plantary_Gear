@@ -336,6 +336,7 @@ def washer_front(s, side=False):
 def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
     s.circle(0, 0, CARRIER_DISC_D, pos=True)
     s.circle(0, 0, OUT_SHAFT_D)
+    s.circle(0, 0, OUT_BORE_D, dim=False)
     for k, (x, y) in enumerate(HOLE_XY):
         s.circle(x, y, SHAFT_HOLE_D, pos=(k == 0), dim=(k == 0))
     for k, ang in enumerate(pin_ang):
@@ -346,6 +347,8 @@ def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
         (f"{tag}.02", f"Truc ra {DIA}{OUT_SHAFT_D:g} (= {OUT_SHAFT_NOM_D} - {SHAFT_CLEAR}) cao {CARRIER_TOP_Z - CARRIER_DISC_TOP_Z:g}, nh? len tren mat nap {CARRIER_TOP_Z - OUT_TOP_Z:g}", (12.3, -12.3)),
         (f"{tag}.03", f"{SHAFT_HOLE_N}x lo {DIA}{SHAFT_HOLE_D} sau {SHAFT_HOLE_DEPTH} tren PCD {DIA}{SHAFT_HOLE_PCD} (mat truc ra)", (SHAFT_HOLE_PCD / 2, 3)),
         (f"{tag}.04", f"3x lo ep chot {DIA}{pin_hole:g} sau {PIN_HOLE_DEPTH} (mat duoi), chot/ong lot chi vao {PIN_INSERT_DEPTH:g}, R{PIN_PCD_R}", (15.59, -9)),
+        (f"{tag}.16", f"Lo giua {DIA}{OUT_BORE_D:g} sau {OUT_BORE_DEPTH} cho truc {OUT_BORE_NOM_D} mm", (0, 2.5)),
+        (f"{tag}.17", f"2x lo ngang goc {OUT_SCREW_ANGLES[0]} va {OUT_SCREW_ANGLES[1]} do, cach dinh truc {OUT_SCREW_Z}: ren M3 {DIA}{OUT_SCREW_TAP_D:g} dai {OUT_SCREW_L} tu lo giua, roi lo dau bulong {DIA}{OUT_SCREW_HEAD_D + CARRIER_HOLE_COMP:g} ra mat truc", (OUT_SHAFT_D / 2, 0)),
     ], 42, 32, 6)
     s.dim((-SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (0, -34), f"{tag}.05", DIA)
     s.dim((0, 0), (0, PIN_PCD_R), (-30, 0), f"{tag}.06")
@@ -362,6 +365,13 @@ def carrier_front(s, side=False, pin_hole=CARRIER_PIN_HOLE, tag="5"):
     for c in (SHAFT_HOLE_PCD / 2, 0, -SHAFT_HOLE_PCD / 2):
         s.dashed(c - SHAFT_HOLE_D / 2, z2 - SHAFT_HOLE_DEPTH, c - SHAFT_HOLE_D / 2, z2, 1.0, 0.6)
         s.dashed(c + SHAFT_HOLE_D / 2, z2 - SHAFT_HOLE_DEPTH, c + SHAFT_HOLE_D / 2, z2, 1.0, 0.6)
+    s.dashed(-OUT_BORE_D / 2, z2 - OUT_BORE_DEPTH, -OUT_BORE_D / 2, z2, 1.0, 0.6)
+    s.dashed(OUT_BORE_D / 2, z2 - OUT_BORE_DEPTH, OUT_BORE_D / 2, z2, 1.0, 0.6)
+    if not side:
+        zc = z2 - OUT_SCREW_Z
+        for sg in (1, -1):
+            s.dashed(sg * OUT_SHAFT_D / 2, zc - OUT_SCREW_HEAD_D / 2, sg * OUT_SCREW_CB_R0, zc - OUT_SCREW_HEAD_D / 2, 1.0, 0.6)
+            s.dashed(sg * OUT_SHAFT_D / 2, zc + OUT_SCREW_HEAD_D / 2, sg * OUT_SCREW_CB_R0, zc + OUT_SCREW_HEAD_D / 2, 1.0, 0.6)
     if side:
         return
     s.dim((-CARRIER_DISC_D / 2, z0), (CARRIER_DISC_D / 2, z0), (0, z0 - 5), f"{tag}.07", DIA)
