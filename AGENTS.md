@@ -11,7 +11,6 @@ Khi nhận một yêu cầu thay đổi:
 3. Chỉ làm đúng yêu cầu, không tự sửa thêm. Thấy vấn đề khác thì báo, không tự sửa.
 4. Sau khi sửa: build lại, kiểm tra `BUILD_RESULT OK` và chi tiết bị ảnh hưởng có `valid`, không `Invalid`/`Error`.
 5. Cập nhật tài liệu liên quan: README nếu đổi thông số người dùng chỉnh được, `docs\reference.md` nếu đổi quy tắc bù, file này nếu đổi quy ước.
-6. Commit ngắn gọn, mỗi thay đổi một commit.
 
 Phong cách giao tiếp:
 - Người dùng nói tiếng Việt. Trả lời ngắn gọn, bằng tiếng Việt.
@@ -50,11 +49,11 @@ Phong cách giao tiếp:
 - Bản vẽ 2D: đánh số ghi chú theo `<trang>.<số>` (ví dụ 1.31, 13.01), không được trùng số.
 
 ## Chưa giải quyết
-- Trong phiên bản oilite, Bushing 40x44x12 và Sleeve 60_44 bị dính nhau khi in, nên tăng khoảng 0.02mm gap thành 0.1mm
-- sun-planet-ring quá chật, cần calib để scale planet gear
 - mặt tiếp xúc của plate với planet gear, nâng độ cao từ 1.4mm lên 2mm, với tham số del ta để có thể tự điều chỉnh thêm
-- điều chỉnh độ sâu lỗ của carrier để lắp pin từ 4.5mm thành 4.4mm, các thành phần lắp vào lỗ này tương ứng giảm độ cao đi 1mm 
-- 
-- Vòng đệm nắp chỉ ép chặt, chưa khóa cơ kh
+- điều chỉnh độ sâu lỗ của carrier để lắp pin từ 4.5mm thành 4.4mm, các thành phần lắp vào lỗ này tương ứng giảm độ cao đi 1mm từ đáy lỗ mắt dưới của carrier
+- tăng độ dày từ mặt trên của nắp thêm 1mm, sau đó tạo 1 vành rộng 2mm dày 0.8mm để chặn vòng bi, 
+- tăng độ dày của carrier từ mặt trên thêm 2mm
+- hiện tại, khi đặt nắp lên plate khá trơn, chọn 2 tai của nắp và plate để tạo gap nhỏ ở vành tai của plate, và ở nắp nhô ra 1 thanh tương ứng để gá lại ko bị trượt
+- Vòng đệm nắp chỉ ép chặt, chưa khóa cơ khí giống ring với plate, chọn 2 tai đổi xứng, tạo rãnh ở plate và khấc ở nắp để có thể chặn chống trượt
 - `plate_front` chưa có nét đứt hốc đai ốc.
 - Chưa có mô phỏng quay/va chạm bánh răng (FreeCAD Assembly không có kiểm tra va chạm động).

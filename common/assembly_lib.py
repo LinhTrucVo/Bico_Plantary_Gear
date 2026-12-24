@@ -48,7 +48,7 @@ def part_table(variant, c):
     if variant == "oilite":
         mid = [
             ("11 Bushing 8x6x10", "bushing_8x6x10.FCStd", (0.8, 0.6, 0.2), c["PLANET_Z0"], 5, "planets"),
-            ("9 Pin 6x15", "pin_6x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), c["PLANET_Z0"], 6, "planets"),
+            ("9 Pin 6x%g" % c["PIN_L"], "pin_6x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), c["PLANET_Z0"], 6, "planets"),
             ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), c["CARRIER_Z0"], 6, None),
             ("7 Bushing 40x44x12", "bushing_40x44x12.FCStd", (0.8, 0.6, 0.2), c["OUT_Z0"], "top2", None),
             ("7S Sleeve 60x44x12", "sleeve_60x44x12.FCStd", (0.35, 0.8, 0.8), c["OUT_Z0"], "top", None),
@@ -59,17 +59,18 @@ def part_table(variant, c):
             ("B2 Bearing 693 low", "bearing_693.FCStd", (0.55, 0.65, 0.8), pz, 5, "planets"),
             ("B3 Spacer 5x3x2", "spacer_5x3x2.FCStd", (0.95, 0.6, 0.75), pz + bh, 6, "planets"),
             ("B2 Bearing 693 high", "bearing_693.FCStd", (0.55, 0.65, 0.8), pz + ph - bh, 7, "planets"),
-            ("B4 Pin 3x15", "pin_3x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), pz, 8, "planets"),
-            ("B5 Pin sleeve 3x6x4.5", "pin_sleeve_3x6x4.5.FCStd", (0.6, 0.4, 0.2), c["CARRIER_Z0"], 8, "planets"),
+            ("B4 Pin 3x%g" % c["PIN_L"], "pin_3x%g.FCStd" % c["PIN_L"], (0.8, 0.8, 0.85), pz, 8, "planets"),
+            ("B5 Pin sleeve 3x6x%g" % c["BRG_SLEEVE_H"], "pin_sleeve_3x6x%g.FCStd" % c["BRG_SLEEVE_H"], (0.6, 0.4, 0.2), c["CARRIER_Z0"], 8, "planets"),
             ("5 Carrier", "carrier.FCStd", (0.9, 0.2, 0.2), c["CARRIER_Z0"], 8, None),
             ("B1 Bearing 6908", "bearing_6908.FCStd", (0.55, 0.65, 0.8), c["OUT_Z0"], "top", None),
         ]
     last = max(i[4] for i in mid if i[4] not in ("top", "top2")) + 1
-    cap = [("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), c["CAP_Z0"], last, None),
-           ("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), c["WASHER_Z0"], last + 1, None)]
-    # bearing / bushing / sleeve are pressed in from the top, so they sit above the cap when exploded
-    mid = [i[:4] + (last + 2 + (i[4] == "top2"),) + i[5:] if i[4] in ("top", "top2") else i for i in mid]
-    return lo + mid + cap, last + 4
+    cap_k = last + 2 + (variant == "oilite")
+    cap = [("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), c["WASHER_Z0"], last, None),
+           ("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), c["CAP_Z0"], cap_k, None)]
+    # exploded order: carrier -> washer -> bearing / bushing + sleeve -> cap -> screws
+    mid = [i[:4] + (last + 1 + (i[4] == "top2"),) + i[5:] if i[4] in ("top", "top2") else i for i in mid]
+    return lo + mid + cap, cap_k + 1
 
 
 def build(variant):

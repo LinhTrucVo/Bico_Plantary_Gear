@@ -1,4 +1,4 @@
-"""Builds every 3D part body from the macros at the top of gearbox_sketches.py.
+﻿"""Builds every 3D part body from the macros at the top of gearbox_sketches.py.
 
 Run:  freecadcmd.exe common\parts_bodies.py
 Local z = 0 is each part's own base; the assembly z of that base is printed in BASE_Z.
@@ -26,13 +26,13 @@ HP = MOTOR_HOLE_PITCH / 2
 SCR_R = CAP_SCREW_PCD / 2
 CAP_Z0 = PLATE_WALL_TOP_Z
 CAP_T = OUT_TOP_Z - CAP_Z0
-SHAFT_TOP = OUT_TOP_Z - CARRIER_Z0
+SHAFT_TOP = CARRIER_TOP_Z - CARRIER_Z0
 SCREWS = [(SCR_R * math.cos(math.radians(90 * k)), SCR_R * math.sin(math.radians(90 * k))) for k in range(CAP_SCREW_N)]
 TOPHOLES = [(SHAFT_HOLE_PCD / 2 * math.cos(math.radians(90 * k)),
              SHAFT_HOLE_PCD / 2 * math.sin(math.radians(90 * k))) for k in range(SHAFT_HOLE_N)]
 PINS = [(PIN_PCD_R * math.cos(math.radians(g)), PIN_PCD_R * math.sin(math.radians(g))) for g in (90, 210, 330)]
 BASE_Z = {"motor": 0, "plate": 0, "ring": PLATE_FLOOR_T, "sun": SUN_HUB_Z0, "planet": PLANET_Z0,
-          "carrier": CARRIER_Z0, "cap": CAP_Z0, "washer": GEAR_TOP_Z, "out": CAP_CAVITY_TOP_Z}
+          "carrier": CARRIER_Z0, "cap": CAP_Z0, "washer": GEAR_TOP_Z, "out": OUT_Z0}
 
 
 def gear_wire(z, internal=False):
@@ -185,6 +185,10 @@ def build_plate():
     sk = sketch(b, xy, "RingKey", FL)
     circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
     feat(b, "Pad", "RingKeyPad", sk, PLATE_KEY_H)
+    sk = sketch(b, xy, "LugSlots", WT)
+    for ang in LUG_KEY_ANGLES:
+        circ(sk, LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D + PLATE_HOLE_COMP)
+    feat(b, "Pocket", "LugSlotsF", sk, LUG_KEY_H + PLATE_HOLE_COMP)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
 
@@ -258,6 +262,10 @@ def build_cap():
     sk = sketch(b, xy, "Bore")
     circ(sk, 0, 0, CAP_RECESS_D)
     feat(b, "Pocket", "BoreF", sk, CAP_T, up=True)
+    sk = sketch(b, xy, "Lip", CAP_T)
+    circ(sk, 0, 0, CAP_RECESS_D + 2)
+    circ(sk, 0, 0, 2 * LIP_R)
+    feat(b, "Pad", "LipPad", sk, CAP_LIP_T, up=True)
     sk = sketch(b, xy, "ScrewClearance", CAP_T)
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_CLEAR_D)
@@ -266,6 +274,10 @@ def build_cap():
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_HEAD_D)
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
+    sk = sketch(b, xy, "LugKeys", 0)
+    for ang in LUG_KEY_ANGLES:
+        circ(sk, LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D)
+    feat(b, "Pad", "LugKeysPad", sk, LUG_KEY_H, up=True)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 
 
@@ -320,5 +332,5 @@ tube("Bearing6908", "Bearing 6908", BRG + "bearing_6908.FCStd", OUT_BEARING_OD, 
 tube("Bearing693", "Bearing 693", BRG + "bearing_693.FCStd", PLANET_BRG_OD, PLANET_BRG_ID, PLANET_BRG_H)
 tube("Spacer", "Spacer 3/5x2", BRG + "spacer_5x3x2.FCStd", PLANET_SPACER_OD, PLANET_SPACER_ID, PLANET_SPACER_H)
 tube("Pin3", "Pin 3", BRG + f"pin_3x{PIN_L:g}.FCStd", PIN_BRG_D, 0, PIN_L)
-tube("PinSleeve", "Pin sleeve 3/6x4.5", BRG + "pin_sleeve_3x6x4.5.FCStd", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H)
+tube("PinSleeve", f"Pin sleeve 3/6x{BRG_SLEEVE_H:g}", BRG + f"pin_sleeve_3x6x{BRG_SLEEVE_H:g}.FCStd", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H)
 print("BASE_Z", BASE_Z, "PIN_L", PIN_L, "OUT_TOP_Z", OUT_TOP_Z)

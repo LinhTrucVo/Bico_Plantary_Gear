@@ -12,7 +12,7 @@ PIN_BRG_NOM_D = PLANET_BRG_NOM_ID
 PIN_BRG_D = PIN_BRG_NOM_D + PIN_3_CONTOUR_COMP              # pin runs through the 693 bearings
 BRG_SLEEVE_OD = CARRIER_PIN_D + PIN_SLEEVE_CONTOUR_COMP   # sleeve fills the common carrier hole
 PIN_SLEEVE_ID = PIN_BRG_NOM_D + PIN_SLEEVE_HOLE_COMP         # sleeve bore around the 3 mm pin
-BRG_SLEEVE_H = PIN_HOLE_DEPTH          # only as deep as the carrier hole
+BRG_SLEEVE_H = PIN_INSERT_DEPTH        # same depth as the pin inside the carrier hole
 
 BRG_HALF = [(OUT_BEARING_ID / 2, OUT_Z0), (OUT_BEARING_OD / 2, OUT_Z0), (OUT_BEARING_OD / 2, OUT_Z0 + OUT_BEARING_H),
             (OUT_BEARING_ID / 2, OUT_Z0 + OUT_BEARING_H)]

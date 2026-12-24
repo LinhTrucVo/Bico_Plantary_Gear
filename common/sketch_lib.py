@@ -292,7 +292,7 @@ def pin_part(idx, key, title, d, qty, col, hole_d, note):
             return
         s.dim((-d / 2, 0), (d / 2, 0), (0, -3), f"{ref}.2", DIA)
         s.dim((-d / 2, 0), (-d / 2, PIN_L), (-d / 2 - 6, 0), f"{ref}.3")
-        s.dim((d / 2, PIN_L - PIN_HOLE_DEPTH), (d / 2, PIN_L), (d / 2 + 6, 0), f"{ref}.4")
+        s.dim((d / 2, PIN_L - PIN_INSERT_DEPTH), (d / 2, PIN_L), (d / 2 + 6, 0), f"{ref}.4")
 
     part(idx, key, title, front, top, lambda s: front(s, True), col=col)
 

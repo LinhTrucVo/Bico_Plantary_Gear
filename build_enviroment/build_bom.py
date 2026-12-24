@@ -30,6 +30,9 @@ def _prog(done, total, msg):
 COMMON_2D = "common/common_2d_sketch.FCStd"
 OILITE_2D = "plantary_oilite_reducer/oilite_2d_sketch.FCStd"
 BEARING_2D = "plantary_bearing_reducer/bearing_2d_sketch.FCStd"
+sys.path[:0] = [os.path.join(ROOT, "common"), os.path.join(ROOT, "plantary_bearing_reducer")]
+from common_calib import PIN_L
+from bearing_calib import BRG_SLEEVE_H
 PRINT, BUY = "In 3D (PLA/PETG)", "Mua sẵn"
 PARTS = [
     ("1", COMMON_2D, "GB_1_MotorPlate", "common/motor_plate.FCStd", "Tấm đế motor", 1, PRINT, "Chung"),
@@ -43,13 +46,13 @@ PARTS = [
     ("13", COMMON_2D, "GB_13_NutM3", "common/nut_m3.FCStd", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
     ("7", OILITE_2D, "GB_7_Bushing40", "plantary_oilite_reducer/bushing_40x44x12.FCStd", "Ống lót đồng 40x44x12", 1, BUY, "Oilite"),
     ("7S", OILITE_2D, "GB_7S_Sleeve60", "plantary_oilite_reducer/sleeve_60x44x12.FCStd", "Ống lót nhựa 60/44x12", 1, PRINT, "Oilite"),
-    ("9", OILITE_2D, "GB_9_Pin6", "plantary_oilite_reducer/pin_6x15.1.FCStd", "Chốt thép Ø6x15", 3, BUY, "Oilite"),
+    ("9", OILITE_2D, "GB_9_Pin6", f"plantary_oilite_reducer/pin_6x{PIN_L:g}.FCStd", f"Chốt thép Ø6x{PIN_L:g}", 3, BUY, "Oilite"),
     ("11", OILITE_2D, "GB_11_PlanetBushing", "plantary_oilite_reducer/bushing_8x6x10.FCStd", "Ống lót đồng planet 8x6x10", 3, BUY, "Oilite"),
     ("B1", BEARING_2D, "GB_B1_Bearing6908", "plantary_bearing_reducer/bearing_6908.FCStd", "Vòng bi 6908 (40x60x12)", 1, BUY, "Bearing"),
     ("B2", BEARING_2D, "GB_B2_Bearing693", "plantary_bearing_reducer/bearing_693.FCStd", "Vòng bi 693 (3x8x4)", 6, BUY, "Bearing"),
     ("B3", BEARING_2D, "GB_B3_Spacer", "plantary_bearing_reducer/spacer_5x3x2.FCStd", "Ống cách giữa 2 bi 693", 3, PRINT, "Bearing"),
-    ("B4", BEARING_2D, "GB_B4_Pin3", "plantary_bearing_reducer/pin_3x15.1.FCStd", "Chốt thép Ø3x15", 3, BUY, "Bearing"),
-    ("B5", BEARING_2D, "GB_B5_PinSleeve", "plantary_bearing_reducer/pin_sleeve_3x6x4.5.FCStd", "Ống lót chốt 3/6x4.5", 3, PRINT, "Bearing"),
+    ("B4", BEARING_2D, "GB_B4_Pin3", f"plantary_bearing_reducer/pin_3x{PIN_L:g}.FCStd", f"Chốt thép Ø3x{PIN_L:g}", 3, BUY, "Bearing"),
+    ("B5", BEARING_2D, "GB_B5_PinSleeve", f"plantary_bearing_reducer/pin_sleeve_3x6x{BRG_SLEEVE_H:g}.FCStd", f"Ống lót chốt 3/6x{BRG_SLEEVE_H:g}", 3, PRINT, "Bearing"),
 ]
 OVERVIEW = [("oilite", "plantary_oilite_reducer/assembly_oilite.FCStd", "plantary_oilite_reducer/exploded_3d.FCStd"),
             ("bearing", "plantary_bearing_reducer/assembly_bearing.FCStd", "plantary_bearing_reducer/exploded_3d.FCStd")]

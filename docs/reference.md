@@ -78,7 +78,7 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `CLEARANCE_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
 | `CLEARANCE_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
 | `CLEARANCE_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |
-| `CLEARANCE_BOSS_BELOW_PLANET` | T?m ?? (boss, Z) | +0.6 | Mặt boss plate thấp hơn đáy planet | – |
+| `CLEARANCE_BOSS_BELOW_PLANET` | Boss plate (Z) | 0 | M?t boss th?p h?n ??y planet; 0 = boss cao 2 mm tr?n s?n, ch?m planet. T?ng ?? t?o khe | ? |
 
 Danh sách `PRINT_PARTS` trong `common\common_calib.py` (`{"part_name": ..., "printable": True/False}`) chọn chi tiết nào được in. Chi tiết `printable = False` (mua sẵn / gia công, ví dụ planet kim loại) có mọi `*_COMP` = 0, tức đúng kích thước danh nghĩa. `CLEARANCE_TOOTH_WIDTH` / `CLEARANCE_TOOTH_HEIGHT` (backlash, độ cao răng) không đổi.
 
@@ -89,7 +89,10 @@ Quy tắc chỉnh: đổi **một** thông số, chạy `build_enviroment\build_
 * Vật liệu **PLA** và chốt planet là **thép mua sẵn** (nếu in chốt, tăng `CARRIER_HOLE_COMP`).
 * Độ co/giãn lỗ trên chỉ là kinh nghiệm chung, chưa hiệu chuẩn trên máy của bạn: in thử một tấm có các lỗ Ø5, 6, 8, 40, 60
   rồi đo để chỉnh các thông số tương ứng.
-* Chiều dài chốt tự tính = `PIN_L` (15.1) – dùng chốt thép 15 mm.
+* Chiều dài chốt = `PIN_L` (15). Lỗ carrier sâu `PIN_HOLE_DEPTH` 4.4; chốt/ống lót vào `PIN_INSERT_DEPTH` = 4.4 − `PIN_END_BACKOFF` (0); ống lót 3/6x4.4.
+* Nắp cao hơn mặt trên bearing `CAP_TOP_EXTRA` (1). Vành chắn bearing ở mặt trên nắp, rộng `CAP_LIP_W` (4), dày `CAP_LIP_T` (0.8). Bearing nhét vào washer từ trên, cụm washer+bearing đẩy vào nắp từ dưới lên. Trục carrier cao hơn mặt nắp 2 (`CARRIER_SHAFT_EXTRA`).
+* Trục ra carrier nhô cao hơn mặt trên bearing `CARRIER_SHAFT_EXTRA` (2).
+* Khóa nắp–plate: 2 chốt tròn Ø`LUG_KEY_D` (2.5), cao `LUG_KEY_H` (2) ở nắp tại bán kính `LUG_KEY_CR`, góc `LUG_KEY_ANGLES` (0°, 180°), cắm vào 2 lỗ tròn ở tai plate; lỗ rộng hơn `PLATE_HOLE_COMP`.
 * Thành nắp tại vị trí vít M3 vẫn bằng 0 mm; counterbore lớn hơn (5.2) có thể hơi lẹm mép nắp.
 
 ## Tai bat vit nap / de (lugs)

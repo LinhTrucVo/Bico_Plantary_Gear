@@ -1,4 +1,4 @@
-"""Parameters of the parts shared by both variants (motor, gears, plate, cap, carrier).
+﻿"""Parameters of the parts shared by both variants (motor, gears, plate, cap, carrier).
 Units (SI): lengths in mm, angles in degrees.  Counts and the gear module are dimensionless / mm.
 z = 0 is the motor face."""
 import math
@@ -7,24 +7,24 @@ import math
 # so all its compensation is 0 (e.g. set planet to False for a metal planet gear).
 PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "motor", "printable": False},          # Motor NEMA17 42x40
-    {"part_name": "plate", "printable": True},           # Tấm đế motor
-    {"part_name": "nut_m3", "printable": False},         # Đai ốc M3 (đáy tấm đế)
-    {"part_name": "ring", "printable": True},            # Vành răng Ring 56T
-    {"part_name": "sun", "printable": True},             # Bánh răng Sun 16T
-    {"part_name": "planet", "printable": True},          # Bánh răng Planet 20T
-    {"part_name": "planet_bushing", "printable": True}, # Ống lót đồng planet 8x6x10 (oilite)
-    {"part_name": "pin_6", "printable": True},          # Chốt thép Ø6x15 (oilite)
-    {"part_name": "bearing_693", "printable": False},    # Vòng bi 693 (3x8x4) (bearing)
-    {"part_name": "spacer", "printable": True},          # Ống cách giữa 2 bi 693 (bearing)
-    {"part_name": "pin_3", "printable": True},          # Chốt thép Ø3x15 (bearing)
-    {"part_name": "pin_sleeve", "printable": True},      # Ống lót chốt 3/6x4.5 (bearing)
-    {"part_name": "carrier", "printable": True},         # Carrier (giá hành tinh)
-    {"part_name": "cap", "printable": True},             # Nắp
-    {"part_name": "washer", "printable": True},          # Vòng đệm nắp
-    {"part_name": "bushing_40", "printable": True},     # Ống lót đồng 40x44x12 (oilite)
-    {"part_name": "sleeve", "printable": True},          # Ống lót nhựa 60/44x12 (oilite)
-    {"part_name": "bearing_6908", "printable": False},   # Vòng bi 6908 (40x60x12) (bearing)
-    {"part_name": "screw_m3", "printable": False},       # Vít M3x32 giữ nắp
+    {"part_name": "plate", "printable": True},           # Táº¥m Ä‘áº¿ motor
+    {"part_name": "nut_m3", "printable": False},         # Äai á»‘c M3 (Ä‘Ã¡y táº¥m Ä‘áº¿)
+    {"part_name": "ring", "printable": True},            # VÃ nh rÄƒng Ring 56T
+    {"part_name": "sun", "printable": True},             # BÃ¡nh rÄƒng Sun 16T
+    {"part_name": "planet", "printable": True},          # BÃ¡nh rÄƒng Planet 20T
+    {"part_name": "planet_bushing", "printable": True}, # á»ng lÃ³t Ä‘á»“ng planet 8x6x10 (oilite)
+    {"part_name": "pin_6", "printable": True},          # Chá»‘t thÃ©p Ã˜6x15 (oilite)
+    {"part_name": "bearing_693", "printable": False},    # VÃ²ng bi 693 (3x8x4) (bearing)
+    {"part_name": "spacer", "printable": True},          # á»ng cÃ¡ch giá»¯a 2 bi 693 (bearing)
+    {"part_name": "pin_3", "printable": True},          # Chá»‘t thÃ©p Ã˜3x15 (bearing)
+    {"part_name": "pin_sleeve", "printable": True},      # á»ng lÃ³t chá»‘t 3/6x4.5 (bearing)
+    {"part_name": "carrier", "printable": True},         # Carrier (giÃ¡ hÃ nh tinh)
+    {"part_name": "cap", "printable": True},             # Náº¯p
+    {"part_name": "washer", "printable": True},          # VÃ²ng Ä‘á»‡m náº¯p
+    {"part_name": "bushing_40", "printable": True},     # á»ng lÃ³t Ä‘á»“ng 40x44x12 (oilite)
+    {"part_name": "sleeve", "printable": True},          # á»ng lÃ³t nhá»±a 60/44x12 (oilite)
+    {"part_name": "bearing_6908", "printable": False},   # VÃ²ng bi 6908 (40x60x12) (bearing)
+    {"part_name": "screw_m3", "printable": False},       # VÃ­t M3x32 giá»¯ náº¯p
 ]
 
 
@@ -84,7 +84,7 @@ CLEARANCE_SUN_Z = 0.4                   # gap between the sun hub and the motor 
 CLEARANCE_CAVITY_D = 1.0                # cap carrier cavity minus carrier disc diameter
 CLEARANCE_CAVITY_TOP_Z = 0.6            # cavity roof above the carrier disc top
 CLEARANCE_CARRIER_GAP_Z = 0.6           # carrier disc above the gear tops
-CLEARANCE_BOSS_BELOW_PLANET = 0.6       # plate boss top below the planet bottom
+CLEARANCE_BOSS_BELOW_PLANET = 0.0       # plate boss top below the planet bottom (0 = boss 2 mm above the floor, touches the planet; raise to open a gap)
 # ---------- Motor ----------
 STEPPER_SIZE_MM = 42
 STEPPER_SHAFT_D = 5                    # motor shaft, round
@@ -116,10 +116,11 @@ RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring gro
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
-PLATE_BORE_D = MOTOR_PILOT_D + PLATE_HOLE_COMP   # through bore in the motor plate (pilot clearance)
+PLATE_BORE_BASE_D = 40   # = OUT_SHAFT_NOM_D (carrier shaft), R20
+PLATE_BORE_D = PLATE_BORE_BASE_D + PLATE_HOLE_COMP   # through bore in the motor plate
 PLATE_FLOOR_T = 8                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
-PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 9.5
+PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 10 (boss 2 mm over the floor)
 PLATE_KEY_W = RING_KEY_W - PLATE_HOLE_COMP   # round key on the plate floor, fits the ring groove
 PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
 PLATE_KEY_H = PLATE_WALL_TOP_Z - PLATE_FLOOR_T   # key runs up the whole ring seat
@@ -130,6 +131,10 @@ MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
 LUG_D = 10                            # diameter of each screw lug (round boss on plate and cap)
 CAP_SCREW_N = 4
+LUG_KEY_ANGLES = (0, 180)             # the 2 lugs (plate/cap) that carry the anti-slide bar
+LUG_KEY_D = 2.5                       # round pin diameter (cap) / round hole (plate, + PLATE_HOLE_COMP)
+LUG_KEY_H = 2                         # pin height (protrudes below the cap into the plate hole)
+LUG_KEY_CR = CAP_SCREW_PCD / 2 + 3.3  # pin centre radius, on the outer rim of the lug (outside the screw hole)
 CAP_SCREW_L = 35                       # M3x35: head in the cap counterbore, tip reaches the nut at the plate bottom
 NUT_M3_AF, NUT_M3_H = 5.5, 2.4         # M3 hex nut: across flats, thickness
 CAP_SCREW_TAP_D = SELF_TAP_D                  # self-tapping hole in the plate wall
@@ -164,7 +169,14 @@ OUT_SHAFT_D = OUT_SHAFT_NOM_D + CARRIER_CONTOUR_COMP
 CAP_CAVITY_D = CARRIER_DISC_D + CLEARANCE_CAVITY_D   # carrier disc cavity
 CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + CLEARANCE_CAVITY_TOP_Z
 CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
-OUT_TOP_Z = CAP_CAVITY_TOP_Z + OUT_SEAT_H   # cap top = carrier shaft top
+CAP_LIP_W = 4.0                        # bearing retaining lip on top of the cap, radial width
+CAP_LIP_T = 0.8                        # lip thickness (top of the cap, holds the bearing down)
+OUT_Z0 = CAP_CAVITY_TOP_Z   # bottom of the bearing / bushing / sleeve (on the washer floor)
+BEARING_TOP_Z = OUT_Z0 + OUT_SEAT_H   # top of the 6908 / bushing seat
+CAP_TOP_EXTRA = 1.0                    # cap top above the bearing top (the lip sits in this)
+OUT_TOP_Z = BEARING_TOP_Z + CAP_TOP_EXTRA   # cap top
+CARRIER_SHAFT_EXTRA = 2.0              # carrier output shaft above the cap top
+CARRIER_TOP_Z = OUT_TOP_Z + CARRIER_SHAFT_EXTRA
 SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4
 
 # ---------- Carrier pins (common carrier, hole sized for the 6 mm pin / pin sleeve) ----------
@@ -172,8 +184,10 @@ PIN_PCD_R = 18                         # = centre distance
 CARRIER_PIN_D = 6
 PIN_PRESS = -CARRIER_HOLE_COMP
 CARRIER_PIN_HOLE = CARRIER_PIN_D + CARRIER_HOLE_COMP
-PIN_HOLE_DEPTH = 4.5
-PIN_END_Z = CARRIER_Z0 + PIN_HOLE_DEPTH
+PIN_HOLE_DEPTH = 4.4
+PIN_END_BACKOFF = 0.0                   # pin / sleeve end stops this far below the blind end of the carrier hole
+PIN_INSERT_DEPTH = PIN_HOLE_DEPTH - PIN_END_BACKOFF   # length of pin / sleeve inside the carrier
+PIN_END_Z = CARRIER_Z0 + PIN_INSERT_DEPTH
 PIN_L = PIN_END_Z - PLANET_Z0
 
 # ---------- Derived (used by the drawings) ----------
@@ -222,13 +236,15 @@ BORE_CAP_R = CAP_BORE_D / 2
 HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
 # cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
-CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (CAP_RECESS_R, OUT_TOP_Z), (CAP_RECESS_R, CAP_Z0)]
+LIP_R = CAP_RECESS_R - CAP_LIP_W
+CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, CAP_Z0),
+            (LUG_KEY_CR - LUG_KEY_D / 2, CAP_Z0), (LUG_KEY_CR - LUG_KEY_D / 2, CAP_Z0 - LUG_KEY_H), (LUG_KEY_CR + LUG_KEY_D / 2, CAP_Z0 - LUG_KEY_H), (LUG_KEY_CR + LUG_KEY_D / 2, CAP_Z0)]
 WASHER_OD = RING_GEAR_OUT_DIA_MM + WASHER_CONTOUR_COMP   # nominal 65; the cap bore carries the gap
 WASHER_R = WASHER_OD / 2
 WASHER_Z0 = GEAR_TOP_Z                      # sits on top of the ring
-WASHER_H = OUT_TOP_Z - WASHER_Z0
-WASHER_HALF = [(BORE_CAP_R, OUT_TOP_Z), (BORE_CAP_R, CAP_CAVITY_TOP_Z), (CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, GEAR_TOP_Z),
-               (WASHER_R, GEAR_TOP_Z), (WASHER_R, OUT_TOP_Z)]
+WASHER_H = BEARING_TOP_Z - WASHER_Z0
+WASHER_HALF = [(BORE_CAP_R, BEARING_TOP_Z), (BORE_CAP_R, CAP_CAVITY_TOP_Z),
+               (CAV_R, CAP_CAVITY_TOP_Z), (CAV_R, GEAR_TOP_Z), (WASHER_R, GEAR_TOP_Z), (WASHER_R, BEARING_TOP_Z)]
 SCREW_XY = [(SCR_R * math.cos(math.radians(90 * k)), SCR_R * math.sin(math.radians(90 * k))) for k in range(CAP_SCREW_N)]
 SCREW_XY = [(round(x, 6), round(y, 6)) for x, y in SCREW_XY]
 
@@ -241,13 +257,13 @@ HOLE_XY = [(round(x, 6), round(y, 6)) for x, y in HOLE_XY]
 
 # ---------- 0. Assembly (oilite variant) ----------
 PL_X = a * math.cos(math.radians(30))
-PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
+PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT - LUG_KEY_H - PLATE_HOLE_COMP), (LUG_KEY_CR - (LUG_KEY_D + PLATE_HOLE_COMP) / 2, WT - LUG_KEY_H - PLATE_HOLE_COMP),
+              (LUG_KEY_CR - (LUG_KEY_D + PLATE_HOLE_COMP) / 2, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
               (BOSS_R, BT), (BORE_R, BT)]
 RING_OUT_R = RING_OD / 2
 RING_HALF = [(m * (zr - 2) / 2, FL), (RING_OUT_R, FL), (RING_OUT_R, GEAR_TOP_Z), (m * (zr - 2) / 2, GEAR_TOP_Z)]
 CARRIER_HALF = [(0, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_Z0), (CARRIER_DISC_D / 2, CARRIER_DISC_TOP_Z),
-                (SHAFT_R, CARRIER_DISC_TOP_Z), (SHAFT_R, OUT_TOP_Z), (0, OUT_TOP_Z)]
-OUT_Z0 = CAP_CAVITY_TOP_Z
+                (SHAFT_R, CARRIER_DISC_TOP_Z), (SHAFT_R, CARRIER_TOP_Z), (0, CARRIER_TOP_Z)]
 SUN_Z1 = GEAR_TOP_Z
 
 MOTOR_W, MOTOR_L, MOTOR_C = STEPPER_SIZE_MM + 0.3, 40.0, 5.0
