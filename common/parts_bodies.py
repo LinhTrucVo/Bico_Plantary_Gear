@@ -123,13 +123,22 @@ def save(doc, body, path, label):
     doc.saveAs(path)
 
 
-def tube(name, label, path, od, idm, h):
+def tube(name, label, path, od, idm, h, key=False, groove=0.0):
+    """key: radial rib on the OD; groove: inner-bore groove, value = hole compensation."""
     doc, b, xy = new_body(name, label)
     sk = sketch(b, xy, name + "Profile")
     circ(sk, 0, 0, od)
     if idm:
         circ(sk, 0, 0, idm)
     feat(b, "Pad", name + "Pad", sk, h)
+    if key:
+        sk = sketch(b, xy, name + "Key")
+        radial_rect(sk, od / 2 - 0.5, od / 2 + STACK_KEY_D, STACK_KEY_W, STACK_KEY_ANGLE)
+        feat(b, "Pad", name + "KeyPad", sk, h)
+    if groove:
+        sk = sketch(b, xy, name + "Groove", h)
+        radial_rect(sk, idm / 2 - 0.5, idm / 2 + STACK_KEY_D + groove, STACK_KEY_W + groove, STACK_KEY_ANGLE)
+        feat(b, "Pocket", name + "GrooveF", sk, h)
     save(doc, b, path, name)
 
 
@@ -292,6 +301,9 @@ def build_cap():
     for ang in LUG_KEY_ANGLES:
         lug_key(sk, ang)
     feat(b, "Pad", "LugKeysPad", sk, LUG_KEY_H, up=True)
+    sk = sketch(b, xy, "WasherGroove", 0)
+    radial_rect(sk, CAP_RECESS_R - 0.5, CAP_RECESS_R + STACK_KEY_D + CAP_HOLE_COMP, STACK_KEY_W + CAP_HOLE_COMP, STACK_KEY_ANGLE)
+    feat(b, "Pocket", "WasherGrooveF", sk, BEARING_TOP_Z - CAP_Z0, up=True)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 
 
@@ -308,6 +320,12 @@ def build_washer():
     sk = sketch(b, xy, "Seat", z2)
     circ(sk, 0, 0, CAP_BORE_D)
     feat(b, "Pocket", "SeatF", sk, WASHER_H - z2, up=True)
+    sk = sketch(b, xy, "Key")
+    radial_rect(sk, WASHER_R - 0.5, WASHER_R + STACK_KEY_D, STACK_KEY_W, STACK_KEY_ANGLE)
+    feat(b, "Pad", "KeyPad", sk, WASHER_H)
+    sk = sketch(b, xy, "SleeveGroove", z2)
+    radial_rect(sk, BORE_CAP_R - 0.5, BORE_CAP_R + STACK_KEY_D + WASHER_HOLE_COMP, STACK_KEY_W + WASHER_HOLE_COMP, STACK_KEY_ANGLE)
+    feat(b, "Pocket", "SleeveGrooveF", sk, WASHER_H - z2, up=True)
     save(doc, b, COMMON + "cap_washer.FCStd", "Cap washer")
 
 
@@ -369,8 +387,8 @@ build_gears()
 build_cap()
 build_washer()
 build_carrier(COMMON + "carrier.FCStd", CARRIER_PIN_D)
-tube("OutBushing", "Bushing 40x44x12", OIL + "bushing_40x44x12.FCStd", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H)
-tube("OutSleeve", "Printed sleeve 60/44x12", OIL + "sleeve_60x44x12.FCStd", SLEEVE_OD, SLEEVE_ID, SLEEVE_H)
+tube("OutBushing", "Bushing 40x44x12", OIL + "bushing_40x44x12.FCStd", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H, key=True)
+tube("OutSleeve", "Printed sleeve 60/44x12", OIL + "sleeve_60x44x12.FCStd", SLEEVE_OD, SLEEVE_ID, SLEEVE_H, key=True, groove=SLEEVE_HOLE_COMP)
 tube("PlanetBushing", "Bushing 8x6x10", OIL + "bushing_8x6x10.FCStd", PLANET_BUSH_OD, PLANET_BUSH_ID, PLANET_BUSH_H)
 tube("Pin6", "Pin 6", OIL + f"pin_6x{PIN_L:g}.FCStd", PIN_OIL_D, 0, PIN_L)
 tube("Bearing6908", "Bearing 6908", BRG + "bearing_6908.FCStd", OUT_BEARING_OD, OUT_BEARING_ID, OUT_BEARING_H)

@@ -284,6 +284,7 @@ def cap_top(s):
         ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:g} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
         ("6.18", f"2x chot chong xoay nho xuong {LUG_KEY_H} mm duoi mat nap (net khuat), o mep tai goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do: day {LUG_KEY_DEPTH:g} tu mep, mat cong lien tuc voi mep tai, mat phang chan xoay 1 chieu, cam vao khia tren [1]", (SCR_R + 4.5, -3)),
+        ("6.20", f"1 ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} doc theo lo {DIA}{CAP_RECESS_D:g}, goc {STACK_KEY_ANGLE} do, cho khac cua vong dem [6W]", (CAP_RECESS_R * 0.707, CAP_RECESS_R * 0.707)),
     ], 42, 36, 6)
     s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
 
@@ -317,6 +318,7 @@ def washer_top(s):
         ("6W.01", f"Vong dem nap {DIA}{WASHER_OD:g} x {WASHER_H:g}, in PETG, SL 1, long vao nap [6] tu duoi len, nam tren vanh rang", (WASHER_R, WASHER_R)),
         ("6W.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
         ("6W.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
+                ("6W.11", f"Khac {STACK_KEY_W:g}x{STACK_KEY_D:g} ngoai OD (vao ranh nap [6]) va ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} trong lo goi (cho khac ong lot [7S]), goc {STACK_KEY_ANGLE} do", (WASHER_R * 0.707, WASHER_R * 0.707)),
     ], 42, 36, 6)
 
 

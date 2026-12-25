@@ -197,6 +197,8 @@ OUT_SHAFT_D = OUT_SHAFT_NOM_D + CARRIER_CONTOUR_COMP
 CAP_CAVITY_D = CARRIER_DISC_D + CLEARANCE_CAVITY_D   # carrier disc cavity
 CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + CLEARANCE_CAVITY_TOP_Z
 CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
+# anti-rotation chain: cap groove <- washer key, washer groove <- sleeve key, sleeve groove <- bushing key (same angle)
+STACK_KEY_W, STACK_KEY_D, STACK_KEY_ANGLE = 1.0, 1.0, 45
 CAP_LIP_W = 4.0                        # bearing retaining lip on top of the cap, radial width
 CAP_LIP_T = 0.8                        # lip thickness (top of the cap, holds the bearing down)
 OUT_Z0 = CAP_CAVITY_TOP_Z   # bottom of the bearing / bushing / sleeve (on the washer floor)
