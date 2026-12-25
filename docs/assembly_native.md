@@ -16,7 +16,7 @@ Mỗi chi tiết là một `App::Link` tới Body trong file part gốc. Sửa p
 Không cần làm tay. Chạy 1 lệnh như thường lệ (FreeCAD đang mở, MCP bật):
 
 ```
-python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
+python build_enviroment\build_all.py
 ```
 
 Hai bước `assembly oilite` / `assembly bearing` gọi `common\assembly_lib.py` (`build(variant)`).

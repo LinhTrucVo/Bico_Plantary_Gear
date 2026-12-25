@@ -17,7 +17,7 @@ Mọi số nằm trong `common\common_calib.py` (nhóm `Clearances / fits`). Kí
 ## 1. Build lại tất cả bằng 1 lệnh
 
 ```
-python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_all.py
+python build_enviroment\build_all.py
 ```
 
 * Sửa bất kỳ file `.py` nào (calib, 2D, 3D) rồi chạy lệnh trên là xong.
@@ -92,7 +92,7 @@ Quy tắc chỉnh: đổi **một** thông số, chạy `build_enviroment\build_
 * Chiều dài chốt = `PIN_L` (15). Lỗ carrier sâu `PIN_HOLE_DEPTH` 4.4; chốt/ống lót vào `PIN_INSERT_DEPTH` = 4.4 − `PIN_END_BACKOFF` (0); ống lót 3/6x4.4.
 * Nắp cao hơn mặt trên bearing `CAP_TOP_EXTRA` (1). Vành chắn bearing ở mặt trên nắp, rộng `CAP_LIP_W` (4), dày `CAP_LIP_T` (0.8). Bearing nhét vào washer từ trên, cụm washer+bearing đẩy vào nắp từ dưới lên. Trục carrier cao hơn mặt nắp 2 (`CARRIER_SHAFT_EXTRA`).
 * Trục ra carrier nhô cao hơn mặt trên bearing `CARRIER_SHAFT_EXTRA` (2).
-* Khóa nắp–plate: 2 chốt tròn Ø`LUG_KEY_D` (2.5), cao `LUG_KEY_H` (2) ở nắp tại bán kính `LUG_KEY_CR`, góc `LUG_KEY_ANGLES` (0°, 180°), cắm vào 2 lỗ tròn ở tai plate; lỗ rộng hơn `PLATE_HOLE_COMP`.
+* Khóa nắp–plate: 2 chốt chống xoay ở nắp, góc `LUG_KEY_ANGLES` (0°, 180°), cao `LUG_KEY_H` (2), cắm vào 2 khía tương ứng ở plate. Chốt là phần tai cắt bởi một dây cung ở phía +t (ngược chiều kim đồng hồ), dày `LUG_KEY_DEPTH` (1.25) tính từ mép tai vào; đầu phía trong chặn bởi vòng thân Ø75 (`lug_key_profile`). Mặt cong của chốt chính là mép tai (liền mạch, không dôi ra), mặt phẳng (dây cung) chặn xoay theo chiều kim đồng hồ khi nhìn từ trên xuống. Khía trên plate rộng hơn `PLATE_HOLE_COMP / 2` mỗi phía (mặt phẳng và phía thân), hở ra phía mép tai.
 * Thành nắp tại vị trí vít M3 vẫn bằng 0 mm; counterbore lớn hơn (5.2) có thể hơi lẹm mép nắp.
 
 ## Tai bat vit nap / de (lugs)
@@ -105,7 +105,7 @@ Xem [assembly_native.md](assembly_native.md). File: assembly_oilite.FCStd, assem
 ## Tạo BOM.pdf
 Mở FreeCAD (không bắt buộc), rồi chạy 1 lệnh:
 
-    python D:\learn\freeCAD\plantary_reducer\build_enviroment\build_bom.py
+    python build_enviroment\build_bom.py
 
 - Kết quả: `BOM.pdf` (18 trang: BOM, hình tổng thể 2 biến thể đã ráp + bung lấy từ assembly, rồi mỗi chi tiết 1 trang). Mất khoảng 1 phút.
 - Sau khi sửa kích thước/thông số: `python build_enviroment\build_bom.py --rebuild` (build lại model rồi tạo PDF).

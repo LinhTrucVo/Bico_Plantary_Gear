@@ -6,7 +6,8 @@ import FreeCAD as App
 import Part
 import Sketcher
 import Draft
-COMMON = r"D:\learn\freeCAD\plantary_reducer\common"
+import os
+COMMON = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, COMMON)
 import sketch_lib as L
 from sketch_lib import *
@@ -46,7 +47,7 @@ def plate_top(s):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
     s.circle(RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
     for ang in LUG_KEY_ANGLES:
-        s.circle(LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D + PLATE_HOLE_COMP, dim=False)
+        s.lug_key(ang, PLATE_HOLE_COMP / 2, hidden=False)
     for x, y in [(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]:
         rc, a0 = NUT_POCKET_AF / math.sqrt(3), math.atan2(y, x)
         for k in range(6):
@@ -67,7 +68,7 @@ def plate_top(s):
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
         ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
         ("1.32", f"1 chot tru tron chong xoay {DIA}{PLATE_KEY_W:g} cao {PLATE_KEY_H:g} (tu day lo z{FL:g}), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7 + 2)),
-        ("1.33", f"2x lo tron chong truot {DIA}{LUG_KEY_D + PLATE_HOLE_COMP:g} sau {LUG_KEY_H + PLATE_HOLE_COMP:g} (mat tren, vanh ngoai tai, tam R{LUG_KEY_CR:g}, goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do), chong nap truot", (SCR_R + 4.5, 3)),
+        ("1.33", f"2x khia chong xoay o mep tai (goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do): cat tu mep tai vao {LUG_KEY_DEPTH:g} (+{PLATE_HOLE_COMP / 2:g} khe), sau {LUG_KEY_H + PLATE_HOLE_COMP:g} (mat tren), mat cong theo mep tai, mat phang chan nap xoay 1 chieu", (SCR_R + 4.5, 3)),
         ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3x35 + dai oc)", (SCR_R, 1.4)),
     ], 42, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
@@ -276,13 +277,13 @@ def cap_top(s):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     for ang in LUG_KEY_ANGLES:
-        s.circle(LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D, hidden=True, dim=False)
+        s.lug_key(ang, hidden=True)
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
         ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} (net khuat): chua vanh rang va vong dem nap [6W] + bearing, lap tu duoi len", (0, -CAP_RECESS_R)),
         ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:g} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
-        ("6.18", f"2x chot tron chong truot {DIA}{LUG_KEY_D:g} nho xuong {LUG_KEY_H} mm duoi mat nap (net khuat), o vanh ngoai tai goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do, cam vao lo tam de [1]", (SCR_R + 4.5, -3)),
+        ("6.18", f"2x chot chong xoay nho xuong {LUG_KEY_H} mm duoi mat nap (net khuat), o mep tai goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do: day {LUG_KEY_DEPTH:g} tu mep, mat cong lien tuc voi mep tai, mat phang chan xoay 1 chieu, cam vao khia tren [1]", (SCR_R + 4.5, -3)),
     ], 42, 36, 6)
     s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
 
@@ -467,4 +468,4 @@ def nut_front(s, side=False):
 part(13, "NutM3", "Dai oc M3 (x4, duoi tai tam de)", nut_front, nut_top, lambda s: nut_front(s, True), col=10)
 
 
-finish(doc, COMMON + r"\common_2d_sketch.FCStd")
+finish(doc, os.path.join(COMMON, "common_2d_sketch.FCStd"))

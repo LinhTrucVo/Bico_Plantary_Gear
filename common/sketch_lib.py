@@ -117,6 +117,16 @@ class Sk:
             self._pos(i, 3, x, y)
         return i
 
+    def lug_key(self, ang, grow=0.0, hidden=True):
+        """Anti-slide key outline: lug-rim arc + body-circle arc + flat chord (see lug_key_profile)."""
+        g = lug_key_profile(ang, grow)
+        (cx, cy), la, ba = g["lug_c"], g["lug_arc"], g["body_arc"]
+        i = self.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(cx, cy, 0), V(0, 0, 1), g["lug_r"]), la[0], la[1]), hidden)
+        j = self.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(0, 0, 0), V(0, 0, 1), g["body_r"]), ba[0], ba[1]), hidden)
+        k = self.line(*g["p_in"], *g["p_out"], hidden)
+        self.c += [Sketcher.Constraint("Coincident", i, 2, j, 2), Sketcher.Constraint("Coincident", j, 1, k, 1),
+                   Sketcher.Constraint("Coincident", k, 2, i, 1)]
+
     def line(self, x0, y0, x1, y1, hidden=True):
         return self.s.addGeometry(Part.LineSegment(V(x0, y0, 0), V(x1, y1, 0)), hidden)
 

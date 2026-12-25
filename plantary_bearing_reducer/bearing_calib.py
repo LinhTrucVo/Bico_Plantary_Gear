@@ -1,6 +1,7 @@
 """Parameters that exist only in the bearing variant (6908 output + 693 planet bearings)."""
+import os
 import sys
-sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\common")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "common"))
 from common_calib import *
 
 OUT_BEARING_OD, OUT_BEARING_ID = OUT_SEAT_D + BEARING_6908_CONTOUR_COMP, OUT_SHAFT_NOM_D + BEARING_6908_HOLE_COMP   # 6908 (height OUT_BEARING_H is in common)

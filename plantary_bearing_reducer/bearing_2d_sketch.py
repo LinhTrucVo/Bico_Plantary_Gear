@@ -5,9 +5,11 @@ import FreeCAD as App
 import Part
 import Sketcher
 import Draft
-COMMON = r"D:\learn\freeCAD\plantary_reducer\common"
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+COMMON = os.path.join(os.path.dirname(HERE), "common")
 sys.path.insert(0, COMMON)
-sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\plantary_bearing_reducer")
+sys.path.insert(0, HERE)
 from bearing_calib import *
 import sketch_lib as L
 from sketch_lib import *
@@ -31,4 +33,4 @@ pin_part("B4", "Pin3", f"Chot thep 3x{PIN_L:g} (bearing, x3)", PIN_BRG_D, 3, 21.
 tube_part("B5", "PinSleeve", f"Ong lot chot 3/6 x {BRG_SLEEVE_H:g} (bearing, x3)", BRG_SLEEVE_OD, PIN_SLEEVE_ID, BRG_SLEEVE_H, 3,
           f"Ong lot chot, ep vao carrier [5] lo {DIA}{CARRIER_PIN_HOLE:g}", 22.5)
 
-finish(doc, r"D:\learn\freeCAD\plantary_reducer\plantary_bearing_reducer\bearing_2d_sketch.FCStd")
+finish(doc, os.path.join(HERE, "bearing_2d_sketch.FCStd"))

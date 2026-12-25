@@ -1,6 +1,7 @@
 """Parameters that exist only in the oilite variant (bronze bushing output)."""
+import os
 import sys
-sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\common")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "common"))
 from common_calib import *
 
 OUT_BUSH_NOM_OD = 44

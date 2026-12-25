@@ -7,7 +7,7 @@ import sys
 import traceback
 import FreeCAD as App
 
-HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "D:/learn/freeCAD/plantary_reducer/build_enviroment/build_gui.py")))
+HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "build_enviroment/build_gui.py")))
 ROOT = os.path.dirname(HERE).replace("\\", "/")
 COMMON, OIL, BRG = ROOT + "/common", ROOT + "/plantary_oilite_reducer", ROOT + "/plantary_bearing_reducer"
 for p in (COMMON, OIL, BRG):
@@ -33,7 +33,10 @@ def fresh():
 def run(path, ns=None):
     with open(path, encoding="utf-8-sig") as f:
         src = f.read()
-    exec(compile(src, path, "exec"), ns if ns is not None else {"__name__": "__main__"})
+    ns = dict(ns) if ns is not None else {}
+    ns.setdefault("__name__", "__main__")
+    ns["__file__"] = path   # scripts locate the repo from their own file, not from a fixed drive path
+    exec(compile(src, path, "exec"), ns)
 
 
 def close_docs(pred):

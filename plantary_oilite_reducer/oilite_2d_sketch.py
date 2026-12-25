@@ -5,9 +5,11 @@ import FreeCAD as App
 import Part
 import Sketcher
 import Draft
-COMMON = r"D:\learn\freeCAD\plantary_reducer\common"
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+COMMON = os.path.join(os.path.dirname(HERE), "common")
 sys.path.insert(0, COMMON)
-sys.path.insert(0, r"D:\learn\freeCAD\plantary_reducer\plantary_oilite_reducer")
+sys.path.insert(0, HERE)
 from oilite_calib import *
 import sketch_lib as L
 from sketch_lib import *
@@ -25,4 +27,4 @@ tube_part("7S", "Sleeve60", "Ong lot nhua in 60/44x12 (oilite, x1)", SLEEVE_OD, 
           "Ong lot nhua in (bu khoang 60-44)", 13.5)
 
 
-finish(doc, r"D:\learn\freeCAD\plantary_reducer\plantary_oilite_reducer\oilite_2d_sketch.FCStd")
+finish(doc, os.path.join(HERE, "oilite_2d_sketch.FCStd"))

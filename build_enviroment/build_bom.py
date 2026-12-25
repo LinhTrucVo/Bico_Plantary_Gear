@@ -15,7 +15,7 @@ import threading
 import time
 import traceback
 
-HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "D:/learn/freeCAD/plantary_reducer/build_enviroment/build_bom.py")))
+HERE = os.path.dirname(os.path.abspath(globals().get("__file__", "build_enviroment/build_bom.py")))
 ROOT = os.path.dirname(HERE)
 OUT_PDF = os.path.join(ROOT, "BOM.pdf")
 LOG = os.path.join(HERE, "bom.log")

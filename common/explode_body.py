@@ -5,9 +5,10 @@ import FreeCAD as App
 import Draft
 from FreeCAD import Vector as V
 
+import os
 import sys
 
-ROOT = "D:/learn/freeCAD/plantary_reducer/"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
 COMMON = ROOT + "common/"
 for _p in (COMMON, ROOT + "plantary_oilite_reducer/", ROOT + "plantary_bearing_reducer/"):
     if _p not in sys.path:

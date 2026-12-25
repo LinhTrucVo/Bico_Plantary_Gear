@@ -131,10 +131,38 @@ MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
 LUG_D = 10                            # diameter of each screw lug (round boss on plate and cap)
 CAP_SCREW_N = 4
-LUG_KEY_ANGLES = (0, 180)             # the 2 lugs (plate/cap) that carry the anti-slide bar
-LUG_KEY_D = 2.5                       # round pin diameter (cap) / round hole (plate, + PLATE_HOLE_COMP)
-LUG_KEY_H = 2                         # pin height (protrudes below the cap into the plate hole)
-LUG_KEY_CR = CAP_SCREW_PCD / 2 + 3.3  # pin centre radius, on the outer rim of the lug (outside the screw hole)
+LUG_KEY_ANGLES = (0, 180)             # the 2 lugs (plate/cap) that carry the anti-slide key
+LUG_KEY_DEPTH = 1.25                  # key depth, measured from the lug rim inward to its flat (blocking) face
+LUG_KEY_H = 2                         # key height (protrudes below the cap into the plate pocket)
+
+
+def _arc_end(start, end):
+    return start + (end - start) % (2 * math.pi)
+
+
+def lug_key_profile(ang_deg, grow=0.0):
+    """Anti-slide key of the lug at ang_deg: the lug disc cut by a chord on its tangential (+t, counter-clockwise) side
+    and trimmed by the body circle.  Its round face IS the lug rim (flush with the outline, no overhang), its flat
+    face (the chord) blocks rotation one way only.  grow > 0 enlarges it for the plate pocket (clearance).
+    Closed profile = lug arc (p_out -> J), body arc (p_in -> J), chord (p_in -> p_out); angles in rad, CCW."""
+    a = math.radians(ang_deg)
+    sr = CAP_SCREW_PCD / 2
+    rl = LUG_D / 2 + grow                      # lug radius
+    d = LUG_D / 2 - LUG_KEY_DEPTH - grow       # chord offset from the lug centre along +t
+    rb = CAP_R - grow                          # body circle radius (cap / plate outer radius)
+    cx, cy = sr * math.cos(a), sr * math.sin(a)
+    ur, ut = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    w = math.sqrt(rl ** 2 - d ** 2)
+    s_in = math.sqrt(rb ** 2 - d ** 2) - sr
+    p_out = (cx + w * ur[0] + d * ut[0], cy + w * ur[1] + d * ut[1])
+    p_in = (cx + s_in * ur[0] + d * ut[0], cy + s_in * ur[1] + d * ut[1])
+    th = math.acos((rb ** 2 + sr ** 2 - rl ** 2) / (2 * rb * sr))   # lug circle meets body circle at angle a + th
+    jx, jy = rb * math.cos(a + th), rb * math.sin(a + th)
+    la0 = a + math.atan2(d, w)
+    la1 = _arc_end(la0, math.atan2(jy - cy, jx - cx))
+    ba0 = a + math.asin(d / rb)
+    ba1 = _arc_end(ba0, a + th)
+    return dict(lug_c=(cx, cy), lug_r=rl, lug_arc=(la0, la1), body_r=rb, body_arc=(ba0, ba1), p_out=p_out, p_in=p_in)
 CAP_SCREW_L = 35                       # M3x35: head in the cap counterbore, tip reaches the nut at the plate bottom
 NUT_M3_AF, NUT_M3_H = 5.5, 2.4         # M3 hex nut: across flats, thickness
 CAP_SCREW_TAP_D = SELF_TAP_D                  # self-tapping hole in the plate wall
@@ -247,8 +275,7 @@ HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
 # cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
 LIP_R = CAP_RECESS_R - CAP_LIP_W
-CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, CAP_Z0),
-            (LUG_KEY_CR - LUG_KEY_D / 2, CAP_Z0), (LUG_KEY_CR - LUG_KEY_D / 2, CAP_Z0 - LUG_KEY_H), (LUG_KEY_CR + LUG_KEY_D / 2, CAP_Z0 - LUG_KEY_H), (LUG_KEY_CR + LUG_KEY_D / 2, CAP_Z0)]
+CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, CAP_Z0)]
 WASHER_OD = RING_GEAR_OUT_DIA_MM + WASHER_CONTOUR_COMP   # nominal 65; the cap bore carries the gap
 WASHER_R = WASHER_OD / 2
 WASHER_Z0 = GEAR_TOP_Z                      # sits on top of the ring
@@ -267,8 +294,7 @@ HOLE_XY = [(round(x, 6), round(y, 6)) for x, y in HOLE_XY]
 
 # ---------- 0. Assembly (oilite variant) ----------
 PL_X = a * math.cos(math.radians(30))
-PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT - LUG_KEY_H - PLATE_HOLE_COMP), (LUG_KEY_CR - (LUG_KEY_D + PLATE_HOLE_COMP) / 2, WT - LUG_KEY_H - PLATE_HOLE_COMP),
-              (LUG_KEY_CR - (LUG_KEY_D + PLATE_HOLE_COMP) / 2, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
+PLATE_HALF = [(BORE_R, 0), (SECTION_R, 0), (SECTION_R, WT), (RECESS_R, WT), (RECESS_R, FL), (BOSS_R, FL),
               (BOSS_R, BT), (BORE_R, BT)]
 RING_OUT_R = RING_OD / 2
 RING_HALF = [(m * (zr - 2) / 2, FL), (RING_OUT_R, FL), (RING_OUT_R, GEAR_TOP_Z), (m * (zr - 2) / 2, GEAR_TOP_Z)]

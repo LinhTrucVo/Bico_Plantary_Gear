@@ -9,13 +9,14 @@ How it is made (see docs/assembly_native.md):
   * one "Move" per layer (z shift = layer * GAP) inside "Exploded Views / Exploded View"
 """
 import math
+import os
 import sys
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from FreeCAD import Vector as V
 
-ROOT = "D:/learn/freeCAD/plantary_reducer/"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
 COMMON = ROOT + "common/"
 GAP = 30.0
 ANG = [90, 210, 330]

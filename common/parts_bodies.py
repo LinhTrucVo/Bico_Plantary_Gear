@@ -10,11 +10,12 @@ import Sketcher
 from FreeCAD import Vector as V
 from fcgear import fcgear, involute
 
-ROOT = "D:\\learn\\freeCAD\\plantary_reducer\\"
-COMMON, OIL, BRG = ROOT + "common\\", ROOT + "plantary_oilite_reducer\\", ROOT + "plantary_bearing_reducer\\"
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep
+COMMON, OIL, BRG = ROOT + "common" + os.sep, ROOT + "plantary_oilite_reducer" + os.sep, ROOT + "plantary_bearing_reducer" + os.sep
 
 import sys
-sys.path[:0] = [COMMON.rstrip("\\"), OIL.rstrip("\\"), BRG.rstrip("\\")]
+sys.path[:0] = [COMMON.rstrip(os.sep), OIL.rstrip(os.sep), BRG.rstrip(os.sep)]
 from common_calib import *
 from oilite_calib import *
 from bearing_calib import *
@@ -58,6 +59,19 @@ def sketch(body, xy, name, z=0.0):
 
 def circ(sk, x, y, d):
     sk.addGeometry(Part.Circle(V(x, y, 0), V(0, 0, 1), d / 2), False)
+
+
+def lug_key(sk, ang, grow=0.0):
+    """Closed anti-slide key profile: lug-rim arc + body-circle arc + flat chord (see lug_key_profile)."""
+    g = lug_key_profile(ang, grow)
+    (cx, cy), la, ba = g["lug_c"], g["lug_arc"], g["body_arc"]
+    n = sk.GeometryCount
+    sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(cx, cy, 0), V(0, 0, 1), g["lug_r"]), la[0], la[1]), False)
+    sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(0, 0, 0), V(0, 0, 1), g["body_r"]), ba[0], ba[1]), False)
+    sk.addGeometry(Part.LineSegment(V(*g["p_in"], 0), V(*g["p_out"], 0)), False)
+    sk.addConstraint(Sketcher.Constraint("Coincident", n, 2, n + 1, 2))
+    sk.addConstraint(Sketcher.Constraint("Coincident", n + 1, 1, n + 2, 1))
+    sk.addConstraint(Sketcher.Constraint("Coincident", n + 2, 2, n, 1))
 
 
 def hexagon(sk, x, y, af, rot=0.0):
@@ -187,7 +201,7 @@ def build_plate():
     feat(b, "Pad", "RingKeyPad", sk, PLATE_KEY_H)
     sk = sketch(b, xy, "LugSlots", WT)
     for ang in LUG_KEY_ANGLES:
-        circ(sk, LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D + PLATE_HOLE_COMP)
+        lug_key(sk, ang, PLATE_HOLE_COMP / 2)
     feat(b, "Pocket", "LugSlotsF", sk, LUG_KEY_H + PLATE_HOLE_COMP)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
 
@@ -276,7 +290,7 @@ def build_cap():
     feat(b, "Pocket", "ScrewHeadsF", sk, CAP_SCREW_HEAD_H)
     sk = sketch(b, xy, "LugKeys", 0)
     for ang in LUG_KEY_ANGLES:
-        circ(sk, LUG_KEY_CR * math.cos(math.radians(ang)), LUG_KEY_CR * math.sin(math.radians(ang)), LUG_KEY_D)
+        lug_key(sk, ang)
     feat(b, "Pad", "LugKeysPad", sk, LUG_KEY_H, up=True)
     save(doc, b, COMMON + "housing_cap.FCStd", "Cap")
 
