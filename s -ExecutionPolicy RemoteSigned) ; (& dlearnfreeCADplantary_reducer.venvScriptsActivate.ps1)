@@ -1,0 +1,319 @@
+[33mcommit b834a568fec61bd70821a7c0feae395b6f230dd6[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdevelop[m[33m)[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Fri Dec 25 01:00:27 2026 +0700
+
+    Update components and sketches for improved carrier assembly
+    
+    - Modified `common_2d_sketch.py` to add new features for the carrier top, including additional circles and dimensions for the output bore and screw holes.
+    - Updated `common_calib.py` to define new constants related to the output bore and screws for the carrier.
+    - Adjusted `parts_bodies.py` to include the output bore pocket and screw hole features in the carrier build process.
+    - Made binary changes to various `.FCStd` files, including `cap_washer.FCStd`, `carrier.FCStd`, `common_2d_sketch.FCStd`, `housing_cap.FCStd`, `motor_plate.FCStd`, `nema17_motor.FCStd`, `nut_m3.FCStd`, `planet_20T.FCStd`, `ring_56T.FCStd`, `sun_16T.FCStd`, and several files in the `plantary_bearing_reducer` and `plantary_oilite_reducer` directories, reflecting design updates and improvements.
+
+[33mcommit e083fff32551e3dc0ed2205886d5c664b67578d7[m[33m ([m[1;31morigin/develop[m[33m)[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Fri Dec 25 00:22:18 2026 +0700
+
+    Remove unresolved design notes from AGENTS.md
+
+[33mcommit e7ae24ef2855b0d2612f6fa4591947cedbe3c844[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Fri Dec 25 00:21:56 2026 +0700
+
+    Add new FreeCAD files for planetary oilite reducer components
+    
+    - Created pin_6x15.FCStd for the planetary oilite reducer assembly.
+    - Added various shape and profile files for Pin6 and Pin6Pad components.
+    - Included internal shapes and mapping files for enhanced modeling.
+    - Introduced color arrays and appearance definitions for better visualization.
+
+[33mcommit 69354a6984386389208846e5cd9091889a91155f[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Thu Dec 24 22:46:17 2026 +0700
+
+    Split tooth clearance into WIDTH and HEIGHT (HOLE_COMP/4 each)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit aa8139e3c9d17be632a52de8cae7d7a2b9a79f24[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 20:30:59 2026 +0700
+
+    Move ring anti-rotation key from cap to plate
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 52ae68ceb1dcc7df83e6655675a67fe306938fcc[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 19:37:43 2026 +0700
+
+    Oilite exploded/assembly: lift output bushing above sleeve
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 17aa07ceea6b7f076bed3d9d68f8b3b60454ec64[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 19:31:40 2026 +0700
+
+    Newcomer README; move detailed reference to docs; AGENTS intake rules
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit d9ddc176703e930beea3f8fe18f0117bf6914b99[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:57:50 2026 +0700
+
+    Rename DELTA_* to CLEARANCE_* for intentional gaps; fit deltas now use compensation
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit bcef8e5f12e344123f0d5c53a9148dfc3a8af585[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:51:12 2026 +0700
+
+    Make ring groove and cap key round (cylindrical)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit ec3efd07e0b9eb3c9fcca7f86f55e26ee71ac8ae[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:44:10 2026 +0700
+
+    Ring anti-rotation groove and matching cap key
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 551d0c70db9ffd76d60563f39cab1298deab66ef[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:23:47 2026 +0700
+
+    Add AGENTS.md with project rules
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit cf39770d8267e1b2c9b8debeffa2928edfabaa59[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:13:22 2026 +0700
+
+    Nut explode offset 5 mm below plate
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 01238c25d7f0163007c978fe37a3de951079a758[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:11:19 2026 +0700
+
+    Nuts: explode only 5 mm below plate
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 1d6ebffc0e0997593ede33655050ad5ab390183d[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:08:58 2026 +0700
+
+    Add M3 hex nut part (3D, 2D, assembly, exploded, BOM)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 5b61a7b2ede116d066b761c1813f14062d99cba2[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 18:04:10 2026 +0700
+
+    Plate: 4 hex nut M3 pockets under lugs; screw M3x35
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 397ca00db14608890ba9243b5759e5d5535b5fbd[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Wed Dec 23 00:07:14 2026 +0700
+
+    Apply compensation to bought parts when marked printable
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit ab7a825356455bc8e549ba79b7120f5a941ace83[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:56:13 2026 +0700
+
+    Ring and spacer compensation driven by PRINT_PARTS; rebuild
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 89d6dd947f544284af887108fbe3d98faa3135f4[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:50:23 2026 +0700
+
+    PRINT_PARTS: list every part bottom-to-top with Vietnamese names
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit ea7095d496261776600b7857bc43da41e3f2b0c7[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:42:55 2026 +0700
+
+    README: document compensation rules
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit c83668d9da9961f5029e4e482b4b8511271f262a[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:41:07 2026 +0700
+
+    Add PRINT_PARTS: non-printable parts get zero compensation
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit e85b052d0c1adde3568db2ccd92e10f6ba463975[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:35:18 2026 +0700
+
+    Replace per-joint deltas with slicer-style HOLE_COMP/CONTOUR_COMP (global default + per-part override)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit d5a83a2697dfe4035ac96b4b10fc501df7499ccc[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 23:12:17 2026 +0700
+
+    Static joints: 0.15 mm gap on outer part inner face; washer nominal OD 65
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 8021f47384185f9f5981d3a0a7a84fb1c5db83bc[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 22:24:03 2026 +0700
+
+    build_all: --exploded-included (renamed) and new --exploded-only
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 5b758bb2f401ef49217c882a79699c0a70c4f340[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 21:57:54 2026 +0700
+
+    Cap: plain through bore; new cap washer holds carrier cavity and bearing seat
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 8d015da96fb7be114768981136c8e54747d706fa[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 01:24:18 2026 +0700
+
+    Exploded view: output bearing/bushing/sleeve above the cap (inserted from top)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 0a692328637c0da59492b59dd9f30aa0e3ea1593[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 01:15:21 2026 +0700
+
+    rebuild
+
+[33mcommit d25ed244251d4f3ef6b2981213971a4d1c17aff6[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Tue Dec 22 00:38:39 2026 +0700
+
+    Output seat, bushing and sleeve height 12 mm
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 0abf0989c9a7375f3de739469386c84d0efb54cd[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 23:10:19 2026 +0700
+
+    Switch output bearing to 6908 (40x60x12); oilite bushing 40x44x13, sleeve 60x44x13
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit f398755eaa0fc4ca6f3d420f4cb99fd7a8bc8e4d[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 22:59:40 2026 +0700
+
+    BOM always includes exploded views from the assembly; --exploded only on build_all
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit b32e1152a3dd960858ed407342a2a88bb0051391[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 22:53:51 2026 +0700
+
+    BOM overview: explicitly load all part files so variant-specific links resolve
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit d34afa60068b269e3df63e705de13500bdc4d1d3[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 22:47:15 2026 +0700
+
+    BOM exploded images from the assembly's native Exploded View
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 54b019af6eae97e5016e3b112264a5080c91bd43[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 22:39:29 2026 +0700
+
+    Build progress output, optional exploded build (--exploded), BOM overview from assembly, drop 2D exploded/assembly drawings
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit a50e6b53344759dfc7271255220dffe95cf2f10d[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 00:32:54 2026 +0700
+
+    Add M3x10 motor-plate screws; make plate lug holes through for stacking
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit e74aa097fb014d34620a18008eca98037f12d12d[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Mon Dec 21 00:17:19 2026 +0700
+
+    Add native assembly, BOM overview page, build env setup; move build scripts
+    
+    - Native FreeCAD Assembly per variant (assembly_lib.py) with Exploded View
+    - BOM.pdf: overview page (assembled + exploded), run guide
+    - Move build scripts to build_enviroment/, add requirements.txt and venv/conda setup
+    - Share Toggle_Explode macro in common/, add docs/assembly_native.md
+    - Add .gitignore (venv, caches, logs, backups)
+    
+    Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 6444f82266ed2cd7fe89b30c922a611edafa4bf4[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Sun Dec 20 23:09:24 2026 +0700
+
+    Add BOM generation script and logging for FreeCAD parts
+    
+    - Introduced `build_bom.py` to automate the creation of a bill of materials (BOM) PDF.
+    - Implemented functionality to capture 2D drawings and 3D images of parts.
+    - Added logging capabilities to track the build process in `bom.log`.
+    - Defined a parts list with details including type, quantity, and file paths for 2D and 3D models.
+    - Ensured compatibility with FreeCAD's RPC server for real-time updates.
+
+[33mcommit ecbc308101d4bf233aadac87f6b908969a0fdc0d[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Sun Dec 20 22:51:32 2026 +0700
+
+    Remove obsolete files and cache from planetary reducer project
+
+[33mcommit b89e155b58a9e9e8efef87104bd5590ca5209553[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Sun Dec 20 22:50:43 2026 +0700
+
+    Add new sleeve design files for planetary oilite reducer
+    
+    - Introduced new sleeve design: sleeve_62x39x15.FCStd
+    - Added associated shape and appearance files for the sleeve
+    - Included color arrays and line appearances for enhanced visualization
+
+[33mcommit a73ab20b49d7493eb97ab12608c2164dea16f111[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Sun Dec 20 19:21:44 2026 +0700
+
+    correct TAM DE
+
+[33mcommit 6652c078e80ae8b29b967e02f238e9bd704dddef[m
+Author: LinhTrucVo <vo.linh.truc@gmail.com>
+Date:   Sun Dec 20 18:17:16 2026 +0700
+
+    first commit
