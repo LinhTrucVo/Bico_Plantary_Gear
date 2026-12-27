@@ -281,7 +281,7 @@ def cap_top(s):
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
         ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} (net khuat): chua vanh rang va vong dem nap [6W] + bearing, lap tu duoi len", (0, -CAP_RECESS_R)),
-        ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:g} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
+        ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:.2f} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
         ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
         ("6.18", f"2x chot chong xoay nho xuong {LUG_KEY_H} mm duoi mat nap (net khuat), o mep tai goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do: day {LUG_KEY_DEPTH:g} tu mep, mat cong lien tuc voi mep tai, mat phang chan xoay 1 chieu, cam vao khia tren [1]", (SCR_R + 4.5, -3)),
         ("6.20", f"1 ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} doc theo lo {DIA}{CAP_RECESS_D:g}, goc {STACK_KEY_ANGLE} do, cho khac cua vong dem [6W]", (CAP_RECESS_R * 0.707, CAP_RECESS_R * 0.707)),

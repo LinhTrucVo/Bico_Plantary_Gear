@@ -117,7 +117,7 @@ RING_WALL_MM = 5                       # from ring outer surface to motor plate 
 
 # ---------- Motor plate ----------
 PLATE_BORE_BASE_D = 40   # = OUT_SHAFT_NOM_D (carrier shaft), R20
-PLATE_BORE_D = PLATE_BORE_BASE_D + PLATE_HOLE_COMP   # through bore in the motor plate
+PLATE_BORE_D = PLATE_BORE_BASE_D + PLATE_HOLE_COMP*2   # through bore in the motor plate
 PLATE_FLOOR_T = 8                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
 PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 10 (boss 2 mm over the floor)
@@ -199,7 +199,6 @@ CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + CLEARANCE_CAVITY_TOP_Z
 CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
 # anti-rotation chain: cap groove <- washer key, washer groove <- sleeve key, sleeve groove <- bushing key (same angle)
 STACK_KEY_W, STACK_KEY_D, STACK_KEY_ANGLE = 1.0, 1.0, 45
-CAP_LIP_W = 4.0                        # bearing retaining lip on top of the cap, radial width
 CAP_LIP_T = 0.8                        # lip thickness (top of the cap, holds the bearing down)
 OUT_Z0 = CAP_CAVITY_TOP_Z   # bottom of the bearing / bushing / sleeve (on the washer floor)
 BEARING_TOP_Z = OUT_Z0 + OUT_SEAT_H   # top of the 6908 / bushing seat
@@ -276,7 +275,8 @@ BORE_CAP_R = CAP_BORE_D / 2
 HEAD_Z = OUT_TOP_Z - CAP_SCREW_HEAD_H
 SHAFT_R = OUT_SHAFT_D / 2
 # cap: plain bore (RECESS_D) all the way through; the washer carries the ring stop, carrier cavity and bearing seat
-LIP_R = CAP_RECESS_R - CAP_LIP_W
+LIP_R = BORE_R                       # lip hole = plate bore radius, so the carrier shaft passes
+CAP_LIP_W = CAP_RECESS_R - LIP_R
 CAP_HALF = [(SECTION_R, CAP_Z0), (SECTION_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z), (LIP_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, OUT_TOP_Z - CAP_LIP_T), (CAP_RECESS_R, CAP_Z0)]
 WASHER_OD = RING_GEAR_OUT_DIA_MM + WASHER_CONTOUR_COMP   # nominal 65; the cap bore carries the gap
 WASHER_R = WASHER_OD / 2
