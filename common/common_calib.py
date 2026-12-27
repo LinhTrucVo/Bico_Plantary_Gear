@@ -10,7 +10,9 @@ PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "plate", "printable": True},           # Táº¥m Ä‘áº¿ motor
     {"part_name": "nut_m3", "printable": False},         # Äai á»‘c M3 (Ä‘Ã¡y táº¥m Ä‘áº¿)
     {"part_name": "ring", "printable": True},            # VÃ nh rÄƒng Ring 56T
+    {"part_name": "ring_key", "printable": True},        # chot chong xoay ring
     {"part_name": "sun", "printable": True},             # BÃ¡nh rÄƒng Sun 16T
+    {"part_name": "shaft_key", "printable": True},       # chot mat vat cho motor truc vat (tuy chon)
     {"part_name": "planet", "printable": True},          # BÃ¡nh rÄƒng Planet 20T
     {"part_name": "planet_bushing", "printable": True}, # á»ng lÃ³t Ä‘á»“ng planet 8x6x10 (oilite)
     {"part_name": "pin_6", "printable": True},          # Chá»‘t thÃ©p Ã˜6x15 (oilite)
@@ -91,6 +93,7 @@ STEPPER_SHAFT_D = 5                    # motor shaft, round
 STEPPER_SHAFT_LENGTH = 15              # mm, from top motor surface to top of shaft
 MOTOR_PILOT_D, MOTOR_PILOT_H = 22, 2   # motor locating boss
 MOTOR_HOLE_PITCH = 31                  # NEMA17 hole grid
+NEMA23_HOLE_PITCH = 47.14              # NEMA23 flange hole grid (4 extra M3 holes in the plate)
 
 # ---------- Gears ----------
 GEAR_MODULE = 1
@@ -113,6 +116,16 @@ RING_GEAR_HEIGHT_MM = 12
 RING_KEY_W, RING_KEY_D = 4.0, 1.5      # anti-rotation groove along the ring OD (full height): width, radial depth
 RING_KEY_CR = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + RING_KEY_W / 2   # groove centre radius (round groove, dia RING_KEY_W)
 RING_KEY_ANGLE = 90                    # deg from +x, same angle on the ring groove and the plate key
+RING_HOLE_COMP = _comp("ring", HOLE_COMP)
+RING_KEY_GROOVE_D = RING_KEY_W + RING_HOLE_COMP     # groove in the ring for the loose pin
+RING_PIN_D = RING_KEY_W + _comp("ring_key", CONTOUR_COMP)   # loose anti-rotation pin
+# 1x1 groove in the sun bore, the carrier centre bore and the 4 carrier top holes (same direction)
+BORE_KEY_W, BORE_KEY_D, BORE_KEY_ANGLE = 1.0, 1.0, 45
+SHAFT_FLAT_SIZE = 4.5                   # D shaft: flat face to the opposite side (5 mm shaft)
+SHAFT_KEY_FLAT_X = SHAFT_FLAT_SIZE - STEPPER_SHAFT_D / 2 + _comp("shaft_key", HOLE_COMP) / 2   # key flat face from the axis
+SHAFT_KEY_R = STEPPER_SHAFT_D / 2 + _comp("shaft_key", CONTOUR_COMP) / 2
+SHAFT_KEY_RIB_W = BORE_KEY_W + _comp("shaft_key", CONTOUR_COMP)   # rib that sits in the bore groove
+SHAFT_KEY_L = 8                         # = carrier centre bore depth
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
@@ -121,11 +134,12 @@ PLATE_BORE_D = PLATE_BORE_BASE_D + PLATE_HOLE_COMP*2   # through bore in the mot
 PLATE_FLOOR_T = 8                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
 PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 10 (boss 2 mm over the floor)
-PLATE_KEY_W = RING_KEY_W - PLATE_HOLE_COMP   # round key on the plate floor, fits the ring groove
+PLATE_KEY_GROOVE_D = RING_KEY_W + PLATE_HOLE_COMP   # groove in the plate wall for the loose pin
 PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
-PLATE_KEY_H = PLATE_WALL_TOP_Z - PLATE_FLOOR_T   # key runs up the whole ring seat
+PLATE_KEY_H = PLATE_WALL_TOP_Z - PLATE_FLOOR_T   # pin / groove height: the whole ring seat
 MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + PLATE_HOLE_COMP, 3.1   # max screw head 5.6 x 3.1
 MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
+NEMA23_CSK_Z = PLATE_FLOOR_T - MOTOR_CSK_H   # NEMA23 screw head seat: head fully below the ring seat floor (pocket is open up to the wall top)
 
 # ---------- Cap screws ----------
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall

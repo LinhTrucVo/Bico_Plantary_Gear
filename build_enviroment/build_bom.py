@@ -44,6 +44,8 @@ PARTS = [
     ("6W", COMMON_2D, "GB_6W_CapWasher", "common/cap_washer.FCStd", "Vòng đệm nắp", 1, PRINT, "Chung"),
     ("12", COMMON_2D, "GB_12_Motor", "common/nema17_motor.FCStd", "Motor NEMA17 42x40", 1, BUY, "Chung"),
     ("13", COMMON_2D, "GB_13_NutM3", "common/nut_m3.FCStd", "Đai ốc M3 (đáy tấm đế)", 4, BUY, "Chung"),
+    ("14", COMMON_2D, "GB_14_RingKey", "common/ring_key.FCStd", "Chốt chống xoay ring", 1, PRINT, "Chung"),
+    ("15", COMMON_2D, "GB_15_ShaftKey", "common/shaft_flat_key.FCStd", "Chốt mặt vát (tùy chọn, motor trục vát)", 2, PRINT, "Chung"),
     ("7", OILITE_2D, "GB_7_Bushing40", "plantary_oilite_reducer/bushing_40x44x12.FCStd", "Ống lót đồng 40x44x12", 1, BUY, "Oilite"),
     ("7S", OILITE_2D, "GB_7S_Sleeve60", "plantary_oilite_reducer/sleeve_60x44x12.FCStd", "Ống lót nhựa 60/44x12", 1, PRINT, "Oilite"),
     ("9", OILITE_2D, "GB_9_Pin6", f"plantary_oilite_reducer/pin_6x{PIN_L:g}.FCStd", f"Chốt thép Ø6x{PIN_L:g}", 3, BUY, "Oilite"),
@@ -328,7 +330,7 @@ def _bom_page(fig):
         row = [p[0], str(i + 3), p[4], str(p[5]), p[6], "%s – %s" % (p[7], os.path.basename(p[3]))]
         for c, t in zip(cols, row):
             ax.text(c, y, t, fontsize=9.5, va="center")
-        y -= 3.8
+        y -= 3.4
     for x in EXTRA_BOM:
         for c, t in zip((0, 14, 52, 60, 78), (x[0], x[1], str(x[2]), x[3], x[4])):
             ax.text(c, y, t, fontsize=9.5, va="center", color="#444")

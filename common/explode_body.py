@@ -20,7 +20,7 @@ from oilite_calib import *
 from bearing_calib import *
 D = ROOT + ("plantary_oilite_reducer/" if VARIANT == "oilite" else "plantary_bearing_reducer/")
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd"}
 GAP = 30.0
 A = PIN_PCD_R
 ANG = [90, 210, 330]
@@ -106,6 +106,19 @@ for label, fn, col, z0, k, pos in items:
         bind(o, base, k)
         if o.ViewObject:
             o.ViewObject.ShapeColor = col
+
+a_ = math.radians(RING_KEY_ANGLE)
+for lab, fn, x, y, z0, k, col in (
+        ("14 Ring key pin", "ring_key.FCStd", RING_KEY_CR * math.cos(a_), RING_KEY_CR * math.sin(a_), PLATE_FLOOR_T, 1.6, (0.9, 0.9, 0.2)),
+        ("15 Shaft flat key (sun)", "shaft_flat_key.FCStd", 0, 0, SUN_HUB_Z0, 3.5, (0.9, 0.4, 0.7)),
+        ("15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", 0, 0, CARRIER_TOP_Z - SHAFT_KEY_L, SCREW_K + 0.5, (0.9, 0.4, 0.7))):
+    o = doc.addObject("Part::Feature", lab.replace(" ", "_"))
+    o.Label = lab
+    o.Shape = load(fn)
+    o.Placement = App.Placement(V(x, y, z0 + k * GAP), App.Rotation())
+    bind(o, z0, k)
+    if o.ViewObject:
+        o.ViewObject.ShapeColor = col
 
 # M3x35 screws (head 5.0 x 3.1, shank 3) from the cap top down into the plate wall
 import Part

@@ -44,7 +44,8 @@ Phong cách giao tiếp:
 ## Quy ước thiết kế
 - Mặt trong của nắp là mặt trơn Ø65 + compensation (dễ in). Phần chặn ring, vòng bi nằm ở vòng đệm nắp (`cap_washer`).
 - Bulong nắp M3x35 (M3x32 không chạm tới đai ốc). Hốc lục giác đai ốc M3 nằm dưới 4 tai plate: 5.5 + `PLATE_HOLE_COMP` hai cạnh, sâu 2.4 + 0.2.
-- Chống xoay ring: ring có rãnh trụ tròn (`RING_KEY_*`), chốt trụ tương ứng nằm ở **plate** (không phải cap), cao bằng phần ring nằm trong plate (6 mm).
+- Chống xoay ring: ring và **plate** (không phải cap) đều có rãnh trụ tròn (`RING_KEY_*`), chốt trụ là part rời `ring_key`, cao bằng phần ring nằm trong plate (6 mm).
+- Lỗ sun, lỗ giữa và 4 lỗ trên trục carrier có rãnh 1x1 hướng 45° (`BORE_KEY_*`); `shaft_flat_key` là chốt tùy chọn cho trục mặt vát.
 - Exploded view: vòng bi, vòng đệm, ống lót lắp từ trên xuống nên nằm phía trên nắp.
 - Bản vẽ 2D: đánh số ghi chú theo `<trang>.<số>` (ví dụ 1.31, 13.01), không được trùng số.
 

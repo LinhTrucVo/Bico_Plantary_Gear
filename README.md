@@ -42,7 +42,9 @@ Khuyến khích tùy chỉnh bằng AI để cho kết quả đầy đủ, chín
 | **Số răng, mô-đun** | `SUN_GEAR_NUM`, `PLANET_GEAR_NUM`, `RING_GEAR_NUM`, `GEAR_MODULE` (đổi số răng thì phải kiểm tra lại kích thước ring, carrier) |
 | **Chiều cao bánh răng, độ dày tấm đế / nắp** | `SUN_GEAR_HEIGHT_MM`, `PLANET_GEAR_HEIGHT_MM`, `RING_GEAR_HEIGHT_MM`, `PLATE_FLOOR_T`... |
 | **Vị trí và loại vít giữ nắp** | `CAP_SCREW_PCD`, `LUG_D`, `CAP_SCREW_L` |
-| **Rãnh chống xoay ring (chốt nằm ở tấm đế)** | `RING_KEY_W`, `RING_KEY_D`, `RING_KEY_ANGLE` |
+| **Lưới lỗ bắt mặt bích NEMA23 trên tấm đế** (4 lỗ M3, đầu vít chìm dưới đáy ổ ring) | `NEMA23_HOLE_PITCH` |
+| **Chốt rời chống xoay ring** (rãnh ở tấm đế và ring) | `RING_KEY_W`, `RING_KEY_D`, `RING_KEY_ANGLE` |
+| **Motor / trục ra có mặt vát**: in thêm `shaft_flat_key` (2 cái) lắp vào rãnh lỗ sun và carrier | `SHAFT_FLAT_SIZE`, `BORE_KEY_ANGLE` |
 
 Bảng giải thích từng thông số bù: [docs/reference.md](docs/reference.md).
 

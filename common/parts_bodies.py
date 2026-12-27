@@ -83,11 +83,12 @@ def hexagon(sk, x, y, af, rot=0.0):
         sk.addConstraint(Sketcher.Constraint("Coincident", sk.GeometryCount - 6 + k, 2, sk.GeometryCount - 6 + (k + 1) % 6, 1))
 
 
-def radial_rect(sk, r0, r1, w, ang):
+def radial_rect(sk, r0, r1, w, ang, cx=0.0, cy=0.0):
     """Rectangle spanning radius r0..r1, width w, centred on the ray at angle ang (deg)."""
     c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
     pts = [(r0 * c - w / 2 * s, r0 * s + w / 2 * c), (r1 * c - w / 2 * s, r1 * s + w / 2 * c),
            (r1 * c + w / 2 * s, r1 * s - w / 2 * c), (r0 * c + w / 2 * s, r0 * s - w / 2 * c)]
+    pts = [(x + cx, y + cy) for x, y in pts]
     n = sk.GeometryCount
     for k in range(4):
         sk.addGeometry(Part.LineSegment(V(*pts[k], 0), V(*pts[(k + 1) % 4], 0)), False)
@@ -197,6 +198,17 @@ def build_plate():
     for x, y in pos:
         circ(sk, x, y, MOTOR_CSK_D)
     feat(b, "Pocket", "CountersinkF", sk, MOTOR_CSK_H)
+    # NEMA23 flange: the hole circle (r 33.3) crosses the ring wall, so the head pocket is cut from the wall top down
+    h23 = NEMA23_HOLE_PITCH / 2
+    pos23 = [(h23, h23), (-h23, h23), (-h23, -h23), (h23, -h23)]
+    sk = sketch(b, xy, "Nema23Holes", 0)
+    for x, y in pos23:
+        circ(sk, x, y, MOTOR_THR_D)
+    feat(b, "Pocket", "Nema23HolesF", sk, NEMA23_CSK_Z, up=True)
+    sk = sketch(b, xy, "Nema23Heads", WT)
+    for x, y in pos23:
+        circ(sk, x, y, MOTOR_CSK_D)
+    feat(b, "Pocket", "Nema23HeadsF", sk, WT - NEMA23_CSK_Z)
     sk = sketch(b, xy, "CapScrewHoles", WT)
     for x, y in SCREWS:
         circ(sk, x, y, CAP_SCREW_CLEAR_D)
@@ -205,9 +217,9 @@ def build_plate():
     for x, y in SCREWS:
         hexagon(sk, x, y, NUT_POCKET_AF, math.degrees(math.atan2(y, x)))
     feat(b, "Pocket", "NutPocketsF", sk, NUT_POCKET_H, up=True)
-    sk = sketch(b, xy, "RingKey", FL)
-    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
-    feat(b, "Pad", "RingKeyPad", sk, PLATE_KEY_H)
+    sk = sketch(b, xy, "RingKeyGroove", WT)
+    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_GROOVE_D)
+    feat(b, "Pocket", "RingKeyGrooveF", sk, PLATE_KEY_H)
     sk = sketch(b, xy, "LugSlots", WT)
     for ang in LUG_KEY_ANGLES:
         lug_key(sk, ang, PLATE_HOLE_COMP / 2)
@@ -250,6 +262,10 @@ def build_gears():
             probe = V(-5, 0, SUN_SET_SCREW_Z) if ang == 0 else V(0, -5, SUN_SET_SCREW_Z)
             if b.Shape.isInside(probe, 1e-6, True) is False:
                 pk.Reversed = True
+        sk = sketch(b, xy, "BoreKeyGroove", SUN_GEAR_TOTAL_HEIGHT_MM)
+        r = SUN_GEAR_IN_DIA_MM / 2
+        radial_rect(sk, r - 0.5, r + BORE_KEY_D + SUN_HOLE_COMP, BORE_KEY_W + SUN_HOLE_COMP, BORE_KEY_ANGLE)
+        feat(b, "Pocket", "BoreKeyGrooveF", sk, SUN_GEAR_TOTAL_HEIGHT_MM)
         save(doc, b, COMMON + name + ".FCStd", name)
     doc, b, xy = new_body("Planet", "Planet gear 20T")
     sk = sketch(b, xy, "Planet")
@@ -267,7 +283,7 @@ def build_gears():
         sk.addGeometry(g, False)
     feat(b, "Pocket", "RingGearF", sk, RING_GEAR_HEIGHT_MM)
     sk = sketch(b, xy, "RingKey")
-    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), RING_KEY_W)
+    circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), RING_KEY_GROOVE_D)
     feat(b, "Pocket", "RingKeyF", sk, RING_GEAR_HEIGHT_MM, up=True)
     save(doc, b, COMMON + "ring_56T.FCStd", "Ring")
 
@@ -349,6 +365,11 @@ def build_carrier(path, pin_d):
     sk = sketch(b, xy, "OutBore", SHAFT_TOP)
     circ(sk, 0, 0, OUT_BORE_D)
     feat(b, "Pocket", "OutBoreF", sk, OUT_BORE_DEPTH)
+    sk = sketch(b, xy, "KeyGrooves", SHAFT_TOP)
+    for x, y, r in [(0.0, 0.0, OUT_BORE_D / 2)] + [(x, y, SHAFT_HOLE_D / 2) for x, y in TOPHOLES]:
+        radial_rect(sk, r - 0.5, r + BORE_KEY_D + CARRIER_HOLE_COMP, BORE_KEY_W + CARRIER_HOLE_COMP, BORE_KEY_ANGLE, x, y)
+    assert OUT_BORE_DEPTH == SHAFT_HOLE_DEPTH
+    feat(b, "Pocket", "KeyGroovesF", sk, OUT_BORE_DEPTH)
     zc = SHAFT_TOP - OUT_SCREW_Z
     pl = [f for f in b.Origin.OriginFeatures if f.Role == "YZ_Plane"][0]
     for ang in OUT_SCREW_ANGLES:
@@ -380,13 +401,36 @@ def build_carrier(path, pin_d):
     save(doc, b, path, "Carrier " + path.split("\\")[-2])
 
 
+# ---------- Loose D-flat key: fills the flat of a D motor / driven shaft, its rib sits in the bore groove ----------
+def build_shaft_key():
+    doc, b, xy = new_body("ShaftKey", "Shaft flat key")
+    sk = sketch(b, xy, "Profile")
+    fx, r, hw = SHAFT_KEY_FLAT_X, SHAFT_KEY_R, SHAFT_KEY_RIB_W / 2
+    rot = App.Rotation(V(0, 0, 1), BORE_KEY_ANGLE)
+    P_ = lambda u, t: rot.multVec(V(u, t, 0))
+    a0, a1, base = math.asin(hw / r), math.acos(fx / r), math.radians(BORE_KEY_ANGLE)
+    tip = STEPPER_SHAFT_D / 2 + BORE_KEY_D
+    rim = math.sqrt(r ** 2 - hw ** 2)
+    h = math.sqrt(r ** 2 - fx ** 2)
+    circle = Part.Circle(V(), V(0, 0, 1), r)
+    geo = [Part.LineSegment(P_(fx, -h), P_(fx, h)), Part.ArcOfCircle(circle, base + a0, base + a1),
+           Part.LineSegment(P_(rim, hw), P_(tip, hw)), Part.LineSegment(P_(tip, hw), P_(tip, -hw)),
+           Part.LineSegment(P_(tip, -hw), P_(rim, -hw)), Part.ArcOfCircle(circle, base - a1, base - a0)]
+    for g in geo:
+        sk.addGeometry(g, False)
+    feat(b, "Pad", "KeyPad", sk, SHAFT_KEY_L)
+    save(doc, b, COMMON + "shaft_flat_key.FCStd", "Shaft flat key")
+
+
 build_motor()
 build_plate()
+build_shaft_key()
 build_nut()
 build_gears()
 build_cap()
 build_washer()
 build_carrier(COMMON + "carrier.FCStd", CARRIER_PIN_D)
+tube("RingKey", "Ring anti-rotation pin", COMMON + "ring_key.FCStd", RING_PIN_D, 0, PLATE_KEY_H)
 tube("OutBushing", "Bushing 40x44x12", OIL + "bushing_40x44x12.FCStd", OUT_BUSH_OD, OUT_BUSH_ID, OUT_BUSH_H, key=True)
 tube("OutSleeve", "Printed sleeve 60/44x12", OIL + "sleeve_60x44x12.FCStd", SLEEVE_OD, SLEEVE_ID, SLEEVE_H, key=True, groove=SLEEVE_HOLE_COMP)
 tube("PlanetBushing", "Bushing 8x6x10", OIL + "bushing_8x6x10.FCStd", PLANET_BUSH_OD, PLANET_BUSH_ID, PLANET_BUSH_H)

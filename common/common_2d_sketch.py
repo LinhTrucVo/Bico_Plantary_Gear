@@ -35,29 +35,33 @@ def _hole_dims(s, c, tag, sg=1):
     s.dim((c + sg * r, 0), (c + sg * r, CSK_Z), (c + sg * (Rr + 6), 0.5), f"1.{tag}.4")
 
 
-def _keyed_circle(s, r, key_d):
-    """Circle of radius r notched inward by the round ring key (diameter key_d), drawn as two trimmed arcs."""
+def _keyed_circle(s, r, key_d, out=False):
+    """Circle of radius r with the round pin groove (diameter key_d): inward (ring) or outward (plate), two trimmed arcs."""
     c, kr = RING_KEY_CR, key_d / 2
     th = math.acos((r ** 2 + c ** 2 - kr ** 2) / (2 * r * c))
     be = math.atan2(r * math.sin(th), r * math.cos(th) - c)
     a = math.radians(RING_KEY_ANGLE)
     z = V(0, 0, 1)
     s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(), z, r), a + th, a + 2 * math.pi - th), False)
-    s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(c * math.cos(a), c * math.sin(a), 0), z, kr), a + be, a + 2 * math.pi - be), False)
+    s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(c * math.cos(a), c * math.sin(a), 0), z, kr), *((a - be, a + be) if out else (a + be, a + 2 * math.pi - be))), False)
 
 
-def _key_tip(key_d):
-    """Innermost point of the round ring key (leader target)."""
-    q, a = RING_KEY_CR - key_d / 2, math.radians(RING_KEY_ANGLE)
+def _key_tip(key_d, out=False):
+    """Deepest point of the pin groove (leader target)."""
+    q, a = RING_KEY_CR + (key_d / 2 if out else -key_d / 2), math.radians(RING_KEY_ANGLE)
     return q * math.cos(a), q * math.sin(a)
 
 
 def plate_top(s):
     s.lug_outline(PLATE_R)
-    _keyed_circle(s, RECESS_D / 2, PLATE_KEY_W)
+    _keyed_circle(s, RECESS_D / 2, PLATE_KEY_GROOVE_D, out=True)
     s.circle(0, 0, PLATE_BOSS_D)
     s.circle(0, 0, PLATE_BORE_D)
     for k, (x, y) in enumerate([(hp, hp), (-hp, hp), (-hp, -hp), (hp, -hp)]):
+        s.circle(x, y, THR_D, pos=(k == 0), dim=(k == 0))
+        s.circle(x, y, CSK_D, dim=(k == 0))
+    h23 = NEMA23_HOLE_PITCH / 2
+    for k, (x, y) in enumerate([(h23, h23), (-h23, h23), (-h23, -h23), (h23, -h23)]):
         s.circle(x, y, THR_D, pos=(k == 0), dim=(k == 0))
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
@@ -76,9 +80,10 @@ def plate_top(s):
     text(s.g, "B", s.ox - RING_SEAT_R - 14, s.oy - 1, 2.2)
     text(s.g, "B", s.ox + SECTION_R + 2, s.oy - 1, 2.2)
     s.notes([
-        ("1.32", f"1 chot tru tron chong xoay {DIA}{PLATE_KEY_W:g} cao {PLATE_KEY_H:g} (tu day lo z{FL:g}), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", _key_tip(PLATE_KEY_W)),
+        ("1.32", f"1 ranh tru tron {DIA}{PLATE_KEY_GROOVE_D:g} sau xuong {PLATE_KEY_H:g} (toi day lo z{FL:g}), goc {RING_KEY_ANGLE} do, cho chot roi [14]", _key_tip(PLATE_KEY_GROOVE_D, True)),
         ("1.01", f"Tam de motor {DIA}{P['od']:g} (tai ban kinh {LUG_D / 2:g} tai 4 vit, rong {2 * SECTION_R:g}) x {WT:g}, in PETG, SL 1", (37.5 * 0.7, 37.5 * 0.7)),
-        ("1.02", f"Lo giua {DIA}{RECESS_D:g} dat vanh rang [4], day lo z{FL:g}..z{WT:g}", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7)),
+        ("1.35", f"4x lo bat NEMA23 {DIA}{THR_D}, luoi {NEMA23_HOLE_PITCH:g}x{NEMA23_HOLE_PITCH:g}, khoet dau vit {DIA}{CSK_D} tu mat tren xuong z{NEMA23_CSK_Z:g} (chim {CSK_H} duoi day lo ring)", (h23 + 2, h23)),
+        ("1.02", f"Lo giua {DIA}{RECESS_D:g} dat vanh rang [4], day lo z{FL:g}..z{WT:g}", (RING_SEAT_R * 0.866, RING_SEAT_R * 0.5)),
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
         ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} (40 + bu, R20 = truc carrier)", (BORE_R * 0.707, BORE_R * 0.707)),
         ("1.33", f"2x khia chong xoay o mep tai (goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do): sau {LUG_KEY_H + PLATE_HOLE_COMP:g} tu mat tren, cat vao {LUG_KEY_DEPTH:g} (+{PLATE_HOLE_COMP / 2:g} khe)", (SCR_R + 4.5, 3)),
@@ -109,6 +114,11 @@ def plate_front(s, side=False):
             s.dashed(x, y0, x, y1)
         s.dashed(c - Rr, CSK_Z, c - r, CSK_Z, 0.6, 0.4)
         s.dashed(c + r, CSK_Z, c + Rr, CSK_Z, 0.6, 0.4)
+    for c in (NEMA23_HOLE_PITCH / 2, -NEMA23_HOLE_PITCH / 2):
+        for x, y0, y1 in ((c - r, 0, NEMA23_CSK_Z), (c + r, 0, NEMA23_CSK_Z), (c - Rr, NEMA23_CSK_Z, WT), (c + Rr, NEMA23_CSK_Z, WT)):
+            s.dashed(x, y0, x, y1, 0.6, 0.4)
+        s.dashed(c - Rr, NEMA23_CSK_Z, c - r, NEMA23_CSK_Z, 0.6, 0.4)
+        s.dashed(c + r, NEMA23_CSK_Z, c + Rr, NEMA23_CSK_Z, 0.6, 0.4)
     for c in (SCR_R, -SCR_R, 0):
         s.dashed(c - CAP_SCREW_CLEAR_D / 2, SCR_Z, c - CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
         s.dashed(c + CAP_SCREW_CLEAR_D / 2, SCR_Z, c + CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
@@ -194,6 +204,8 @@ def sun_top(s):
     s.gear(zs)
     s.circle(0, 0, SUN_GEAR_HUB_DIA_MM, hidden=True)
     s.circle(0, 0, SUN_GEAR_IN_DIA_MM)
+    _rrect(s, SUN_GEAR_IN_DIA_MM / 2, SUN_GEAR_IN_DIA_MM / 2 + BORE_KEY_D + SUN_HOLE_COMP, BORE_KEY_W + SUN_HOLE_COMP, BORE_KEY_ANGLE)
+    s.note("2.13", f"Ranh {BORE_KEY_W:g}x{BORE_KEY_D:g} suot lo truc, goc {BORE_KEY_ANGLE} do, cho chot mat vat [15]", (2.4, 2.4), (-14, 30))
     s.notes([
         ("2.01", f"Banh rang Sun z{zs}, m{m}, goc ap luc 20, {DIA}dinh {m * (zs + 2):g}, day {SUN_GEAR_HEIGHT_MM}, SL 1", (0, 7)),
         ("2.02", f"Vong chia {DIA}{m * zs:g} (net mo)", (-m * zs / 4, m * zs / 4)),
@@ -254,19 +266,20 @@ def planet_front(s, side=False):
     s.dim((-PLANET_GEAR_IN_DIA_MM / 2, W), (PLANET_GEAR_IN_DIA_MM / 2, W), (0, 14), "3.07", DIA)
     s.note("3.08", f"Khe {CARRIER_GAP:g} mm voi carrier, {CLEARANCE_BOSS_BELOW_PLANET:g} mm voi go tam de", (ra, W), (14, 20))
 
-def _rrect(s, r0, r1, w, ang, dashed=False):
+def _rrect(s, r0, r1, w, ang, dashed=False, cx=0.0, cy=0.0):
     c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
     p = [(r0 * c - w / 2 * sn, r0 * sn + w / 2 * c), (r1 * c - w / 2 * sn, r1 * sn + w / 2 * c),
          (r1 * c + w / 2 * sn, r1 * sn - w / 2 * c), (r0 * c + w / 2 * sn, r0 * sn - w / 2 * c)]
+    p = [(x + cx, y + cy) for x, y in p]
     for a, b in ((0, 1), (1, 2), (2, 3)):
         s.line(p[a][0], p[a][1], p[b][0], p[b][1], dashed)
 
 
 def ring_top(s):
-    _keyed_circle(s, RING_OD / 2, RING_KEY_W)
+    _keyed_circle(s, RING_OD / 2, RING_KEY_GROOVE_D)
     s.gear(zr, internal=True)
     s.notes([
-        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua tam de [1] nam vao", _key_tip(RING_KEY_W)),
+        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_GROOVE_D:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do, cho chot roi [14]", _key_tip(RING_KEY_GROOVE_D)),
         ("4.01", f"Vanh ring ngoai {DIA}{RING_OD:g} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
         ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
         ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
@@ -360,6 +373,9 @@ def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
     s.circle(0, 0, CARRIER_DISC_D, pos=True)
     s.circle(0, 0, OUT_SHAFT_D)
     s.circle(0, 0, OUT_BORE_D, dim=False)
+    for x, y, r in [(0.0, 0.0, OUT_BORE_D / 2)] + [(x, y, SHAFT_HOLE_D / 2) for x, y in HOLE_XY]:
+        _rrect(s, r, r + BORE_KEY_D + CARRIER_HOLE_COMP, BORE_KEY_W + CARRIER_HOLE_COMP, BORE_KEY_ANGLE, False, x, y)
+    s.note(f"{tag}.18", f"5 ranh {BORE_KEY_W:g}x{BORE_KEY_D:g} sau {OUT_BORE_DEPTH}, goc {BORE_KEY_ANGLE} do, o lo giua va 4 lo {DIA}{SHAFT_HOLE_D}", (13, 2), (42, -4))
     for k, (x, y) in enumerate(HOLE_XY):
         s.circle(x, y, SHAFT_HOLE_D, pos=(k == 0), dim=(k == 0))
     for k, ang in enumerate(pin_ang):
@@ -489,5 +505,43 @@ def nut_front(s, side=False):
 
 part(13, "NutM3", "Dai oc M3 (x4, duoi tai tam de)", nut_front, nut_top, lambda s: nut_front(s, True), col=10)
 
+
+def ringkey_top(s):
+    s.circle(0, 0, RING_PIN_D)
+    s.notes([("14.1", f"Chot roi {DIA}{RING_PIN_D:g} x {PLATE_KEY_H:g}, in PETG, SL 1, nam giua ranh tam de [1] va ranh ring [4]", (RING_PIN_D / 2, 0))], 14, 10, 6)
+
+
+def ringkey_front(s, side=False):
+    s.rect(-RING_PIN_D / 2, 0, RING_PIN_D, PLATE_KEY_H)
+    if side:
+        return
+    s.dim((-RING_PIN_D / 2, 0), (RING_PIN_D / 2, 0), (0, -4), "14.2", DIA)
+    s.dim((-RING_PIN_D / 2, 0), (-RING_PIN_D / 2, PLATE_KEY_H), (-8, 0), "14.3")
+
+
+def shaftkey_top(s):
+    fx, r, hw = SHAFT_KEY_FLAT_X, SHAFT_KEY_R, BORE_KEY_W / 2
+    a = math.radians(BORE_KEY_ANGLE)
+    R_ = lambda u, t: (u * math.cos(a) - t * math.sin(a), u * math.sin(a) + t * math.cos(a))
+    h, rim, tip = math.sqrt(r ** 2 - fx ** 2), math.sqrt(r ** 2 - hw ** 2), STEPPER_SHAFT_D / 2 + BORE_KEY_D
+    for p, q in (((fx, -h), (fx, h)), ((rim, hw), (tip, hw)), ((tip, hw), (tip, -hw)), ((tip, -hw), (rim, -hw))):
+        s.line(*R_(*p), *R_(*q), False)
+    a0, a1 = math.asin(hw / r), math.acos(fx / r)
+    for s0, s1 in ((a0, a1), (-a1, -a0)):
+        s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(), V(0, 0, 1), r), a + s0, a + s1), False)
+    s.notes([("15.1", f"Chot mat vat cho truc {DIA}{STEPPER_SHAFT_D} vat con {SHAFT_FLAT_SIZE:g}, in PETG, SL 2 (tuy chon: sun [2] va carrier [5])", R_(tip, 0)),
+             ("15.2", f"Mat phang cach tam {SHAFT_KEY_FLAT_X:g}, cung R{r:g}, gan {BORE_KEY_W:g}x{BORE_KEY_D:g}, goc {BORE_KEY_ANGLE} do", R_(fx, 0))], 10, 8, 5)
+
+
+def shaftkey_front(s, side=False):
+    w = STEPPER_SHAFT_D / 2 + BORE_KEY_D - SHAFT_KEY_FLAT_X
+    s.rect(-w / 2, 0, w, SHAFT_KEY_L)
+    if side:
+        return
+    s.dim((-w / 2, 0), (-w / 2, SHAFT_KEY_L), (-6, 0), "15.3")
+
+
+part(14, "RingKey", "Chot chong xoay ring (roi)", ringkey_front, ringkey_top, lambda s: ringkey_front(s, True), col=11)
+part(15, "ShaftKey", "Chot mat vat (tuy chon)", shaftkey_front, shaftkey_top, lambda s: shaftkey_front(s, True), col=12)
 
 finish(doc, os.path.join(COMMON, "common_2d_sketch.FCStd"))

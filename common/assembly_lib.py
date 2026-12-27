@@ -21,7 +21,7 @@ COMMON = ROOT + "common/"
 GAP = 30.0
 ANG = [90, 210, 330]
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd"}
 
 
 def _import_calibs():
@@ -101,6 +101,8 @@ def build(variant):
         return bodies[fname]
 
     items, screw_layer = part_table(variant, c)
+    a_ = math.radians(c["RING_KEY_ANGLE"])
+    key_xy = (c["RING_KEY_CR"] * math.cos(a_), c["RING_KEY_CR"] * math.sin(a_))
     A, SCR_R = c["PIN_PCD_R"], c["CAP_SCREW_PCD"] / 2
     motor = None
     parts = []                           # (link, layer, assembled position, colour)
@@ -114,6 +116,20 @@ def build(variant):
             parts.append((lk, k, V(x, y, base), col))
             if fname.startswith("nema"):
                 motor = lk
+
+    # loose parts: ring pin, D-flat keys (optional, for D shafts) in the sun bore and the carrier bore
+    for name, label, fname, k, p, col in (
+            ("Ring_key", "14 Ring key pin", "ring_key.FCStd", 1.6, V(key_xy[0], key_xy[1], c["PLATE_FLOOR_T"]), (0.9, 0.9, 0.2)),
+            ("Shaft_key_sun", "15 Shaft flat key (sun)", "shaft_flat_key.FCStd", 3.5, V(0, 0, c["SUN_HUB_Z0"]), (0.9, 0.4, 0.7)),
+            ("Shaft_key_out", "15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", screw_layer + 0.5,
+             V(0, 0, c["CARRIER_TOP_Z"] - c["SHAFT_KEY_L"]), (0.9, 0.4, 0.7))):
+        lk = asm.newObject("App::Link", name)
+        lk.LinkedObject = body(fname)
+        lk.Label = label
+        parts.append((lk, k, p, col))
+        if lk.LinkedObject.ViewObject:
+            lk.LinkedObject.ViewObject.ShapeColor = col
+            lk.LinkedObject.Document.save()
 
     # M3x35 cap screws: head down to the cap top, shank into the plate wall
     shaft = Part.makeCylinder(1.5, c["CAP_SCREW_L"], V(0, 0, -c["CAP_SCREW_HEAD_H"] - c["CAP_SCREW_L"]))
