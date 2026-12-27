@@ -29,15 +29,32 @@ def _hole_profile(s, c):
 
 def _hole_dims(s, c, tag, sg=1):
     r, Rr = THR_D / 2, CSK_D / 2
-    s.dim((c - Rr, BT), (c + Rr, BT), (c, BT + 4), f"1.{tag}.1", DIA)
+    s.dim((c - Rr, BT), (c + Rr, BT), (c, BT + 7), f"1.{tag}.1", DIA)
     s.dim((c - r, 0), (c + r, 0), (c, -4), f"1.{tag}.2", DIA)
-    s.dim((c + sg * Rr, CSK_Z), (c + sg * Rr, BT), (c + sg * (Rr + 16), BT - 1.5), f"1.{tag}.3")
-    s.dim((c + sg * r, 0), (c + sg * r, CSK_Z), (c + sg * (Rr + 8), 0.5), f"1.{tag}.4")
+    s.dim((c + sg * Rr, CSK_Z), (c + sg * Rr, BT), (c + sg * (Rr + 12), BT - 1.5), f"1.{tag}.3")
+    s.dim((c + sg * r, 0), (c + sg * r, CSK_Z), (c + sg * (Rr + 6), 0.5), f"1.{tag}.4")
+
+
+def _keyed_circle(s, r, key_d):
+    """Circle of radius r notched inward by the round ring key (diameter key_d), drawn as two trimmed arcs."""
+    c, kr = RING_KEY_CR, key_d / 2
+    th = math.acos((r ** 2 + c ** 2 - kr ** 2) / (2 * r * c))
+    be = math.atan2(r * math.sin(th), r * math.cos(th) - c)
+    a = math.radians(RING_KEY_ANGLE)
+    z = V(0, 0, 1)
+    s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(), z, r), a + th, a + 2 * math.pi - th), False)
+    s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(c * math.cos(a), c * math.sin(a), 0), z, kr), a + be, a + 2 * math.pi - be), False)
+
+
+def _key_tip(key_d):
+    """Innermost point of the round ring key (leader target)."""
+    q, a = RING_KEY_CR - key_d / 2, math.radians(RING_KEY_ANGLE)
+    return q * math.cos(a), q * math.sin(a)
 
 
 def plate_top(s):
     s.lug_outline(PLATE_R)
-    s.circle(0, 0, RECESS_D)
+    _keyed_circle(s, RECESS_D / 2, PLATE_KEY_W)
     s.circle(0, 0, PLATE_BOSS_D)
     s.circle(0, 0, PLATE_BORE_D)
     for k, (x, y) in enumerate([(hp, hp), (-hp, hp), (-hp, -hp), (hp, -hp)]):
@@ -45,7 +62,6 @@ def plate_top(s):
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
-    s.circle(RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_W)
     for ang in LUG_KEY_ANGLES:
         s.lug_key(ang, PLATE_HOLE_COMP / 2, hidden=False)
     for x, y in [(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]:
@@ -56,24 +72,25 @@ def plate_top(s):
     for y in (hp, 0):
         s.line(-RING_SEAT_R - 8, y, RING_SEAT_R + 8, y, True)
     text(s.g, "A", s.ox - RING_SEAT_R - 14, s.oy + hp - 1, 2.2)
-    text(s.g, "A", s.ox + RING_SEAT_R + 10, s.oy + hp - 1, 2.2)
+    text(s.g, "A", s.ox + SECTION_R + 2, s.oy + hp - 1, 2.2)
     text(s.g, "B", s.ox - RING_SEAT_R - 14, s.oy - 1, 2.2)
-    text(s.g, "B", s.ox + RING_SEAT_R + 10, s.oy - 1, 2.2)
+    text(s.g, "B", s.ox + SECTION_R + 2, s.oy - 1, 2.2)
     s.notes([
+        ("1.32", f"1 chot tru tron chong xoay {DIA}{PLATE_KEY_W:g} cao {PLATE_KEY_H:g} (tu day lo z{FL:g}), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", _key_tip(PLATE_KEY_W)),
         ("1.01", f"Tam de motor {DIA}{P['od']:g} (tai ban kinh {LUG_D / 2:g} tai 4 vit, rong {2 * SECTION_R:g}) x {WT:g}, in PETG, SL 1", (37.5 * 0.7, 37.5 * 0.7)),
         ("1.02", f"Lo giua {DIA}{RECESS_D:g} dat vanh rang [4], day lo z{FL:g}..z{WT:g}", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7)),
-        ("1.03", f"Go tron {DIA}{PLATE_BOSS_D:g} cao den z{BT:g} (cach planet {CLEARANCE_BOSS_BELOW_PLANET:g}), chua 4 lo bat motor", (BOSS_R * 0.7, -BOSS_R * 0.7)),
-        ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} (40 + bu, R20 = truc carrier)", (8.13, 8.13)),
         ("1.05", f"4x lo bat motor {DIA}{THR_D} (duoi), luoi {MOTOR_HOLE_PITCH}x{MOTOR_HOLE_PITCH}", (hp + 1.2, hp + 1.2)),
-        ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
-        ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
-        ("1.32", f"1 chot tru tron chong xoay {DIA}{PLATE_KEY_W:g} cao {PLATE_KEY_H:g} (tu day lo z{FL:g}), goc {RING_KEY_ANGLE} do, nam vao ranh cua ring [4]", (RING_SEAT_R * 0.7, RING_SEAT_R * 0.7 + 2)),
-        ("1.33", f"2x khia chong xoay o mep tai (goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do): cat tu mep tai vao {LUG_KEY_DEPTH:g} (+{PLATE_HOLE_COMP / 2:g} khe), sau {LUG_KEY_H + PLATE_HOLE_COMP:g} (mat tren), mat cong theo mep tai, mat phang chan nap xoay 1 chieu", (SCR_R + 4.5, 3)),
+        ("1.04", f"Lo thong {DIA}{PLATE_BORE_D:g} (40 + bu, R20 = truc carrier)", (BORE_R * 0.707, BORE_R * 0.707)),
+        ("1.33", f"2x khia chong xoay o mep tai (goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do): sau {LUG_KEY_H + PLATE_HOLE_COMP:g} tu mat tren, cat vao {LUG_KEY_DEPTH:g} (+{PLATE_HOLE_COMP / 2:g} khe)", (SCR_R + 4.5, 3)),
+        ("1.34", "Khia 1.33: mat cong theo mep tai, mat phang chan nap xoay 1 chieu", (SCR_R + 4.5, 3)),
         ("1.07", f"4x lo xuyen {DIA}{CAP_SCREW_CLEAR_D} suot tam de (lap chong hop so) tren PCD {DIA}{CAP_SCREW_PCD} (bulong M3x35 + dai oc)", (SCR_R, 1.4)),
-    ], 42, 40, 6)
-    s.dim((-hp, -hp), (hp, -hp), (0, -44), "1.08")
-    s.dim((-hp, -hp), (-hp, hp), (-42, 0), "1.09")
-    s.dim((-RING_SEAT_R, 0), (RING_SEAT_R, 0), (0, -49), "1.10", DIA)
+        ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
+        ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
+        ("1.03", f"Go tron {DIA}{PLATE_BOSS_D:g} cao den z{BT:g} (cach planet {CLEARANCE_BOSS_BELOW_PLANET:g}), chua 4 lo bat motor", (BOSS_R * 0.7, -BOSS_R * 0.7)),
+    ], 52, 40, 6)
+    s.dim((-hp, -hp), (hp, -hp), (0, -47), "1.08")
+    s.dim((-hp, -hp), (-hp, hp), (-52, 0), "1.09")
+    s.dim((-RING_SEAT_R, 0), (RING_SEAT_R, 0), (0, -53), "1.10", DIA)
 
 
 def plate_front(s, side=False):
@@ -95,14 +112,14 @@ def plate_front(s, side=False):
     for c in (SCR_R, -SCR_R, 0):
         s.dashed(c - CAP_SCREW_CLEAR_D / 2, SCR_Z, c - CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
         s.dashed(c + CAP_SCREW_CLEAR_D / 2, SCR_Z, c + CAP_SCREW_CLEAR_D / 2, WT, 1.0, 0.6)
-    s.dim((-SECTION_R, 0), (SECTION_R, 0), (0, -5), "1.11")
-    s.dim((-SECTION_R, 0), (-SECTION_R, WT), (-48, 0), "1.12")
-    s.dim((-RING_SEAT_R, WT), (RING_SEAT_R, WT), (0, WT + 5), "1.13", DIA)
-    s.dim((RING_SEAT_R, FL), (RING_SEAT_R, WT), (40, 0), "1.14")
-    s.dim((SECTION_R, 0), (SECTION_R, FL), (52, 0), "1.15")
-    s.dim((BOSS_R, FL), (BOSS_R, BT), (BOSS_R + 6, FL + 0.5), "1.16")
     if side:
         return
+    s.dim((-SECTION_R, 0), (SECTION_R, 0), (0, -9), "1.11")
+    s.dim((-SECTION_R, 0), (-SECTION_R, WT), (-48, 0), "1.12")
+    s.dim((-RING_SEAT_R, WT), (RING_SEAT_R, WT), (0, WT + 9), "1.13", DIA)
+    s.dim((RING_SEAT_R, FL), (RING_SEAT_R, WT), (47, 0), "1.14")
+    s.dim((SECTION_R, 0), (SECTION_R, FL), (52, 0), "1.15")
+    s.dim((BOSS_R, FL), (BOSS_R, BT), (BOSS_R + 3, FL + 0.5), "1.16")
     _hole_dims(s, -hp, "5", -1)
     s.notes([
         ("1.17", "Mat duoi: ap vao mat motor NEMA17", (-20, 0)),
@@ -162,8 +179,8 @@ def plate_sec_bb(s):
         s.line(sg * BORE_R, 0, sg * BORE_R, BT, False)
     s.line(0, -2, 0, WT + 2, True)
     s.dim((-BORE_R, 0), (BORE_R, 0), (0, -5), "1.24", DIA)
-    s.dim((-xi, WT), (xi, WT), (0, WT + 5), "1.25", DIA)
-    s.dim((-BOSS_R, BT), (BOSS_R, BT), (0, BT + 8), "1.26", DIA)
+    s.dim((-xi, WT), (xi, WT), (0, WT + 8), "1.25", DIA)
+    s.dim((-BOSS_R, BT), (BOSS_R, BT), (0, WT + 2), "1.26", DIA)
     s.dim((xo, 0), (xo, FL), (xo + 8, 0), "1.27")
     s.dim((xo, FL), (xo, WT), (xo + 16, 0), "1.28")
     s.dim((SCR_R - t, SCR_Z), (SCR_R + t, SCR_Z), (SCR_R, SCR_Z - 4), "1.29", DIA)
@@ -178,13 +195,13 @@ def sun_top(s):
     s.circle(0, 0, SUN_GEAR_HUB_DIA_MM, hidden=True)
     s.circle(0, 0, SUN_GEAR_IN_DIA_MM)
     s.notes([
-        ("2.01", f"Banh rang Sun z{zs}, m{m}, goc ap luc 20, {DIA}dinh {m * (zs + 2):g}, SL {SUN_GEAR_HEIGHT_MM}", (0, 7)),
+        ("2.01", f"Banh rang Sun z{zs}, m{m}, goc ap luc 20, {DIA}dinh {m * (zs + 2):g}, day {SUN_GEAR_HEIGHT_MM}, SL 1", (0, 7)),
         ("2.02", f"Vong chia {DIA}{m * zs:g} (net mo)", (-m * zs / 4, m * zs / 4)),
         ("2.03", f"Lo truc tron {DIA}{SUN_GEAR_IN_DIA_MM}, khong mat vat (ep / vit chan vao truc motor)", (0, -2.5)),
         ("2.04", f"Hub {DIA}{SUN_GEAR_HUB_DIA_MM} cao {SUN_GEAR_HUB_HEIGHT_MM} (duoi banh rang)", (SUN_HUB_R, 0)),
     ], 42, 24, 6)
-    s.dim((-SUN_HUB_R, 0), (SUN_HUB_R, 0), (0, -14), "2.05", DIA)
-    s.dim((-SUN_GEAR_IN_DIA_MM / 2, 0), (SUN_GEAR_IN_DIA_MM / 2, 0), (0, -9), "2.06", DIA)
+    s.dim((-SUN_HUB_R, 0), (SUN_HUB_R, 0), (0, -17), "2.05", DIA)
+    s.dim((-SUN_GEAR_IN_DIA_MM / 2, 0), (SUN_GEAR_IN_DIA_MM / 2, 0), (0, -12.5), "2.06", DIA)
     t = SUN_SET_SCREW_TAP_D
     for ang in SUN_SET_SCREW_ANGLES:
         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
@@ -192,7 +209,7 @@ def sun_top(s):
         for sg in (-1, 1):
             s.dashed(c * SUN_GEAR_IN_DIA_MM / 2 + px * sg * t / 2, sn * SUN_GEAR_IN_DIA_MM / 2 + py * sg * t / 2,
                      c * SUN_HUB_R + px * sg * t / 2, sn * SUN_HUB_R + py * sg * t / 2)
-    s.notes([("2.07", f"2 lo ren M3 (khoan {t}) huong kinh, lech 90, de vit chan {SUN_GEAR_IN_DIA_MM} vao truc motor", (SUN_HUB_R, SUN_HUB_R))], 42, -26, 6)
+    s.notes([("2.07", f"2 lo ren M3 (khoan {t}) huong kinh, lech 90, cho vit chan M3 giu truc motor {DIA}{STEPPER_SHAFT_D}", (SUN_HUB_R, SUN_HUB_R))], 42, -26, 6)
 
 def sun_front(s, side=False):
     L, ra = P["sun_len"], m * (zs + 2) / 2
@@ -235,7 +252,7 @@ def planet_front(s, side=False):
     s.dim((-ra, 0), (ra, 0), (0, -5), "3.05", DIA)
     s.dim((-ra, 0), (-ra, W), (-16, 0), "3.06")
     s.dim((-PLANET_GEAR_IN_DIA_MM / 2, W), (PLANET_GEAR_IN_DIA_MM / 2, W), (0, 14), "3.07", DIA)
-    s.note("3.08", "Khe 0.5 mm voi carrier, 1 mm voi tam de", (ra, W), (14, 20))
+    s.note("3.08", f"Khe {CARRIER_GAP:g} mm voi carrier, {CLEARANCE_BOSS_BELOW_PLANET:g} mm voi go tam de", (ra, W), (14, 20))
 
 def _rrect(s, r0, r1, w, ang, dashed=False):
     c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
@@ -246,14 +263,13 @@ def _rrect(s, r0, r1, w, ang, dashed=False):
 
 
 def ring_top(s):
-    s.circle(0, 0, RING_OD, pos=True)
+    _keyed_circle(s, RING_OD / 2, RING_KEY_W)
     s.gear(zr, internal=True)
-    s.circle(RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), RING_KEY_W)
     s.notes([
+        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua tam de [1] nam vao", _key_tip(RING_KEY_W)),
         ("4.01", f"Vanh ring ngoai {DIA}{RING_OD:g} x {RING_GEAR_HEIGHT_MM}, ring gear lien khoi, SL 1", (32.5 * 0.7, 32.5 * 0.7)),
-        ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
         ("4.03", f"Lap khit vao lo {DIA}65 cua tam de [1] (khong bulong)", (RING_OUT_R, 0)),
-        ("4.09", f"1 ranh tru tron chong xoay {DIA}{RING_KEY_W:g} sau {RING_KEY_D:g} suot chieu cao {RING_GEAR_HEIGHT_MM}, goc {RING_KEY_ANGLE} do; chot cua tam de [1] nam vao", (RING_OUT_R * 0.707, RING_OUT_R * 0.707)),
+        ("4.02", f"Ring gear trong z{zr}, m{m}, {DIA}dinh {m * (zr - 2):g}", (m * zr / 2 * 0.7, -m * zr / 2 * 0.7)),
     ], 42, 34, 6)
     s.dim((-RING_OUT_R, 0), (RING_OUT_R, 0), (0, -40), "4.04", DIA)
 
@@ -278,15 +294,17 @@ def cap_top(s):
         s.circle(x, y, CAP_SCREW_HEAD_D, dim=(k == 0))
     for ang in LUG_KEY_ANGLES:
         s.lug_key(ang, hidden=True)
+    _rrect(s, CAP_RECESS_R, CAP_RECESS_R + STACK_KEY_D + CAP_HOLE_COMP, STACK_KEY_W + CAP_HOLE_COMP, STACK_KEY_ANGLE, True)
     s.notes([
         ("6.01", f"Nap {DIA}{P['od']:g} + 4 tai {DIA}{LUG_D} x {CAP_T:g}, in PETG, SL 1 (dung chung 2 phien ban)", (26.5, 26.5)),
-        ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} (net khuat): chua vanh rang va vong dem nap [6W] + bearing, lap tu duoi len", (0, -CAP_RECESS_R)),
-        ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:.2f} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
-        ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
-        ("6.18", f"2x chot chong xoay nho xuong {LUG_KEY_H} mm duoi mat nap (net khuat), o mep tai goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do: day {LUG_KEY_DEPTH:g} tu mep, mat cong lien tuc voi mep tai, mat phang chan xoay 1 chieu, cam vao khia tren [1]", (SCR_R + 4.5, -3)),
         ("6.20", f"1 ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} doc theo lo {DIA}{CAP_RECESS_D:g}, goc {STACK_KEY_ANGLE} do, cho khac cua vong dem [6W]", (CAP_RECESS_R * 0.707, CAP_RECESS_R * 0.707)),
-    ], 42, 36, 6)
-    s.dim((-SCR_R, 0), (SCR_R, 0), (0, -45), "6.06", DIA)
+        ("6.05", f"4x lo {DIA}{CAP_SCREW_CLEAR_D} xuyen, chim dau vit {DIA}{CAP_SCREW_HEAD_D} sau {CAP_SCREW_HEAD_H}, PCD {DIA}{CAP_SCREW_PCD}", (SCR_R, 1.7)),
+        ("6.18", f"2x chot chong xoay o mep tai (goc {LUG_KEY_ANGLES[0]} va {LUG_KEY_ANGLES[1]} do), net khuat: nho xuong {LUG_KEY_H} duoi mat nap, day {LUG_KEY_DEPTH:g} tu mep", (SCR_R + 4.5, -3)),
+        ("6.21", "Chot 6.18: mat cong lien tuc voi mep tai, mat phang chan xoay 1 chieu, cam vao khia 1.33 cua [1]", (SCR_R + 4.5, -3)),
+        ("6.19", f"Vanh chan bearing rong {CAP_LIP_W:.2f} (R{LIP_R:g}..R{CAP_RECESS_R:g}) day {CAP_LIP_T:g} o mat tren nap, lo thong {DIA}{2 * LIP_R:g}", (0, -LIP_R)),
+        ("6.02", f"Lo tron {DIA}{CAP_RECESS_D:g} (net khuat): chua vanh rang va vong dem nap [6W] + bearing, lap tu duoi len", (0, -CAP_RECESS_R)),
+    ], 52, 36, 6)
+    s.dim((-SCR_R, 0), (SCR_R, 0), (0, -48), "6.06", DIA)
 
 
 def cap_front(s, side=False):
@@ -314,11 +332,13 @@ def washer_top(s):
     s.circle(0, 0, WASHER_OD)
     s.circle(0, 0, CAP_BORE_D, hidden=True)
     s.circle(0, 0, CAP_CAVITY_D, hidden=True)
+    _rrect(s, WASHER_R, WASHER_R + STACK_KEY_D, STACK_KEY_W, STACK_KEY_ANGLE)
+    _rrect(s, BORE_CAP_R, BORE_CAP_R + STACK_KEY_D + WASHER_HOLE_COMP, STACK_KEY_W + WASHER_HOLE_COMP, STACK_KEY_ANGLE, True)
     s.notes([
-        ("6W.01", f"Vong dem nap {DIA}{WASHER_OD:g} x {WASHER_H:g}, in PETG, SL 1, long vao nap [6] tu duoi len, nam tren vanh rang", (WASHER_R, WASHER_R)),
-        ("6W.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
+        ("6W.01", f"Vong dem nap {DIA}{WASHER_OD:g} x {WASHER_H:g}, in PETG, SL 1, long vao nap [6] tu duoi len, nam tren vanh rang", (WASHER_R * 0.5, WASHER_R * 0.866)),
+        ("6W.11", f"Khac {STACK_KEY_W:g}x{STACK_KEY_D:g} ngoai OD (vao ranh nap [6]) va ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} trong lo goi (cho khac ong lot [7S]), goc {STACK_KEY_ANGLE} do", (WASHER_R * 0.707, WASHER_R * 0.707)),
         ("6W.03", f"Hoc carrier {DIA}{CAP_CAVITY_D} cao {CAP_CAVITY_TOP_Z - GEAR_TOP_Z:g} (net khuat), bac do bearing {BORE_CAP_R - CAV_R:g} mm", (-CAV_R, 0)),
-                ("6W.11", f"Khac {STACK_KEY_W:g}x{STACK_KEY_D:g} ngoai OD (vao ranh nap [6]) va ranh {STACK_KEY_W:g}x{STACK_KEY_D:g} trong lo goi (cho khac ong lot [7S]), goc {STACK_KEY_ANGLE} do", (WASHER_R * 0.707, WASHER_R * 0.707)),
+        ("6W.02", f"Lo goi {DIA}{CAP_BORE_D} (bearing 6908 hoac ong lot nhua) cao {OUT_SEAT_H}", (0, -BORE_CAP_R)),
     ], 42, 36, 6)
 
 
@@ -347,11 +367,11 @@ def carrier_top(s, pin_hole=CARRIER_PIN_HOLE, tag="5"):
         s.circle(round(x, 3), round(y, 3), pin_hole, hidden=True, dim=(k == 0))
     s.notes([
         (f"{tag}.01", f"Dia carrier {DIA}{CARRIER_DISC_D} x {CARRIER_DISC_T}, cach gear tren {CARRIER_GAP} mm, SL 1", (19.8, 19.8)),
-        (f"{tag}.02", f"Truc ra {DIA}{OUT_SHAFT_D:g} (= {OUT_SHAFT_NOM_D} - {SHAFT_CLEAR}) cao {CARRIER_TOP_Z - CARRIER_DISC_TOP_Z:g}, nh? len tren mat nap {CARRIER_TOP_Z - OUT_TOP_Z:g}", (12.3, -12.3)),
+        (f"{tag}.17", f"2x lo ngang goc {OUT_SCREW_ANGLES[0]} va {OUT_SCREW_ANGLES[1]} do, cach dinh truc {OUT_SCREW_Z}: ren M3 {DIA}{OUT_SCREW_TAP_D:g} dai {OUT_SCREW_L} tu lo giua, roi lo dau bulong {DIA}{OUT_SCREW_HEAD_D + CARRIER_HOLE_COMP:g} ra mat truc", (SHAFT_R * math.cos(math.radians(OUT_SCREW_ANGLES[0])), SHAFT_R * math.sin(math.radians(OUT_SCREW_ANGLES[0])))),
         (f"{tag}.03", f"{SHAFT_HOLE_N}x lo {DIA}{SHAFT_HOLE_D} sau {SHAFT_HOLE_DEPTH} tren PCD {DIA}{SHAFT_HOLE_PCD} (mat truc ra)", (SHAFT_HOLE_PCD / 2, 3)),
-        (f"{tag}.04", f"3x lo ep chot {DIA}{pin_hole:g} sau {PIN_HOLE_DEPTH} (mat duoi), chot/ong lot chi vao {PIN_INSERT_DEPTH:g}, R{PIN_PCD_R}", (15.59, -9)),
         (f"{tag}.16", f"Lo giua {DIA}{OUT_BORE_D:g} sau {OUT_BORE_DEPTH} cho truc {OUT_BORE_NOM_D} mm", (0, 2.5)),
-        (f"{tag}.17", f"2x lo ngang goc {OUT_SCREW_ANGLES[0]} va {OUT_SCREW_ANGLES[1]} do, cach dinh truc {OUT_SCREW_Z}: ren M3 {DIA}{OUT_SCREW_TAP_D:g} dai {OUT_SCREW_L} tu lo giua, roi lo dau bulong {DIA}{OUT_SCREW_HEAD_D + CARRIER_HOLE_COMP:g} ra mat truc", (OUT_SHAFT_D / 2, 0)),
+        (f"{tag}.04", f"3x lo ep chot {DIA}{pin_hole:g} sau {PIN_HOLE_DEPTH} (mat duoi), chot/ong lot chi vao {PIN_INSERT_DEPTH:g}, R{PIN_PCD_R}", (15.59, -9)),
+        (f"{tag}.02", f"Truc ra {DIA}{OUT_SHAFT_D:g} (= {OUT_SHAFT_NOM_D} - {SHAFT_CLEAR}) cao {CARRIER_TOP_Z - CARRIER_DISC_TOP_Z:g}, nho len tren mat nap {CARRIER_TOP_Z - OUT_TOP_Z:g}", (SHAFT_R * 0.707, -SHAFT_R * 0.707)),
     ], 42, 32, 6)
     s.dim((-SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (SHAFT_HOLE_PCD / 2, -SHAFT_HOLE_PCD / 2 - 6), (0, -34), f"{tag}.05", DIA)
     s.dim((0, 0), (0, PIN_PCD_R), (-30, 0), f"{tag}.06")
@@ -400,7 +420,7 @@ part(1, "MotorPlate", "Tam de motor", plate_front, plate_top, lambda s: plate_fr
 part(4, "HousingRing", "Ring 56T", ring_front, ring_top, lambda s: ring_front(s, True), col=1)
 part(2, "Sun", "Banh rang Sun 16T (lo tron)", sun_front, sun_top, lambda s: sun_front(s, True), col=2)
 part(3, "Planet", "Banh rang Planet 20T x3 (lo 8)", planet_front, planet_top, lambda s: planet_front(s, True), col=4)
-part(5, "Carrier", "Carrier (dung chung, lo chot 5.9)", carrier_front, carrier_top, lambda s: carrier_front(s, True), col=7)
+part(5, "Carrier", f"Carrier (dung chung, lo chot {CARRIER_PIN_HOLE:g})", carrier_front, carrier_top, lambda s: carrier_front(s, True), col=7)
 part(6, "HousingCap", "Nap (dung chung)", cap_front, cap_top, lambda s: cap_front(s, True), col=8)
 part("6W", "CapWasher", "Vong dem nap (dung chung)", washer_front, washer_top, lambda s: washer_front(s, True), col=6)
 
@@ -436,8 +456,8 @@ def motor_front(s, side=False):
     ], 30, -10, 8)
     s.dim((-mh, -MOTOR_L), (-mh, 0), (-28, 0), "12.09")
     s.dim((-2.5, 0), (-2.5, STEPPER_SHAFT_LENGTH), (-9, 0), "12.10")
-    s.dim((MOTOR_PILOT_D / 2, 0), (MOTOR_PILOT_D / 2, MOTOR_PILOT_H), (16, 0), "12.11")
-    s.dim((-mh, -MOTOR_L), (mh, -MOTOR_L), (0, -MOTOR_L - 6), "12.12")
+    s.dim((MOTOR_PILOT_D / 2, 0), (MOTOR_PILOT_D / 2, MOTOR_PILOT_H), (27, 0), "12.11")
+    s.dim((-mh, -MOTOR_L), (mh, -MOTOR_L), (0, -MOTOR_L + 5), "12.12")
 
 
 part(12, "Motor", "Motor NEMA17 42x40 (tuong duong)", motor_front, motor_top, lambda s: motor_front(s, True),
@@ -451,7 +471,7 @@ def nut_top(s):
     s.notes([
         ("13.01", f"Dai oc luc giac M3: {NUT_AF:g} (hai canh) x {NUT_M3_H:g} day, SL 4, hang mua san", (a, 0)),
         ("13.02", f"Lo ren {DIA}{NUT_BORE_D:g}", (NUT_BORE_D / 2, 0)),
-    ], 8, 10, 5)
+    ], 14, 10, 5)
     s.dim((a / 2, -b), (a / 2, b), (a + 4, 0), "13.03")
     s.dim((-a, 0), (a, 0), (0, -b - 4), "13.04")
 

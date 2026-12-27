@@ -112,7 +112,7 @@ CAP_RECESS_D = RING_GEAR_OUT_DIA_MM + CAP_HOLE_COMP   # plain bore through the c
 RING_GEAR_HEIGHT_MM = 12
 RING_KEY_W, RING_KEY_D = 4.0, 1.5      # anti-rotation groove along the ring OD (full height): width, radial depth
 RING_KEY_CR = RING_GEAR_OUT_DIA_MM / 2 - RING_KEY_D + RING_KEY_W / 2   # groove centre radius (round groove, dia RING_KEY_W)
-RING_KEY_ANGLE = 45                    # deg from +x, same angle on the ring groove and the plate key
+RING_KEY_ANGLE = 90                    # deg from +x, same angle on the ring groove and the plate key
 RING_WALL_MM = 5                       # from ring outer surface to motor plate outer surface
 
 # ---------- Motor plate ----------
