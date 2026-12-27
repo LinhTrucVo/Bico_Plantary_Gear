@@ -102,7 +102,7 @@ SUN_GEAR_IN_DIA_MM = STEPPER_SHAFT_D + SUN_HOLE_COMP
 SUN_GEAR_HUB_DIA_MM = 12
 SUN_GEAR_HEIGHT_MM = 10
 SUN_SET_SCREW_TAP_D = SUN_TAP_D                      # M3 tap drill, radial grub screws
-SUN_SET_SCREW_ANGLES = (0, 90)                 # deg from +x, 2 holes
+SUN_SET_SCREW_ANGLES = (45, 135)               # deg from +x, 2 holes (same as OUT_SCREW_ANGLES)
 PLANET_GEAR_NUM = 20
 PLANET_BORE_NOM = 8                    # = OD of the planet bushing / 693 bearing
 PLANET_GEAR_IN_DIA_MM = PLANET_BORE_NOM + PLANET_HOLE_COMP
@@ -131,14 +131,15 @@ RING_WALL_MM = 5                       # from ring outer surface to motor plate 
 # ---------- Motor plate ----------
 PLATE_BORE_BASE_D = 40   # = OUT_SHAFT_NOM_D (carrier shaft), R20
 PLATE_BORE_D = PLATE_BORE_BASE_D + PLATE_HOLE_COMP*2   # through bore in the motor plate
-PLATE_FLOOR_T = 8                      # floor under the ring gear
+PLATE_FLOOR_T = 6                      # floor under the ring gear
 PLATE_BOSS_D = 53.5                    # raised boss inside the ring (carries the 4 motor holes)
-PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 10 (boss 2 mm over the floor)
+PLATE_BOSS_TOP_Z = PLATE_FLOOR_T + RING_GEAR_HEIGHT_MM - PLANET_GEAR_HEIGHT_MM - CLEARANCE_BOSS_BELOW_PLANET   # 8 (boss 2 mm over the floor)
 PLATE_KEY_GROOVE_D = RING_KEY_W + PLATE_HOLE_COMP   # groove in the plate wall for the loose pin
-PLATE_WALL_TOP_Z = 14                  # top of the ring wall (ring protrudes into the cap)
+PLATE_WALL_TOP_Z = PLATE_FLOOR_T + 6   # top of the ring wall: 6 mm ring seat (ring protrudes into the cap)
 PLATE_KEY_H = PLATE_WALL_TOP_Z - PLATE_FLOOR_T   # pin / groove height: the whole ring seat
 MOTOR_CSK_D, MOTOR_CSK_H = 5.6 + PLATE_HOLE_COMP, 3.1   # max screw head 5.6 x 3.1
 MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
+MOTOR_SCREW_L = 8                        # M3x8 plate -> motor (holes in the motor are 4.5 deep)
 NEMA23_CSK_Z = PLATE_FLOOR_T - MOTOR_CSK_H   # NEMA23 screw head seat: head fully below the ring seat floor (pocket is open up to the wall top)
 
 # ---------- Cap screws ----------

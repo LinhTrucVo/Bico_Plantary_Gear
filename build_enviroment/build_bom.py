@@ -60,7 +60,7 @@ OVERVIEW = [("oilite", "plantary_oilite_reducer/assembly_oilite.FCStd", "plantar
             ("bearing", "plantary_bearing_reducer/assembly_bearing.FCStd", "plantary_bearing_reducer/exploded_3d.FCStd")]
 OVERVIEW_TITLES = [("oilite", "Oilite (ống lót đồng)"), ("bearing", "Bearing (vòng bi)")]
 EXTRA_BOM = [("—", "Bulong M3 x35 (nắp → tấm đế, xuyên suốt)", 4, BUY, "Chung"),
-             ("—", "Vít M3 x10 đầu trụ (tấm đế → motor)", 4, BUY, "Chung")]
+             ("—", "Vít M3 x8 đầu trụ (tấm đế → motor)", 4, BUY, "Chung")]
 
 
 try:

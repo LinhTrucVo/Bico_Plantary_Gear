@@ -221,7 +221,7 @@ def sun_top(s):
         for sg in (-1, 1):
             s.dashed(c * SUN_GEAR_IN_DIA_MM / 2 + px * sg * t / 2, sn * SUN_GEAR_IN_DIA_MM / 2 + py * sg * t / 2,
                      c * SUN_HUB_R + px * sg * t / 2, sn * SUN_HUB_R + py * sg * t / 2)
-    s.notes([("2.07", f"2 lo ren M3 (khoan {t}) huong kinh, lech 90, cho vit chan M3 giu truc motor {DIA}{STEPPER_SHAFT_D}", (SUN_HUB_R, SUN_HUB_R))], 42, -26, 6)
+    s.notes([("2.07", f"2 lo ren M3 (khoan {t}) huong kinh, goc {SUN_SET_SCREW_ANGLES[0]} va {SUN_SET_SCREW_ANGLES[1]} do, cho vit chan M3 giu truc motor {DIA}{STEPPER_SHAFT_D}", (SUN_HUB_R, SUN_HUB_R))], 42, -26, 6)
 
 def sun_front(s, side=False):
     L, ra = P["sun_len"], m * (zs + 2) / 2
@@ -231,8 +231,10 @@ def sun_front(s, side=False):
     s.rect(-ra, h, 2 * ra, L - h)
     s.vlines([-m * zs / 2, m * zs / 2], h, L)
     s.vlines([-SUN_GEAR_IN_DIA_MM / 2, SUN_GEAR_IN_DIA_MM / 2], 0, L)
-    for dz in (-t / 2, t / 2):
-        s.dashed(SUN_GEAR_IN_DIA_MM / 2, zc + dz, SUN_HUB_R, zc + dz)
+    for ang in SUN_SET_SCREW_ANGLES:                      # radial holes projected on the view plane
+        c = math.cos(math.radians(ang))
+        for dz in (-t / 2, t / 2):
+            s.dashed(c * SUN_GEAR_IN_DIA_MM / 2, zc + dz, c * SUN_HUB_R, zc + dz)
     if side:
         return
     s.dim((-ra, 0), (ra, 0), (0, -5), "2.08", DIA)

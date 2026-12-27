@@ -76,7 +76,7 @@ Bù âm = chặt hơn danh nghĩa, dương = rộng hơn. Mỗi chi tiết dùng
 | `PIN_SLEEVE_CONTOUR_COMP` | Ống lót chốt (bản bearing) | −0.1 (override) | OD ống lót vào lỗ carrier | Chặt: −0.15 |
 | `PIN_SLEEVE_HOLE_COMP` | Ống lót chốt (bản bearing) | +0.2 (override) | Lỗ cho chốt thép Ø3 (lỗ nhỏ nên cần dư nhiều) | Rơ: +0.1 |
 | *Khe chức năng* | | | Các `CLEARANCE_*` bên dưới là khe hở chủ ý (khe thiết kế), không phải bù máy in; lắp kẹt/lỏng do máy in do `*_COMP` đảm nhận | |
-| `CLEARANCE_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 7.6) | – |
+| `CLEARANCE_SUN_Z` | Sun (hub, chi?u Z) | +0.4 | Hub sun cách mặt gờ motor 0.4 mm để không cọ (hub tự thấp xuống 5.6) | – |
 | `CLEARANCE_CAVITY_D` | N?p (h?c carrier) | +1.0 | Hốc carrier Ø57 cho đĩa Ø56 (hở 0.5 mỗi bên) | – |
 | `CLEARANCE_CAVITY_TOP_Z` | N?p (tr?n h?c, Z) | +0.6 | Trần hốc cao hơn đĩa carrier (3 lớp) | – |
 | `CLEARANCE_CARRIER_GAP_Z` | Carrier (cao ??, Z) | +0.6 | Carrier cao hơn mặt trên bánh răng (3 lớp) | – |

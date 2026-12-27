@@ -250,18 +250,19 @@ def build_gears():
             sk.addGeometry(g, False)
         circ(sk, 0, 0, SUN_GEAR_IN_DIA_MM)
         feat(b, "Pad", "GearPad", sk, SUN_GEAR_HEIGHT_MM)
-        for ang, plane in zip(SUN_SET_SCREW_ANGLES, ("YZ_Plane", "XZ_Plane")):
-            pl = [f for f in b.Origin.OriginFeatures if f.Role == plane][0]
+        pl = [f for f in b.Origin.OriginFeatures if f.Role == "YZ_Plane"][0]
+        for ang in SUN_SET_SCREW_ANGLES:
             sk = b.newObject("Sketcher::SketchObject", "SetScrew%d" % ang)
             sk.AttachmentSupport = [(pl, "")]
             sk.MapMode = "FlatFace"
+            sk.AttachmentOffset = App.Placement(V(), App.Rotation(V(0, 1, 0), ang))   # sketch normal -> angle ang
             sk.addGeometry(Part.Circle(V(0, SUN_SET_SCREW_Z, 0), V(0, 0, 1), SUN_SET_SCREW_TAP_D / 2), False)
             pk = feat(b, "Pocket", "SetScrewHole%d" % ang, sk, SUN_GEAR_HUB_DIA_MM / 2 + 1)
+            pk.Reversed = True                                                       # from the axis outwards
             doc.recompute()
-            # keep the hole on the +x / +y side only
-            probe = V(-5, 0, SUN_SET_SCREW_Z) if ang == 0 else V(0, -5, SUN_SET_SCREW_Z)
-            if b.Shape.isInside(probe, 1e-6, True) is False:
-                pk.Reversed = True
+            q = V(math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0) * 4.0
+            z = V(0, 0, SUN_SET_SCREW_Z)
+            assert not b.Shape.isInside(q + z, 1e-6, True) and b.Shape.isInside(q * -1 + z, 1e-6, True), ("sun set screw", ang)
         sk = sketch(b, xy, "BoreKeyGroove", SUN_GEAR_TOTAL_HEIGHT_MM)
         r = SUN_GEAR_IN_DIA_MM / 2
         radial_rect(sk, r - 0.5, r + BORE_KEY_D + SUN_HOLE_COMP, BORE_KEY_W + SUN_HOLE_COMP, BORE_KEY_ANGLE)

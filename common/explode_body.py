@@ -147,12 +147,12 @@ for i in range(4):
     if o.ViewObject:
         o.ViewObject.ShapeColor = (0.75, 0.75, 0.78)
 
-# M3x10 motor screws: head sunk in the boss counterbore
-mscrew = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
+# M3x8 motor screws: head sunk in the boss counterbore
+mscrew = Part.makeCylinder(1.5, MOTOR_SCREW_L, V(0, 0, -3.0 - MOTOR_SCREW_L)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
 for i, (x, y) in enumerate([(MOTOR_HOLE_PITCH / 2, MOTOR_HOLE_PITCH / 2), (-MOTOR_HOLE_PITCH / 2, MOTOR_HOLE_PITCH / 2),
                             (-MOTOR_HOLE_PITCH / 2, -MOTOR_HOLE_PITCH / 2), (MOTOR_HOLE_PITCH / 2, -MOTOR_HOLE_PITCH / 2)]):
-    o = doc.addObject("Part::Feature", "Screw_M3x10")
-    o.Label = "Screw M3x10 #%d" % (i + 1)
+    o = doc.addObject("Part::Feature", "Screw_M3x8")
+    o.Label = "Screw M3x8 #%d" % (i + 1)
     o.Shape = mscrew
     o.Placement = App.Placement(V(x, y, PLATE_BOSS_TOP_Z + 1.5 * GAP), App.Rotation())
     bind(o, PLATE_BOSS_TOP_Z, 1.5)

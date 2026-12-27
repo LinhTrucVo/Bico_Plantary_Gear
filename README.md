@@ -14,7 +14,7 @@ Một **hộp số giảm tốc hành tinh** gắn trực tiếp lên motor bư�
 | Bearing | `plantary_bearing_reducer` | vòng bi 6908 và 693 |
 
 - Chi tiết dùng chung nằm trong `common\` (tấm đế, ring, nắp, sun, planet, carrier...).
-- Chi tiết mua thêm: vòng bi / bạc đồng, chốt thép, 4 bulong M3x35 và 4 đai ốc M3, 2 vít chặn sun M3x10 (xem BOM.pdf).
+- Chi tiết mua thêm: vòng bi / bạc đồng, chốt thép, 4 bulong M3x35 và 4 đai ốc M3, 4 vít M3x8 (tấm đế → motor), 2 vít chặn sun M3x10 (xem BOM.pdf).
 
 ## 2. Lấy sản phẩm ở đâu?
 

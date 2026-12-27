@@ -160,19 +160,19 @@ def build(variant):
         parts.append((lk, -NUT_DROP / GAP, App.Placement(V(x, y, 0.0), App.Rotation(V(0, 0, 1), 90 * i)), NUT_COL))
     doc.recompute()
 
-    # M3x10 cap screws: plate -> motor, head sunk in the boss counterbore (head top flush with the boss top)
-    ms = Part.makeCylinder(1.5, 10.0, V(0, 0, -13.0)).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
+    # M3x8 motor screws: plate -> motor, head sunk in the boss counterbore (head top flush with the boss top)
+    ms = Part.makeCylinder(1.5, c["MOTOR_SCREW_L"], V(0, 0, -3.0 - c["MOTOR_SCREW_L"])).fuse(Part.makeCylinder(2.75, 3.0, V(0, 0, -3.0)))
     HPm = c["MOTOR_HOLE_PITCH"] / 2
-    m0 = asm.newObject("Part::Feature", "Screw_M3x10_1")
-    m0.Label = "Screw M3x10 #1"
+    m0 = asm.newObject("Part::Feature", "Screw_M3x8_1")
+    m0.Label = "Screw M3x8 #1"
     m0.Shape = ms
     for i, (x, y) in enumerate([(HPm, HPm), (-HPm, HPm), (-HPm, -HPm), (HPm, -HPm)]):
         if i == 0:
             lk = m0
         else:
-            lk = asm.newObject("App::Link", "Screw_M3x10_%d" % (i + 1))
+            lk = asm.newObject("App::Link", "Screw_M3x8_%d" % (i + 1))
             lk.LinkedObject = m0
-            lk.Label = "Screw M3x10 #%d" % (i + 1)
+            lk.Label = "Screw M3x8 #%d" % (i + 1)
         parts.append((lk, 1.5, V(x, y, c["PLATE_BOSS_TOP_Z"]), (0.05, 0.05, 0.05)))
     doc.recompute()
 
