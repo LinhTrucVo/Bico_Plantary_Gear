@@ -36,6 +36,7 @@ from bearing_calib import BRG_SLEEVE_H
 PRINT, BUY = "In 3D (PLA/PETG)", "Mua sẵn"
 PARTS = [
     ("1", COMMON_2D, "GB_1_MotorPlate", "common/motor_plate.FCStd", "Tấm đế motor", 1, PRINT, "Chung"),
+    ("1W", COMMON_2D, "GB_1W_PlateWasher", "common/plate_washer.FCStd", "Vòng đệm tấm đế", 1, PRINT, "Chung"),
     ("2", COMMON_2D, "GB_2_Sun", "common/sun_16T.FCStd", "Bánh răng Sun 16T", 1, PRINT, "Chung"),
     ("3", COMMON_2D, "GB_3_Planet", "common/planet_20T.FCStd", "Bánh răng Planet 20T", 3, PRINT, "Chung"),
     ("4", COMMON_2D, "GB_4_HousingRing", "common/ring_56T.FCStd", "Vành răng Ring 56T", 1, PRINT, "Chung"),

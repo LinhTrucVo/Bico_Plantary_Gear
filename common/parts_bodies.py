@@ -220,11 +220,29 @@ def build_plate():
     sk = sketch(b, xy, "RingKeyGroove", WT)
     circ(sk, RING_KEY_CR * math.cos(math.radians(RING_KEY_ANGLE)), RING_KEY_CR * math.sin(math.radians(RING_KEY_ANGLE)), PLATE_KEY_GROOVE_D)
     feat(b, "Pocket", "RingKeyGrooveF", sk, PLATE_KEY_H)
+    sk = sketch(b, xy, "PlateWasherSeat", BT)
+    for ang in PLATE_WASHER_ANGLES:
+        radial_rect(sk, PLATE_BORE_D / 2 - 1, PLATE_WASHER_SEAT_R, PLATE_WASHER_SEAT_W, ang)
+    feat(b, "Pocket", "PlateWasherSeatF", sk, BT - PLATE_WASHER_Z0)
     sk = sketch(b, xy, "LugSlots", WT)
     for ang in LUG_KEY_ANGLES:
         lug_key(sk, ang, PLATE_HOLE_COMP / 2)
     feat(b, "Pocket", "LugSlotsF", sk, LUG_KEY_H + PLATE_HOLE_COMP)
     save(doc, b, COMMON + "motor_plate.FCStd", "Motor plate")
+
+
+# ---------- Plate washer (stacked stages only): disc + 4 ears resting in the plate notches ----------
+def build_plate_washer():
+    doc, b, xy = new_body("PlateWasher", "Plate washer")
+    sk = sketch(b, xy, "Disc")
+    circ(sk, 0, 0, PLATE_WASHER_OD)
+    circ(sk, 0, 0, PLATE_WASHER_BORE_D)
+    feat(b, "Pad", "DiscPad", sk, PLATE_WASHER_H)
+    sk = sketch(b, xy, "Ears")
+    for ang in PLATE_WASHER_ANGLES:
+        radial_rect(sk, PLATE_WASHER_OD / 2 - 1, PLATE_WASHER_TAB_R, PLATE_WASHER_TAB_W, ang)
+    feat(b, "Pad", "EarsPad", sk, PLATE_WASHER_H)
+    save(doc, b, COMMON + "plate_washer.FCStd", "Plate washer")
 
 
 # ---------- M3 hex nut (vertex on +x; thread drawn as a plain hole) ----------
@@ -425,6 +443,7 @@ def build_shaft_key():
 
 build_motor()
 build_plate()
+build_plate_washer()
 build_shaft_key()
 build_nut()
 build_gears()

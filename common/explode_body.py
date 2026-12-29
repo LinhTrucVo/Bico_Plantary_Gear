@@ -20,7 +20,8 @@ from oilite_calib import *
 from bearing_calib import *
 D = ROOT + ("plantary_oilite_reducer/" if VARIANT == "oilite" else "plantary_bearing_reducer/")
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd",
+          "plate_washer.FCStd"}
 GAP = 30.0
 A = PIN_PCD_R
 ANG = [90, 210, 330]
@@ -90,6 +91,7 @@ cap_k = last + 2 + (VARIANT == "oilite")
 items = common_lo + mid + [("6W Cap washer", "cap_washer.FCStd", (0.45, 0.75, 0.9), WASHER_Z0, last, None),
                            ("6 Cap", "housing_cap.FCStd", (0.6, 0.35, 0.85), CAP_Z0, cap_k, None)]
 SCREW_K = cap_k + 1
+CARRIER_K = next(it[4] for it in mid if it[1] == "carrier.FCStd")
 names, zl = names, zl
 for label, fn, col, z0, k, pos in items:
     sh = load(fn)
@@ -109,9 +111,11 @@ for label, fn, col, z0, k, pos in items:
 
 a_ = math.radians(RING_KEY_ANGLE)
 for lab, fn, x, y, z0, k, col in (
+        # stacked stages only; exploded between the plate and the ring (1.35 keeps it below the M3x8 heads)
+        ("1W Plate washer (stacked stage only)", "plate_washer.FCStd", 0, 0, PLATE_WASHER_Z0, 1.35, (0.95, 0.75, 0.2)),
         ("14 Ring key pin", "ring_key.FCStd", RING_KEY_CR * math.cos(a_), RING_KEY_CR * math.sin(a_), PLATE_FLOOR_T, 1.6, (0.9, 0.9, 0.2)),
         ("15 Shaft flat key (sun)", "shaft_flat_key.FCStd", 0, 0, SUN_HUB_Z0, 3.5, (0.9, 0.4, 0.7)),
-        ("15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", 0, 0, CARRIER_TOP_Z - SHAFT_KEY_L, SCREW_K + 0.5, (0.9, 0.4, 0.7))):
+        ("15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", 0, 0, CARRIER_TOP_Z - SHAFT_KEY_L, CARRIER_K + 0.5, (0.9, 0.4, 0.7))):
     o = doc.addObject("Part::Feature", lab.replace(" ", "_"))
     o.Label = lab
     o.Shape = load(fn)

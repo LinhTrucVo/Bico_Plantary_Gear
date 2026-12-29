@@ -21,7 +21,8 @@ COMMON = ROOT + "common/"
 GAP = 30.0
 ANG = [90, 210, 330]
 SHARED = {"nema17_motor.FCStd", "motor_plate.FCStd", "ring_56T.FCStd", "sun_16T.FCStd", "planet_20T.FCStd",
-          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd"}
+          "housing_cap.FCStd", "cap_washer.FCStd", "carrier.FCStd", "nut_m3.FCStd", "ring_key.FCStd", "shaft_flat_key.FCStd",
+          "plate_washer.FCStd"}
 
 
 def _import_calibs():
@@ -117,11 +118,15 @@ def build(variant):
             if fname.startswith("nema"):
                 motor = lk
 
+    # plate washer is for stacked stages only; exploded between the plate and the ring (1.35: below the M3x8 heads)
+    carrier_layer = next(i[4] for i in items if i[1] == "carrier.FCStd")
     # loose parts: ring pin, D-flat keys (optional, for D shafts) in the sun bore and the carrier bore
     for name, label, fname, k, p, col in (
+            ("Plate_washer", "1W Plate washer (stacked stage only)", "plate_washer.FCStd", 1.35,
+             V(0, 0, c["PLATE_WASHER_Z0"]), (0.95, 0.75, 0.2)),
             ("Ring_key", "14 Ring key pin", "ring_key.FCStd", 1.6, V(key_xy[0], key_xy[1], c["PLATE_FLOOR_T"]), (0.9, 0.9, 0.2)),
             ("Shaft_key_sun", "15 Shaft flat key (sun)", "shaft_flat_key.FCStd", 3.5, V(0, 0, c["SUN_HUB_Z0"]), (0.9, 0.4, 0.7)),
-            ("Shaft_key_out", "15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", screw_layer + 0.5,
+            ("Shaft_key_out", "15 Shaft flat key (carrier)", "shaft_flat_key.FCStd", carrier_layer + 0.5,
              V(0, 0, c["CARRIER_TOP_Z"] - c["SHAFT_KEY_L"]), (0.9, 0.4, 0.7))):
         lk = asm.newObject("App::Link", name)
         lk.LinkedObject = body(fname)

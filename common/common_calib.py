@@ -8,6 +8,7 @@ import math
 PRINT_PARTS = [  # bottom to top of the assembly
     {"part_name": "motor", "printable": False},          # Motor NEMA17 42x40
     {"part_name": "plate", "printable": True},           # Táº¥m Ä‘áº¿ motor
+    {"part_name": "plate_washer", "printable": True},    # vong dem tam de (chi dung cho tang xep chong)
     {"part_name": "nut_m3", "printable": False},         # Äai á»‘c M3 (Ä‘Ã¡y táº¥m Ä‘áº¿)
     {"part_name": "ring", "printable": True},            # VÃ nh rÄƒng Ring 56T
     {"part_name": "ring_key", "printable": True},        # chot chong xoay ring
@@ -60,7 +61,7 @@ RING_CONTOUR_COMP = _comp("ring", CONTOUR_COMP)      # ring outer diameter (vs p
 SUN_HOLE_COMP = _comp("sun", HOLE_COMP + 0.1)           # sun bore vs motor shaft
 PLANET_HOLE_COMP = _comp("planet", HOLE_COMP)             # planet bore vs bushing / 693 OD (override: light press fit)
 PLANET_BUSHING_CONTOUR_COMP = _comp("planet_bushing", CONTOUR_COMP)  # oilite variant: bushing 8x6x10 OD
-PLANET_BUSHING_HOLE_COMP = _comp("planet_bushing", HOLE_COMP)        # ... and bore
+PLANET_BUSHING_HOLE_COMP = _comp("planet_bushing", 3*HOLE_COMP)        # ... and bore
 PIN_6_CONTOUR_COMP = _comp("pin_6", CONTOUR_COMP)                # oilite variant: pin 6 diameter
 BEARING_693_CONTOUR_COMP = _comp("bearing_693", CONTOUR_COMP)    # bearing variant: 693 OD
 BEARING_693_HOLE_COMP = _comp("bearing_693", HOLE_COMP)          # ... and bore
@@ -75,7 +76,7 @@ CAP_HOLE_COMP = _comp("cap", HOLE_COMP)           # cap bore (vs ring OD 65 and 
 WASHER_HOLE_COMP = _comp("washer", HOLE_COMP)        # washer bearing seat (vs 6908 OD)
 WASHER_CONTOUR_COMP = _comp("washer", CONTOUR_COMP)  # washer OD (vs cap bore)
 BUSHING_40_CONTOUR_COMP = _comp("bushing_40", CONTOUR_COMP)      # oilite variant: bushing 40x44x12 OD
-BUSHING_40_HOLE_COMP = _comp("bushing_40", HOLE_COMP + 0.1)            # ... and bore
+BUSHING_40_HOLE_COMP = _comp("bushing_40", 3 * HOLE_COMP + 0.1)        # ... and bore
 SLEEVE_CONTOUR_COMP = _comp("sleeve", CONTOUR_COMP)  # oilite variant: printed sleeve OD (vs washer seat)
 SLEEVE_HOLE_COMP = _comp("sleeve", HOLE_COMP)        # oilite variant: printed sleeve bore vs bronze bushing OD 44
 BEARING_6908_CONTOUR_COMP = _comp("bearing_6908", CONTOUR_COMP)  # bearing variant: 6908 OD
@@ -142,13 +143,26 @@ MOTOR_THR_D = M3_D + PLATE_HOLE_COMP
 MOTOR_SCREW_L = 8                        # M3x8 plate -> motor (holes in the motor are 4.5 deep)
 NEMA23_CSK_Z = PLATE_FLOOR_T - MOTOR_CSK_H   # NEMA23 screw head seat: head fully below the ring seat floor (pocket is open up to the wall top)
 
+# ---------- Plate washer (stacked stages only): narrows the plate bore under the planets ----------
+# A disc with 4 ears; the ears sit on 4 ledges in the plate bore.  The ears are away from the motor screw holes.
+PLATE_WASHER_Z0 = 2.8                   # underside (the carrier shaft of the stage below ends at z 2.5)
+PLATE_WASHER_H = PLATE_BOSS_TOP_Z - PLATE_WASHER_Z0   # top flush with the boss top
+PLATE_WASHER_OD = PLATE_BORE_BASE_D + _comp("plate_washer", CONTOUR_COMP)
+PLATE_WASHER_BORE_D = 14 + _comp("plate_washer", HOLE_COMP)
+PLATE_WASHER_TAB_NOM_R, PLATE_WASHER_TAB_NOM_W = 21.2, 10.0   # washer OD to notch end = 2.0 at the ear side
+PLATE_WASHER_TAB_R = PLATE_WASHER_TAB_NOM_R + _comp("plate_washer", CONTOUR_COMP) / 2
+PLATE_WASHER_TAB_W = PLATE_WASHER_TAB_NOM_W + _comp("plate_washer", CONTOUR_COMP)
+PLATE_WASHER_SEAT_R = PLATE_WASHER_TAB_NOM_R + PLATE_HOLE_COMP        # notch in the plate: end radius
+PLATE_WASHER_SEAT_W = PLATE_WASHER_TAB_NOM_W + 2 * PLATE_HOLE_COMP    # ... and width
+PLATE_WASHER_ANGLES = (0, 90, 180, 270)
+
 # ---------- Cap screws ----------
 CAP_SCREW_PCD = 76                     # 4 screws joining cap and plate, on lugs outside the ring wall
 LUG_D = 10                            # diameter of each screw lug (round boss on plate and cap)
 CAP_SCREW_N = 4
 LUG_KEY_ANGLES = (0, 180)             # the 2 lugs (plate/cap) that carry the anti-slide key
-LUG_KEY_DEPTH = 1.25                  # key depth, measured from the lug rim inward to its flat (blocking) face
-LUG_KEY_H = 2                         # key height (protrudes below the cap into the plate pocket)
+LUG_KEY_DEPTH = 2.75                  # key depth, measured from the lug rim inward to its flat (blocking) face
+LUG_KEY_H = 0.65                       # key height (protrudes below the cap into the plate pocket)
 
 
 def _arc_end(start, end):
@@ -214,17 +228,18 @@ CAP_CAVITY_TOP_Z = CARRIER_DISC_TOP_Z + CLEARANCE_CAVITY_TOP_Z
 CAP_BORE_D = OUT_SEAT_D + WASHER_HOLE_COMP
 # anti-rotation chain: cap groove <- washer key, washer groove <- sleeve key, sleeve groove <- bushing key (same angle)
 STACK_KEY_W, STACK_KEY_D, STACK_KEY_ANGLE = 1.0, 1.0, 45
-CAP_LIP_T = 0.8                        # lip thickness (top of the cap, holds the bearing down)
+CAP_LIP_T = 1.5                        # lip thickness (top of the cap, holds the bearing down)
 OUT_Z0 = CAP_CAVITY_TOP_Z   # bottom of the bearing / bushing / sleeve (on the washer floor)
 BEARING_TOP_Z = OUT_Z0 + OUT_SEAT_H   # top of the 6908 / bushing seat
-CAP_TOP_EXTRA = 1.0                    # cap top above the bearing top (the lip sits in this)
+CAP_TOP_EXTRA = 1.7                    # cap top above the bearing top (the lip sits in this)
 OUT_TOP_Z = BEARING_TOP_Z + CAP_TOP_EXTRA   # cap top
-CARRIER_SHAFT_EXTRA = 2.0              # carrier output shaft above the cap top
+CARRIER_SHAFT_EXTRA = 2.5              # carrier output shaft above the cap top
 CARRIER_TOP_Z = OUT_TOP_Z + CARRIER_SHAFT_EXTRA
 SHAFT_HOLE_D, SHAFT_HOLE_PCD, SHAFT_HOLE_DEPTH, SHAFT_HOLE_N = 6, 22, 8, 4
 # centre bore of the carrier output shaft for the 5 mm driven shaft, plus 2 radial M3 x 10 screws to clamp it
 OUT_BORE_NOM_D = 5
-OUT_BORE_D = OUT_BORE_NOM_D + CARRIER_HOLE_COMP
+CARRIER_BORE_HOLE_COMP = _comp("carrier", HOLE_COMP + 0.1)   # centre bore, same allowance as the sun bore
+OUT_BORE_D = OUT_BORE_NOM_D + CARRIER_BORE_HOLE_COMP
 OUT_BORE_DEPTH = 8
 OUT_SCREW_ANGLES = (45, 135)
 OUT_SCREW_Z = 5                        # screw axis below the carrier top

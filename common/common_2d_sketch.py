@@ -66,6 +66,9 @@ def plate_top(s):
         s.circle(x, y, CSK_D, dim=(k == 0))
     for k, (x, y) in enumerate([(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]):
         s.circle(x, y, CAP_SCREW_CLEAR_D, pos=(k == 0), dim=(k == 0))
+    for ang in PLATE_WASHER_ANGLES:
+        r0 = math.sqrt(BORE_R ** 2 - (PLATE_WASHER_SEAT_W / 2) ** 2)
+        _rrect(s, r0, PLATE_WASHER_SEAT_R, PLATE_WASHER_SEAT_W, ang)
     for ang in LUG_KEY_ANGLES:
         s.lug_key(ang, PLATE_HOLE_COMP / 2, hidden=False)
     for x, y in [(SCR_R, 0), (0, SCR_R), (-SCR_R, 0), (0, -SCR_R)]:
@@ -92,6 +95,7 @@ def plate_top(s):
         ("1.31", f"4x lo luc giac an dai oc M3 duoi tai: {NUT_POCKET_AF:g} (hai canh) sau {NUT_POCKET_H:g}, mat duoi tam de", (SCR_R, -3.2)),
         ("1.06", f"4x khoet chim dau vit {DIA}{CSK_D} sau {CSK_H} (mat go)", (hp + 2.8, -hp)),
         ("1.03", f"Go tron {DIA}{PLATE_BOSS_D:g} cao den z{BT:g} (cach planet {CLEARANCE_BOSS_BELOW_PLANET:g}), chua 4 lo bat motor", (BOSS_R * 0.7, -BOSS_R * 0.7)),
+        ("1.36", f"4x hoc tai vong dem [1W]: rong {PLATE_WASHER_SEAT_W:g}, toi R{PLATE_WASHER_SEAT_R:g}, sau tu mat go den go do z{PLATE_WASHER_Z0:g}, goc 0/90/180/270 do", (PLATE_WASHER_SEAT_R, 0)),
     ], 52, 40, 6)
     s.dim((-hp, -hp), (hp, -hp), (0, -47), "1.08")
     s.dim((-hp, -hp), (-hp, hp), (-52, 0), "1.09")
@@ -185,9 +189,13 @@ def plate_sec_bb(s):
         s.line(sg * xi, FL, sg * xi, WT, False)
         s.line(sg * xi, FL, sg * BOSS_R, FL, False)
         s.line(sg * BOSS_R, FL, sg * BOSS_R, BT, False)
-        s.line(sg * BOSS_R, BT, sg * BORE_R, BT, False)
-        s.line(sg * BORE_R, 0, sg * BORE_R, BT, False)
+        s.line(sg * BOSS_R, BT, sg * PLATE_WASHER_SEAT_R, BT, False)
+        s.line(sg * PLATE_WASHER_SEAT_R, PLATE_WASHER_Z0, sg * PLATE_WASHER_SEAT_R, BT, False)
+        s.line(sg * PLATE_WASHER_SEAT_R, PLATE_WASHER_Z0, sg * BORE_R, PLATE_WASHER_Z0, False)
+        s.line(sg * BORE_R, 0, sg * BORE_R, PLATE_WASHER_Z0, False)
     s.line(0, -2, 0, WT + 2, True)
+    s.dim((-SECTION_R, 0), (-SECTION_R, PLATE_WASHER_Z0), (-SECTION_R - 8, 0), "1.37")
+    s.dim((-PLATE_WASHER_SEAT_R, PLATE_WASHER_Z0), (PLATE_WASHER_SEAT_R, PLATE_WASHER_Z0), (0, -11), "1.38")
     s.dim((-BORE_R, 0), (BORE_R, 0), (0, -5), "1.24", DIA)
     s.dim((-xi, WT), (xi, WT), (0, WT + 8), "1.25", DIA)
     s.dim((-BOSS_R, BT), (BOSS_R, BT), (0, WT + 2), "1.26", DIA)
@@ -545,5 +553,35 @@ def shaftkey_front(s, side=False):
 
 part(14, "RingKey", "Chot chong xoay ring (roi)", ringkey_front, ringkey_top, lambda s: ringkey_front(s, True), col=11)
 part(15, "ShaftKey", "Chot mat vat (tuy chon)", shaftkey_front, shaftkey_top, lambda s: shaftkey_front(s, True), col=12)
+
+# ---------- 1W. Plate washer (stacked stages only) ----------
+def platewasher_top(s):
+    r, hw = PLATE_WASHER_OD / 2, PLATE_WASHER_TAB_W / 2
+    be = math.asin(hw / r)
+    r0 = math.sqrt(r ** 2 - hw ** 2)
+    for ang in PLATE_WASHER_ANGLES:
+        a = math.radians(ang)
+        s.s.addGeometry(Part.ArcOfCircle(Part.Circle(V(), V(0, 0, 1), r), a + be, a + math.pi / 2 - be), False)
+        _rrect(s, r0, PLATE_WASHER_TAB_R, PLATE_WASHER_TAB_W, ang)
+    s.circle(0, 0, PLATE_WASHER_BORE_D)
+    s.notes([
+        ("1W.01", f"Vong dem tam de {DIA}{PLATE_WASHER_OD:g} x {PLATE_WASHER_H:g}, in nam, SL 1, CHI dung cho tang xep chong", (r * 0.707, r * 0.707)),
+        ("1W.02", f"4 tai rong {PLATE_WASHER_TAB_W:g}, toi R{PLATE_WASHER_TAB_R:g}, goc 0/90/180/270 do, ngoi len go do z{PLATE_WASHER_Z0:g} cua [1]", (PLATE_WASHER_TAB_R, 0)),
+        ("1W.03", f"Lo giua {DIA}{PLATE_WASHER_BORE_D:g} (hub sun di qua)", (PLATE_WASHER_BORE_D / 2, 0)),
+    ], 30, 16, 6)
+
+
+def platewasher_front(s, side=False):
+    r = PLATE_WASHER_TAB_R
+    s.rect(-r, 0, 2 * r, PLATE_WASHER_H)
+    s.vlines([-PLATE_WASHER_BORE_D / 2, PLATE_WASHER_BORE_D / 2], 0, PLATE_WASHER_H)
+    if side:
+        return
+    s.dim((-r, 0), (r, 0), (0, -5), "1W.04")
+    s.dim((-r, 0), (-r, PLATE_WASHER_H), (-r - 8, 0), "1W.05")
+    s.dim((-PLATE_WASHER_BORE_D / 2, PLATE_WASHER_H), (PLATE_WASHER_BORE_D / 2, PLATE_WASHER_H), (0, PLATE_WASHER_H + 5), "1W.06", DIA)
+
+
+part("1W", "PlateWasher", "Vong dem tam de (tang xep chong)", platewasher_front, platewasher_top, lambda s: platewasher_front(s, True), col=13)
 
 finish(doc, os.path.join(COMMON, "common_2d_sketch.FCStd"))
